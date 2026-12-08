@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="https://github.com/ayzalee/whatsapp-bot.git"
+REPO_URL="https://github.com/azvg/auric.git"
 LOG_FILE="install.log"
 INSTALL_SUCCESS=0
 OS_TYPE=""

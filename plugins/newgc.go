@@ -208,7 +208,7 @@ func init() {
 			ctx.QueueEdit(loaderID, T().NewGCFetchingIcon)
 
 			imgData, _, err := fetchOGImage(
-				"https://github.com/ayzalee/whatsapp-bot",
+				"https://github.com/azvg/auric",
 			)
 
 			if err == nil {
@@ -250,7 +250,7 @@ func init() {
 				)
 
 			thumbData, _, ferr := fetchOGImage(
-				"https://github.com/ayzalee/whatsapp-bot",
+				"https://github.com/azvg/auric",
 			)
 
 			var thumbJPEG []byte

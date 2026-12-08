@@ -1,6 +1,6 @@
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![whatsmeow](https://img.shields.io/badge/whatsmeow-Dec_2026-25D366?logo=whatsapp&logoColor=white)](https://github.com/tulir/whatsmeow)
-[![Database](https://img.shields.io/badge/DB-SQLite_%2F_PostgreSQL-003B57)](https://github.com/ayzalee/whatsapp-bot)
+[![Database](https://img.shields.io/badge/DB-SQLite_%2F_PostgreSQL-003B57)](https://github.com/azvg/auric)
 [![Languages](https://img.shields.io/badge/i18n-11_languages-blue)](lang/)
 
 **Auric** is a feature-rich, multi-device WhatsApp bot written in Go on top of
@@ -32,7 +32,7 @@ stores its data in SQLite (or PostgreSQL), and answers to **85 commands** in
 Requirements: **Go 1.26+** and Git.
 
 ```bash
-git clone https://github.com/ayzalee/whatsapp-bot.git
+git clone https://github.com/azvg/auric.git
 cd whatsapp-bot
 cp .env.example .env   # edit it: set BOT_NUMBER, SUDO, BOT_MODE …
 go build -o auric .

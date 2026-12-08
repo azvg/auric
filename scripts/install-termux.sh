@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="https://github.com/ayzalee/whatsapp-bot.git"
+REPO_URL="https://github.com/azvg/auric.git"
 BOT_DIR="$HOME/whatsapp-bot"
 
 info()    { printf "\033[36m[INFO]\033[0m %s\n" "$1"; }
