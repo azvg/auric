@@ -1,0 +1,17 @@
+.git
+.github
+.env
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+auric
+auric.exe
+install.log
+start.sh
+bot.log
+*.log
+*.test
+*.out
+coverage.*
+data/
