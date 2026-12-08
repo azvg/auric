@@ -133,7 +133,5 @@ Contributions are welcome. Please:
 
 ## License
 
-This repository has **no license file yet**, which means it is unlicensed by
-default (all rights reserved). A license should be added before the project is
-distributed or reused — if you are the maintainer, consider adding an
-MIT or MPL-2.0 `LICENSE` file.
+This project is licensed under the **Mozilla Public License 2.0** — see the
+[`LICENSE`](LICENSE) file for the full text.
