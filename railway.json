@@ -1,0 +1,1 @@
+{"$schema":"https://railway.app/railway.schema.json","build":{"buildCommand":"go build -trimpath -ldflags \"-s -w\" -o auric .","builder":"NIXPACKS"},"deploy":{"restartPolicyMaxRetries":10,"restartPolicyType":"ON_FAILURE","startCommand":"./auric"}}

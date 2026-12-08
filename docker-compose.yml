@@ -1,0 +1,15 @@
+services:
+  auric:
+    build: .
+    image: auric:latest
+    container_name: auric
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: /data/database.db
+    volumes:
+      - auric-data:/data
+
+volumes:
+  auric-data:

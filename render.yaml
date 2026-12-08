@@ -1,0 +1,35 @@
+services:
+  - type: worker
+    name: auric
+    runtime: go
+    plan: free
+    buildCommand: go build -trimpath -ldflags "-s -w" -o auric .
+    startCommand: ./auric
+    autoDeploy: true
+    disk:
+      name: auric-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: /data/database.db
+      - key: BOT_PREFIX
+        value: .
+      - key: BOT_MODE
+        value: private
+      - key: BOT_LANG
+        value: en
+      - key: TZ
+        value: Asia/Karachi
+      - key: BOT_NUMBER
+        sync: false
+      - key: SUDO
+        sync: false
+      - key: YT_COOKIE
+        sync: false
+      - key: TG_TOKEN
+        sync: false
+      - key: SIGHTENGINE_USER
+        sync: false
+      - key: SIGHTENGINE_SECRET
+        sync: false
