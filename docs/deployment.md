@@ -63,7 +63,7 @@ Other useful flags:
 One-shot installer — run inside Termux:
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/ayzalee/whatsapp-bot/main/scripts/install-termux.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/azvg/auric/main/scripts/install-termux.sh)
 ```
 
 Or the manual way (same steps the script does):
@@ -71,7 +71,7 @@ Or the manual way (same steps the script does):
 ```sh
 pkg update -y
 pkg install -y golang git ffmpeg imagemagick python-yt-dlp
-git clone https://github.com/ayzalee/whatsapp-bot.git ~/whatsapp-bot
+git clone https://github.com/azvg/auric.git ~/whatsapp-bot
 cd ~/whatsapp-bot
 cp .env.example .env   # edit BOT_NUMBER and SUDO
 go build -ldflags "-X main.sourceDir=$(pwd)" -o auric .
@@ -99,7 +99,7 @@ Stop it with `pkill -f 'whatsapp-bot/auric'`.
 One-shot installer (run as root or with sudo):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ayzalee/whatsapp-bot/main/scripts/install-vps.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/azvg/auric/main/scripts/install-vps.sh | sudo bash
 ```
 
 It installs Go 1.26+ from go.dev (distro Go is too old for this project),
@@ -112,7 +112,7 @@ Manual equivalent:
 ```sh
 sudo apt-get update && sudo apt-get install -y git ffmpeg imagemagick yt-dlp ca-certificates curl
 # Install Go 1.26+ from https://go.dev/dl/ (do NOT use apt golang-go)
-git clone https://github.com/ayzalee/whatsapp-bot.git /opt/auric
+git clone https://github.com/azvg/auric.git /opt/auric
 cd /opt/auric
 cp .env.example .env   # edit BOT_NUMBER and SUDO
 go build -ldflags "-X main.sourceDir=$(pwd)" -o auric .
