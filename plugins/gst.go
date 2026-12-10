@@ -13,6 +13,7 @@ import (
 func init() {
 	Register(&Command{
 		Pattern:  "gst",
+		Aliases:  []string{"gstatus"},
 		IsSudo:   true,
 		Category: "tools",
 		Func:     gstCmd,

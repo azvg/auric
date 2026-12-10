@@ -124,7 +124,7 @@ func getOS() string {
 func init() {
 	Register(&Command{
 		Pattern:  "menu",
-		Aliases:  []string{"help"},
+		Aliases:  []string{"help", "list"},
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			pushName := ctx.Event.Info.PushName

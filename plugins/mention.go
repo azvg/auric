@@ -15,7 +15,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-
 func ensureMentionTables() error {
 	if settingsDB == nil {
 		return errors.New("database not initialized")

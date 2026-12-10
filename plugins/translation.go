@@ -1,9 +1,9 @@
 package plugins
 
 import (
+	"auric/lang"
 	"sort"
 	"strings"
-	"auric/lang"
 )
 
 type Strings = lang.Strings

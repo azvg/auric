@@ -75,6 +75,8 @@ type wordChainGame struct {
 	chat     types.JID
 	lastWord string
 	used     map[string]bool
+	random   bool
+	need     string
 }
 
 var (
@@ -103,14 +105,22 @@ func lastLetter(word string) string {
 	return strings.ToLower(string(r[len(r)-1]))
 }
 
-func validWordChainMove(word, lastWord string, used map[string]bool) bool {
+func validWordChainLetter(word, need string, used map[string]bool) bool {
 	if !isChainWord(word) {
 		return false
 	}
-	if !strings.HasPrefix(word, lastLetter(lastWord)) {
+	if need != "" && !strings.HasPrefix(word, need) {
 		return false
 	}
 	return !used[word]
+}
+
+func validWordChainMove(word, lastWord string, used map[string]bool) bool {
+	return validWordChainLetter(word, lastLetter(lastWord), used)
+}
+
+func randomChainLetter() string {
+	return string(rune('a' + rand.Intn(26)))
 }
 
 func handleWordChain(client *whatsmeow.Client, evt *events.Message) {
@@ -132,9 +142,16 @@ func handleWordChain(client *whatsmeow.Client, evt *events.Message) {
 		wcgMu.Unlock()
 		return
 	}
-	if validWordChainMove(word, g.lastWord, g.used) {
+	if validWordChainLetter(word, g.need, g.used) {
 		g.used[word] = true
 		g.lastWord = word
+		if g.random {
+			g.need = randomChainLetter()
+		} else {
+			g.need = lastLetter(word)
+		}
+		nextNeed := g.need
+		isRandom := g.random
 		user := evt.Info.Sender.User
 		if wcgScores[chatKey] == nil {
 			wcgScores[chatKey] = map[string]int{}
@@ -143,18 +160,27 @@ func handleWordChain(client *whatsmeow.Client, evt *events.Message) {
 		wcgMu.Unlock()
 		react := client.BuildReaction(evt.Info.Chat, evt.Info.Sender, evt.Info.ID, "✅")
 		_, _ = client.SendMessage(context.Background(), evt.Info.Chat, react)
+		if isRandom {
+			_, _ = client.SendMessage(context.Background(), evt.Info.Chat,
+				&waProto.Message{Conversation: proto.String(
+					fmt.Sprintf(T().WRGNext, nextNeed))})
+		}
 		return
 	}
 	known := wordChainDict[word]
-	need := lastLetter(g.lastWord)
+	need := g.need
+	isRandom := g.random
 	wcgMu.Unlock()
 	if known {
+		invalid := T().WCGInvalid
+		if isRandom {
+			invalid = T().WRGInvalid
+		}
 		_, _ = client.SendMessage(context.Background(), evt.Info.Chat,
 			&waProto.Message{Conversation: proto.String(
-				fmt.Sprintf(T().WCGInvalid, word, need))})
+				fmt.Sprintf(invalid, word, need))})
 	}
 }
-
 
 type tttGame struct {
 	chat    types.JID
@@ -276,6 +302,91 @@ func handleTTTMove(client *whatsmeow.Client, evt *events.Message) {
 	tttSend(client, evt.Info.Chat, fmt.Sprintf(T().TTTBoard, boardStr, next))
 }
 
+func wordChainCmd(ctx *Context, random bool) error {
+	chatKey := ctx.Event.Info.Chat.String()
+	arg := ""
+	if len(ctx.Args) > 0 {
+		arg = strings.ToLower(ctx.Args[0])
+	}
+	switch arg {
+	case "stop":
+		wcgMu.Lock()
+		_, ok := wcgGames[chatKey]
+		if ok {
+			delete(wcgGames, chatKey)
+		}
+		wcgMu.Unlock()
+		if !ok {
+			ctx.Reply(T().WCGNoGame)
+		} else {
+			ctx.Reply(T().WCGStopped)
+		}
+		return nil
+	case "score":
+		wcgMu.Lock()
+		scores := wcgScores[chatKey]
+		type entry struct {
+			user   string
+			points int
+		}
+		var list []entry
+		for user, points := range scores {
+			list = append(list, entry{user, points})
+		}
+		wcgMu.Unlock()
+		if len(list) == 0 {
+			ctx.Reply(T().WCGScoreEmpty)
+			return nil
+		}
+		sort.Slice(list, func(i, j int) bool { return list[i].points > list[j].points })
+		var sb strings.Builder
+		for i, e := range list {
+			if i >= 10 {
+				break
+			}
+			fmt.Fprintf(&sb, "%d. %s — %d pts\n", i+1, e.user, e.points)
+		}
+		ctx.Reply(fmt.Sprintf(T().WCGScoreList, strings.TrimRight(sb.String(), "\n")))
+		return nil
+	case "":
+		wcgMu.Lock()
+		if _, running := wcgGames[chatKey]; running {
+			wcgMu.Unlock()
+			ctx.Reply(T().WCGAlreadyRunning)
+			return nil
+		}
+		if random {
+			need := randomChainLetter()
+			wcgGames[chatKey] = &wordChainGame{
+				chat:   ctx.Event.Info.Chat,
+				used:   map[string]bool{},
+				random: true,
+				need:   need,
+			}
+			wcgMu.Unlock()
+			ctx.Reply(fmt.Sprintf(T().WRGStarted, need))
+			return nil
+		}
+		start := wordChainWordList[rand.Intn(len(wordChainWordList))]
+		wcgGames[chatKey] = &wordChainGame{
+			chat:     ctx.Event.Info.Chat,
+			lastWord: start,
+			used:     map[string]bool{start: true},
+			need:     lastLetter(start),
+		}
+		wcgMu.Unlock()
+		ctx.Reply(fmt.Sprintf(T().WCGStarted, start, lastLetter(start)))
+		return nil
+	default:
+		if random {
+			ctx.Reply(T().WRGUsage)
+		} else {
+			ctx.Reply(T().WCGUsage)
+		}
+		return nil
+	}
+}
+
 func init() {
 	RegisterModerationHook(handleWordChain)
 	RegisterModerationHook(handleTTTMove)
@@ -285,71 +396,16 @@ func init() {
 		Category: "group",
 		IsGroup:  true,
 		Func: func(ctx *Context) error {
-			chatKey := ctx.Event.Info.Chat.String()
-			arg := ""
-			if len(ctx.Args) > 0 {
-				arg = strings.ToLower(ctx.Args[0])
-			}
-			switch arg {
-			case "stop":
-				wcgMu.Lock()
-				_, ok := wcgGames[chatKey]
-				if ok {
-					delete(wcgGames, chatKey)
-				}
-				wcgMu.Unlock()
-				if !ok {
-					ctx.Reply(T().WCGNoGame)
-				} else {
-					ctx.Reply(T().WCGStopped)
-				}
-				return nil
-			case "score":
-				wcgMu.Lock()
-				scores := wcgScores[chatKey]
-				type entry struct {
-					user   string
-					points int
-				}
-				var list []entry
-				for user, points := range scores {
-					list = append(list, entry{user, points})
-				}
-				wcgMu.Unlock()
-				if len(list) == 0 {
-					ctx.Reply(T().WCGScoreEmpty)
-					return nil
-				}
-				sort.Slice(list, func(i, j int) bool { return list[i].points > list[j].points })
-				var sb strings.Builder
-				for i, e := range list {
-					if i >= 10 {
-						break
-					}
-					fmt.Fprintf(&sb, "%d. %s — %d pts\n", i+1, e.user, e.points)
-				}
-				ctx.Reply(fmt.Sprintf(T().WCGScoreList, strings.TrimRight(sb.String(), "\n")))
-				return nil
-			case "":
-				wcgMu.Lock()
-				if _, running := wcgGames[chatKey]; running {
-					wcgMu.Unlock()
-					ctx.Reply(T().WCGAlreadyRunning)
-					return nil
-				}
-				start := wordChainWordList[rand.Intn(len(wordChainWordList))]
-				wcgGames[chatKey] = &wordChainGame{
-					chat:     ctx.Event.Info.Chat,
-					lastWord: start,
-					used:     map[string]bool{start: true},
-				}
-				wcgMu.Unlock()
-				ctx.Reply(fmt.Sprintf(T().WCGStarted, start, lastLetter(start)))
-				return nil
-			default:
-				ctx.Reply(T().WCGUsage)
-				return nil
-			}
+			return wordChainCmd(ctx, false)
+		},
+	})
+
+	Register(&Command{
+		Pattern:  "wrg",
+		Category: "group",
+		IsGroup:  true,
+		Func: func(ctx *Context) error {
+			return wordChainCmd(ctx, true)
 		},
 	})
 

@@ -9,7 +9,6 @@ import (
 	"time"
 )
 
-
 func ensureAllowTables() error {
 	if settingsDB == nil {
 		return errors.New("database not initialized")

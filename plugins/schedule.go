@@ -17,7 +17,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-
 func ensureSchedulerTables() error {
 	if settingsDB == nil {
 		return errors.New("database not initialized")
@@ -40,7 +39,6 @@ func ensureSchedulerTables() error {
 	return err
 }
 
-
 var (
 	schedClientMu sync.RWMutex
 	schedClient   *whatsmeow.Client
@@ -62,7 +60,6 @@ func getSchedulerClient() *whatsmeow.Client {
 	defer schedClientMu.RUnlock()
 	return schedClient
 }
-
 
 var dailyHHMMRe = regexp.MustCompile(`^([01]\d|2[0-3]):([0-5]\d)$`)
 
@@ -130,7 +127,6 @@ func parseScheduleArgs(args []string, now time.Time) (time.Time, string, error) 
 	}
 	return target, text, nil
 }
-
 
 type schedMsg struct {
 	ID     int64
@@ -246,7 +242,6 @@ func fireScheduledMessage(id int64, chat types.JID, text string) {
 	}
 	_, _ = deleteScheduledMessage(id)
 }
-
 
 func saveMuteSchedule(chatJID, action, hhmm string) error {
 	if err := ensureSchedulerTables(); err != nil {
@@ -401,6 +396,10 @@ func StartSchedulers() {
 			continue
 		}
 		armMuteSchedule(chat, action, hhmm)
+	}
+
+	if err := ensureStatusTables(); err == nil {
+		restoreScheduledStatus()
 	}
 }
 

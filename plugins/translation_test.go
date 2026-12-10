@@ -1,9 +1,9 @@
 package plugins
 
 import (
+	"auric/lang"
 	"strings"
 	"testing"
-	"auric/lang"
 )
 
 func TestT_DefaultIsEnglish(t *testing.T) {
