@@ -112,3 +112,25 @@ func TestConnectionWatcher_LoggedOut(t *testing.T) {
 		t.Fatalf("Connected after LoggedOut should print nothing, got %q", got)
 	}
 }
+
+func TestResolveSourceDir_FallsBackToWorkingDir(t *testing.T) {
+	old := sourceDir
+	sourceDir = ""
+	defer func() { sourceDir = old }()
+	got := resolveSourceDir()
+	if got == "" {
+		t.Fatal("expected a source dir, got empty")
+	}
+	if _, err := os.Stat(got + "/go.mod"); err != nil {
+		t.Fatalf("resolved dir %q has no go.mod", got)
+	}
+}
+
+func TestResolveSourceDir_UsesEmbeddedDir(t *testing.T) {
+	old := sourceDir
+	sourceDir = "/some/embedded/dir"
+	defer func() { sourceDir = old }()
+	if got := resolveSourceDir(); got != "/some/embedded/dir" {
+		t.Fatalf("expected embedded dir, got %q", got)
+	}
+}
