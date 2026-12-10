@@ -134,9 +134,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	mode := getAntiVV(evt.Info.Chat.String())
 	fmt.Fprintf(os.Stderr, "[AntiVV] view-once in %s mode=%q fromMe=%v\n", evt.Info.Chat, mode, evt.Info.IsFromMe)
-	if evt.Info.IsFromMe {
-		return
-	}
 	if mode == "" {
 		client.SendMessage(context.Background(), evt.Info.Chat,
 			&waProto.Message{Conversation: proto.String(T().SetVVNotSetHint)})
