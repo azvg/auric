@@ -96,6 +96,52 @@ func TestExtractViewOnceMedia(t *testing.T) {
 	}
 }
 
+func TestDetectLiveViewOnceMedia(t *testing.T) {
+	cases := []struct {
+		name string
+		msg  *waProto.Message
+		isVO bool
+		want string
+	}{
+		{"bare image with flag", vvImageMsg(true), false, "image"},
+		{"bare video with flag", vvVideoMsg(true), false, "video"},
+		{"bare audio with flag", vvAudioMsg(true), false, "audio"},
+		{"bare image no flag", vvImageMsg(false), false, ""},
+		{"bare image no flag library viewonce", vvImageMsg(false), true, "image"},
+		{"wrapped view-once image", wrapViewOnce(vvImageMsg(true)), false, "image"},
+		{"ephemeral normal image is not view-once", wrapEphemeral(vvImageMsg(false)), false, ""},
+		{"ephemeral view-once image", wrapEphemeral(wrapViewOnce(vvImageMsg(true))), false, "image"},
+		{"plain text", &waProto.Message{Conversation: proto.String("hello")}, false, ""},
+		{"plain text library viewonce", &waProto.Message{Conversation: proto.String("hello")}, true, ""},
+		{"nil", nil, false, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			media, ok := detectLiveViewOnceMedia(tc.msg, tc.isVO)
+			got := ""
+			switch {
+			case media.img != nil:
+				got = "image"
+			case media.vid != nil:
+				got = "video"
+			case media.aud != nil:
+				got = "audio"
+			}
+			if tc.want == "" && ok {
+				t.Fatalf("expected no view-once media, got %q", got)
+			}
+			if tc.want != "" {
+				if !ok {
+					t.Fatalf("expected %q view-once media, got none", tc.want)
+				}
+				if got != tc.want {
+					t.Fatalf("expected %q, got %q", tc.want, got)
+				}
+			}
+		})
+	}
+}
+
 func TestParseVVMode(t *testing.T) {
 	cases := []struct {
 		in   string
