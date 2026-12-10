@@ -302,7 +302,7 @@ func init() {
 					continue
 				}
 				n++
-				fmt.Fprintf(&sb, "%d. %s — %d msgs\n", n, name, cnt)
+				fmt.Fprintf(&sb, T().MsgCountRow, n, name, cnt)
 			}
 			if n == 0 {
 				ctx.Reply(T().MessagesEmpty)
@@ -345,7 +345,7 @@ func init() {
 				if idx := strings.Index(senderJID, "@"); idx != -1 {
 					userPart = senderJID[:idx]
 				}
-				sb.WriteString(fmt.Sprintf("%d. @%s — %d msgs\n", n, userPart, cnt))
+				sb.WriteString(fmt.Sprintf(T().MsgCountRowMention, n, userPart, cnt))
 				mentions = append(mentions, senderJID)
 			}
 			if n == 0 {
@@ -439,7 +439,7 @@ func init() {
 					displayUser = e.jid.JID.User
 				}
 				fullJID := displayUser + "@s.whatsapp.net"
-				sb.WriteString(fmt.Sprintf("%d. @%s — 0 msgs\n", i+1, displayUser))
+				sb.WriteString(fmt.Sprintf(T().MsgCountRowMention, i+1, displayUser, 0))
 				mentions = append(mentions, fullJID)
 			}
 			sendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)

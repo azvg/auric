@@ -224,7 +224,7 @@ func init() {
 				return nil
 			}
 			if isProtectedBanTarget(phone, lid) {
-				ctx.Reply("You cannot ban the owner or a sudo user.")
+				ctx.Reply(T().BanProtected)
 				return nil
 			}
 			if phone != "" {

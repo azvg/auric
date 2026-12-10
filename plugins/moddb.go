@@ -48,16 +48,6 @@ func initModTables() error {
 			response TEXT,
 			PRIMARY KEY (scope, chat_jid, keyword)
 		)`,
-		`CREATE TABLE IF NOT EXISTS antistatus_settings (
-			chat_jid TEXT PRIMARY KEY,
-			enabled  INTEGER DEFAULT 0
-		)`,
-		`CREATE TABLE IF NOT EXISTS group_status_streak (
-			chat_jid TEXT,
-			user_id  TEXT,
-			streak   INTEGER DEFAULT 0,
-			PRIMARY KEY (chat_jid, user_id)
-		)`,
 		`CREATE TABLE IF NOT EXISTS antiporn_settings (
 			chat_jid TEXT PRIMARY KEY,
 			enabled  INTEGER DEFAULT 0
@@ -295,24 +285,6 @@ func matchFilter(scope, chatJID, text string) (response string, found bool) {
 	return "", false
 }
 
-func getAntistatusEnabled(chatJID string) bool {
-	var enabled int
-	settingsDB.QueryRow(`SELECT enabled FROM antistatus_settings WHERE chat_jid = ?`, chatJID).Scan(&enabled)
-	return enabled == 1
-}
-
-func setAntistatusEnabled(chatJID string, on bool) {
-	v := 0
-	if on {
-		v = 1
-	}
-	settingsDB.Exec(
-		`INSERT INTO antistatus_settings (chat_jid, enabled) VALUES (?, ?)
-		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled`,
-		chatJID, v,
-	)
-}
-
 func getAntipornEnabled(chatJID string) bool {
 	var enabled int
 	settingsDB.QueryRow(`SELECT enabled FROM antiporn_settings WHERE chat_jid = ?`, chatJID).Scan(&enabled)
@@ -329,23 +301,6 @@ func setAntipornEnabled(chatJID string, on bool) {
 		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled`,
 		chatJID, v,
 	)
-}
-
-func incrementStatusStreak(chatJID, userID string) int {
-	settingsDB.Exec(
-		`INSERT INTO group_status_streak (chat_jid, user_id, streak) VALUES (?, ?, 1)
- ON CONFLICT(chat_jid, user_id) DO UPDATE SET streak = streak + 1`,
-		chatJID, userID,
-	)
-	var n int
-	settingsDB.QueryRow(
-		`SELECT streak FROM group_status_streak WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
-	).Scan(&n)
-	return n
-}
-
-func resetStatusStreak(chatJID, userID string) {
-	settingsDB.Exec(`DELETE FROM group_status_streak WHERE chat_jid = ? AND user_id = ?`, chatJID, userID)
 }
 
 type antifakeConfig struct {

@@ -177,27 +177,7 @@ func init() {
 
 			ctx.QueueEdit(loaderID, T().NewGCSettingDesc)
 
-			desc := `• _*Welcome آپ  Ka ہـمــٓـــارے  Group مـیـٓـــں - 🥂🫀*_
-
-• _*Group کـــّے  Rules جــٓــو  Allowed ہـیــٔـں - ✅🍷*_
-
-• _*Aur کــٓـچـھ  Rules جــٓــو  Not Allowed ہـیــٔں - ❌🍸*_
-
-• _*Group میں  Sab مـمـبــٓـرز  Ki عـــٓــزت  Krni ہــٓـے  - 🫠♥️*_
-
-• _*Group میــٓـں  Link بـھـیـجـنــٓـا  Allowed نـہـیــٓـں  - 💀♥️*_
-
-• _*Yahan پــٓـر  Gali وغـیــٓـرہ  Allowed نـہـیــٓـں  - ⚠️👀*_
-
-• _*Aur کــوئــَـی  Gandi فــوٹـــٓـو  Ya ویــڈیـــٓـو  Allowed نـہـیــٓـں  - 🔞⚠️*_
-
-• _*Without اجــٓـازت  Kisi کــٓـے  InBox جـانــٓے  Ki اجــٓـازت  Nahi - ⚡*_
-
-• _*Jo گــٓـروپ  Ke اصــٓـول  Tore گــٓـا  Usko بـغـیــٓـر  Kisi وارنـنــگ  Ke گــٓـروپ  Se نـکــٓـال  Diya جـائــٓـے  Ga  - 🙂💔*_
-
-• _*Ya گــٓـروپ  Sirf بـــٓـات چـیـت  Ke لـیــٓـے  Bnaya گـیــٓـا  Hai - 🫠♥️*_
-
-• _*Group کــٓـا  Link نـیـچــٓـے  Diya گیا  Hai - ⬇️🙂*_`
+			desc := T().NewGCDescTemplate
 
 			_ = ctx.Client.SetGroupDescription(
 				context.Background(),

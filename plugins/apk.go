@@ -318,7 +318,7 @@ func apkCmd(ctx *Context) error {
 	}
 	if len(indexes) == 1 && len(variants) > 1 {
 		var sb strings.Builder
-		sb.WriteString("Available variants:\n")
+		sb.WriteString(T().ApkVariantsHeader)
 		limit := len(variants)
 		if limit > 8 {
 			limit = 8

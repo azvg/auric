@@ -51,8 +51,9 @@ func setGreet(store map[string]*greetSettings, chatJID, defaultMsg string, enabl
 	}
 }
 
-const defaultWelcomeMsg = "&mention welcome to &name 🎉"
-const defaultGoodbyeMsg = "&mention left &name 👋"
+func defaultWelcomeMsg() string { return T().GreetDefaultWelcome }
+
+func defaultGoodbyeMsg() string { return T().GreetDefaultGoodbye }
 
 func init() {
 	Register(&Command{
@@ -61,7 +62,7 @@ func init() {
 		IsAdmin:  true,
 		Category: "group",
 		Func: func(ctx *Context) error {
-			return handleGreetCmd(ctx, welcomeChats, defaultWelcomeMsg, "welcome")
+			return handleGreetCmd(ctx, welcomeChats, defaultWelcomeMsg(), "welcome")
 		},
 	})
 
@@ -71,7 +72,7 @@ func init() {
 		IsAdmin:  true,
 		Category: "group",
 		Func: func(ctx *Context) error {
-			return handleGreetCmd(ctx, goodbyeChats, defaultGoodbyeMsg, "goodbye")
+			return handleGreetCmd(ctx, goodbyeChats, defaultGoodbyeMsg(), "goodbye")
 		},
 	})
 }

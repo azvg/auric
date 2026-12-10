@@ -13,7 +13,6 @@ import (
 func init() {
 	Register(&Command{
 		Pattern:  "gst",
-		Aliases:  []string{"gstatus"},
 		IsSudo:   true,
 		Category: "tools",
 		Func:     gstCmd,
@@ -23,7 +22,7 @@ func init() {
 func gstCmd(ctx *Context) error {
 	ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 	if ci == nil || ci.GetQuotedMessage() == nil {
-		ctx.Reply("Reply to a message with .gst")
+		ctx.Reply(T().GstUsage)
 		return nil
 	}
 	quoted := ci.GetQuotedMessage()
@@ -34,7 +33,7 @@ func gstCmd(ctx *Context) error {
 		quoted.GetExtendedTextMessage() != nil
 
 	if !hasContent {
-		ctx.Reply("Reply to a message with .gst")
+		ctx.Reply(T().GstUsage)
 		return nil
 	}
 
@@ -43,7 +42,7 @@ func gstCmd(ctx *Context) error {
 
 	if input == "" {
 		if ctx.Event.Info.Chat.Server != types.GroupServer {
-			ctx.Reply("Send group JID with command")
+			ctx.Reply(T().GstSendJID)
 			return nil
 		}
 		targets = append(targets, ctx.Event.Info.Chat)
@@ -62,7 +61,7 @@ func gstCmd(ctx *Context) error {
 	}
 
 	if len(targets) == 0 {
-		ctx.Reply("No valid group JIDs provided.")
+		ctx.Reply(T().GstNoTargets)
 		return nil
 	}
 
@@ -83,7 +82,7 @@ func gstCmd(ctx *Context) error {
 		}
 	}
 
-	ctx.Reply(fmt.Sprintf("✅ Updated in %d group(s).", success))
+	ctx.Reply(fmt.Sprintf(T().GstUpdated, success))
 	return nil
 }
 

@@ -21,7 +21,7 @@ func init() {
 func gstAllCmd(ctx *Context) error {
 	ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 	if ci == nil || ci.GetQuotedMessage() == nil {
-		ctx.Reply("Reply to a message with .gstall")
+		ctx.Reply(T().GstallUsage)
 		return nil
 	}
 	quoted := ci.GetQuotedMessage()
@@ -32,17 +32,17 @@ func gstAllCmd(ctx *Context) error {
 		quoted.GetExtendedTextMessage() != nil
 
 	if !hasContent {
-		ctx.Reply("Reply to a message with .gstall")
+		ctx.Reply(T().GstallUsage)
 		return nil
 	}
 
 	groups, err := ctx.Client.GetJoinedGroups(context.Background())
 	if err != nil {
-		ctx.Reply("Failed to get groups: " + err.Error())
+		ctx.Reply(fmt.Sprintf(T().GstallGroupsFailed, err.Error()))
 		return nil
 	}
 	if len(groups) == 0 {
-		ctx.Reply("Bot is not in any groups.")
+		ctx.Reply(T().GstallNoGroups)
 		return nil
 	}
 
@@ -54,7 +54,7 @@ func gstAllCmd(ctx *Context) error {
 		},
 	}
 
-	ctx.Reply(fmt.Sprintf("Sending group status to *%d* groups...", len(groups)))
+	ctx.Reply(fmt.Sprintf(T().GstallSending, len(groups)))
 
 	sent := 0
 	failed := 0
@@ -68,6 +68,6 @@ func gstAllCmd(ctx *Context) error {
 		time.Sleep(700 * time.Millisecond)
 	}
 
-	ctx.Reply(fmt.Sprintf("✅ Sent: %d\n❌ Failed: %d", sent, failed))
+	ctx.Reply(fmt.Sprintf(T().GstallDone, sent, failed))
 	return nil
 }

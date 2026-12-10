@@ -29,7 +29,7 @@ func init() {
 		Func: func(ctx *Context) error {
 			ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 			if ci == nil || ci.GetQuotedMessage() == nil {
-				ctx.Reply("Reply any media")
+				ctx.Reply(T().UrlReplyMedia)
 				return nil
 			}
 			quoted := ci.GetQuotedMessage()
@@ -60,12 +60,12 @@ func init() {
 				data, err = ctx.Client.Download(context.Background(), stk)
 				mimetype = stk.GetMimetype()
 			default:
-				ctx.Reply("Error")
+				ctx.Reply(T().UrlError)
 				return nil
 			}
 
 			if err != nil {
-				ctx.Reply("Error")
+				ctx.Reply(T().UrlError)
 				return nil
 			}
 
@@ -77,7 +77,7 @@ func init() {
 
 			url, err := uploadToCatbox(data, filename)
 			if err != nil {
-				ctx.Reply("Error")
+				ctx.Reply(T().UrlError)
 				return nil
 			}
 

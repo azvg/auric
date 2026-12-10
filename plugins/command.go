@@ -15,7 +15,6 @@ import (
 
 type Command struct {
 	Pattern  string
-	Aliases  []string
 	IsSudo   bool
 	IsOwner  bool
 	IsAdmin  bool
@@ -110,9 +109,6 @@ func getCachedGroupInfo(client *whatsmeow.Client, chat types.JID) (*types.GroupI
 func Register(cmd *Command) {
 	registry = append(registry, cmd)
 	registryMap[strings.ToLower(cmd.Pattern)] = cmd
-	for _, alias := range cmd.Aliases {
-		registryMap[strings.ToLower(alias)] = cmd
-	}
 	cat := strings.ToLower(cmd.Category)
 	if cat == "" {
 		cat = "general"
@@ -284,15 +280,8 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 	}
 
 	if isGroup && strings.ToLower(cmd.Pattern) != "tog" && isCommandToggledOff(evt.Info.Chat.String(), cmd.Pattern) {
-		ctx.Reply(toggleOffReply)
+		ctx.Reply(T().TogDisabled)
 		return
-	}
-
-	if !isSudo && !isOwner {
-		if restricted, allowed := nrIsCommandAllowed(evt.Info.Chat.String(), cmd.Pattern); restricted && !allowed {
-			ctx.Reply(T().NRNotAllowed)
-			return
-		}
 	}
 
 	reactMsg := client.BuildReaction(evt.Info.Chat, evt.Info.Sender, evt.Info.ID, "⏳")

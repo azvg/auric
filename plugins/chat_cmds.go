@@ -173,7 +173,7 @@ func leaveCmd(ctx *Context) error {
 }
 
 func clearCmd(ctx *Context) error {
-	ctx.Reply("Clear chat is not supported in this version.")
+	ctx.Reply(T().ChatClearUnsupported)
 	return nil
 }
 

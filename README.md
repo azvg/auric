@@ -102,7 +102,7 @@ message).
 
 - `main.go` — CLI entry point: flags, pairing, session handling, self-update.
 - `plugins/` — one file per feature; each command registers with `Register()`
-  (pattern, aliases, category, permission flags) and is dispatched by prefix.
+  (pattern, category, permission flags) and is dispatched by prefix.
 - `lang/` — one file per language plus a registry; every user-facing string is
   translated.
 - `store/` — whatsmeow session storage (SQLite via `modernc.org/sqlite`, or

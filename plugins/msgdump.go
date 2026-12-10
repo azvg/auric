@@ -8,7 +8,6 @@ import (
 func init() {
 	Register(&Command{
 		Pattern:  "jsmsg",
-		Aliases:  []string{"dump"},
 		IsSudo:   true,
 		Category: "owner",
 		Func: func(ctx *Context) error {
@@ -21,12 +20,12 @@ func init() {
 			}
 			out, err := json.MarshalIndent(target, "", "  ")
 			if err != nil {
-				ctx.Reply(fmt.Sprintf("Error: %s", err.Error()))
+				ctx.Reply(fmt.Sprintf(T().MsgdumpError, err.Error()))
 				return nil
 			}
 			result := string(out)
 			if len(result) > 3500 {
-				result = result[:3500] + "\n...(truncated)"
+				result = result[:3500] + T().MsgdumpTruncated
 			}
 			ctx.Reply("```" + result + "```")
 			return nil

@@ -397,9 +397,9 @@ func init() {
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			if rand.Intn(2) == 0 {
-				ctx.Reply(fmt.Sprintf(T().CoinResult, "Heads"))
+				ctx.Reply(fmt.Sprintf(T().CoinResult, T().CoinHeads))
 			} else {
-				ctx.Reply(fmt.Sprintf(T().CoinResult, "Tails"))
+				ctx.Reply(fmt.Sprintf(T().CoinResult, T().CoinTails))
 			}
 			return nil
 		},
@@ -424,7 +424,7 @@ func init() {
 			if count == 1 {
 				ctx.Reply(fmt.Sprintf(T().DiceResult, total))
 			} else {
-				ctx.Reply(fmt.Sprintf("🎲 %s = *%d*", strings.Join(parts, " + "), total))
+				ctx.Reply(fmt.Sprintf(T().DiceMulti, strings.Join(parts, " + "), total))
 			}
 			return nil
 		},
@@ -432,7 +432,6 @@ func init() {
 
 	Register(&Command{
 		Pattern:  "8ball",
-		Aliases:  []string{"eightball"},
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().EightBallResult, eightBallAnswers[rand.Intn(len(eightBallAnswers))]))
@@ -462,7 +461,6 @@ func init() {
 
 	Register(&Command{
 		Pattern:  "currency",
-		Aliases:  []string{"convert"},
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) != 3 {

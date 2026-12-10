@@ -2,6 +2,7 @@ package plugins
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"sync"
 
@@ -94,16 +95,16 @@ func init() {
 			switch arg {
 			case "on":
 				setAntichEnabled(chatJID, true)
-				ctx.Reply("Anti-channel forward enabled.")
+				ctx.Reply(T().AntichOn)
 			case "off":
 				setAntichEnabled(chatJID, false)
-				ctx.Reply("Anti-channel forward disabled.")
+				ctx.Reply(T().AntichOff)
 			default:
 				status := "off"
 				if isAntichEnabled(chatJID) {
 					status = "on"
 				}
-				ctx.Reply("*Anti Channel Forward*\nStatus: " + status + "\n\n.antich on\n.antich off")
+				ctx.Reply(fmt.Sprintf(T().AntichStatus, status))
 			}
 			return nil
 		},

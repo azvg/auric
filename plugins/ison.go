@@ -72,7 +72,7 @@ func init() {
 					info := infoMap[r.JID]
 					num := r.JID.User
 					if info.Status != "" {
-						withAbout = append(withAbout, fmt.Sprintf("@%s\nNumber: +%s\nAbout: %s", num, num, info.Status))
+						withAbout = append(withAbout, fmt.Sprintf(T().IsonEntry, num, num, info.Status))
 					} else {
 						hidden = append(hidden, "+"+num)
 					}

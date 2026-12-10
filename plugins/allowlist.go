@@ -241,8 +241,6 @@ func listGroupToggles(chatJID string) []string {
 	return out
 }
 
-const toggleOffReply = "That command is disabled in this group."
-
 func init() {
 	Register(&Command{
 		Pattern:  "allow",
@@ -250,19 +248,19 @@ func init() {
 		Category: "owner",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) < 1 {
-				ctx.Reply("Usage: .allow <number>\nAdds a user to the allow-list. Allowed users can run sudo commands in public mode, except setvar, setsudo, plugin, update, getvar, allow and disallow.")
+				ctx.Reply(T().AllowUsage)
 				return nil
 			}
 			phone := normalizePhone(ctx.Args[0])
 			if !validAllowedPhone(phone) {
-				ctx.Reply("Give a valid phone number, e.g. .allow 923001234567")
+				ctx.Reply(T().AllowInvalidPhone)
 				return nil
 			}
 			if err := allowUser(phone); err != nil {
 				ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 				return nil
 			}
-			ctx.Reply(fmt.Sprintf("✅ %s is now allowed to use sudo commands (except setvar, setsudo, plugin, update, getvar, allow, disallow).", phone))
+			ctx.Reply(fmt.Sprintf(T().AllowAdded, phone))
 			return nil
 		},
 	})
@@ -273,7 +271,7 @@ func init() {
 		Category: "owner",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) < 1 {
-				ctx.Reply("Usage: .disallow <number>")
+				ctx.Reply(T().DisallowUsage)
 				return nil
 			}
 			phone := normalizePhone(ctx.Args[0])
@@ -283,10 +281,10 @@ func init() {
 				return nil
 			}
 			if !removed {
-				ctx.Reply(fmt.Sprintf("%s was not on the allow-list.", phone))
+				ctx.Reply(fmt.Sprintf(T().AllowNotFound, phone))
 				return nil
 			}
-			ctx.Reply(fmt.Sprintf("✅ %s was removed from the allow-list.", phone))
+			ctx.Reply(fmt.Sprintf(T().AllowRemoved, phone))
 			return nil
 		},
 	})
@@ -298,11 +296,11 @@ func init() {
 		Func: func(ctx *Context) error {
 			users := listAllowedUsers()
 			if len(users) == 0 {
-				ctx.Reply("The allow-list is empty. Use .allow <number> to add someone.")
+				ctx.Reply(T().AllowEmpty)
 				return nil
 			}
 			var sb strings.Builder
-			sb.WriteString("Allowed users:\n")
+			sb.WriteString(T().AllowListHeader)
 			for i, u := range users {
 				fmt.Fprintf(&sb, "%d. %s\n", i+1, u)
 			}
@@ -321,20 +319,20 @@ func init() {
 			if len(ctx.Args) == 0 {
 				off := listGroupToggles(chatJID)
 				if len(off) == 0 {
-					ctx.Reply("Usage: .tog <command> on|off\nNo commands are switched off in this group.")
+					ctx.Reply(T().TogUsageEmpty)
 					return nil
 				}
-				ctx.Reply("Commands switched off in this group:\n• " + strings.Join(off, "\n• "))
+				ctx.Reply(T().TogOffListHeader + strings.Join(off, "\n• "))
 				return nil
 			}
 			name := strings.ToLower(ctx.Args[0])
 			cmd := findCommand(name)
 			if cmd == nil {
-				ctx.Reply(fmt.Sprintf("Unknown command: %s", name))
+				ctx.Reply(fmt.Sprintf(T().TogUnknown, name))
 				return nil
 			}
 			if len(ctx.Args) < 2 {
-				ctx.Reply(fmt.Sprintf("Usage: .tog %s on|off", cmd.Pattern))
+				ctx.Reply(fmt.Sprintf(T().TogUsage, cmd.Pattern))
 				return nil
 			}
 			switch strings.ToLower(ctx.Args[1]) {
@@ -343,15 +341,15 @@ func init() {
 					ctx.Reply(err.Error())
 					return nil
 				}
-				ctx.Reply(fmt.Sprintf("🔕 .%s is now off in this group.", cmd.Pattern))
+				ctx.Reply(fmt.Sprintf(T().TogOff, cmd.Pattern))
 			case "on":
 				if err := setGroupToggle(chatJID, cmd.Pattern, false); err != nil {
 					ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 					return nil
 				}
-				ctx.Reply(fmt.Sprintf("🔔 .%s is now on in this group.", cmd.Pattern))
+				ctx.Reply(fmt.Sprintf(T().TogOn, cmd.Pattern))
 			default:
-				ctx.Reply(fmt.Sprintf("Usage: .tog %s on|off", cmd.Pattern))
+				ctx.Reply(fmt.Sprintf(T().TogUsage, cmd.Pattern))
 			}
 			return nil
 		},

@@ -166,7 +166,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 	}
 
 	senderJID := cached.msg.Info.Sender.String()
-	header := fmt.Sprintf("*Deleted Message*\n👤 @%s", cached.msg.Info.Sender.User)
+	header := fmt.Sprintf(T().AntiDelHeader, cached.msg.Info.Sender.User)
 	m := cached.msg.Message
 	ctxInfo := makeContextInfo(cached)
 

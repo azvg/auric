@@ -32,7 +32,12 @@ func validPluginName(name string) bool {
 func init() {
 	Register(&Command{
 		Pattern:  "plugin",
-		Aliases:  []string{"remove"},
+		IsOwner:  true,
+		Category: "owner",
+		Func:     pluginCmd,
+	})
+	Register(&Command{
+		Pattern:  "remove",
 		IsOwner:  true,
 		Category: "owner",
 		Func:     pluginCmd,

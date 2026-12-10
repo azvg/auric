@@ -1,8 +1,9 @@
 package lang
 
 type Strings struct {
-	Pong        string
-	PongLatency string
+	Pong         string
+	PongLatency  string
+	StartMessage string
 
 	MetaUsage string
 
@@ -13,14 +14,29 @@ type Strings struct {
 	SetPrefixUpdated string
 	SaveFailed       string
 
-	SetSudoUsage  string
-	DelSudoUsage  string
-	SudoAdded     string
-	SudoRemoved   string
-	SudoNotFound  string
-	SudoList      string
-	SudoListEmpty string
-	UnknownAction string
+	SetSudoUsage      string
+	DelSudoUsage      string
+	SudoAdded         string
+	SudoRemoved       string
+	SudoNotFound      string
+	SudoList          string
+	SudoListEmpty     string
+	UnknownAction     string
+	AllowUsage        string
+	AllowInvalidPhone string
+	AllowAdded        string
+	DisallowUsage     string
+	AllowNotFound     string
+	AllowRemoved      string
+	AllowEmpty        string
+	AllowListHeader   string
+	TogUsageEmpty     string
+	TogOffListHeader  string
+	TogUnknown        string
+	TogUsage          string
+	TogOff            string
+	TogOn             string
+	TogDisabled       string
 
 	SetModeUsage   string
 	ModePublicSet  string
@@ -40,6 +56,7 @@ type Strings struct {
 	UserNotBanned string
 	BanList       string
 	BanListEmpty  string
+	BanProtected  string
 
 	GCDisabledSet     string
 	GCEnabledSet      string
@@ -80,12 +97,14 @@ type Strings struct {
 	UnmuteNotMuted string
 	UnmuteOK       string
 
-	MessagesEmpty  string
-	MessagesHeader string
-	ActiveHeader   string
-	ActiveEmpty    string
-	InactiveHeader string
-	InactiveEmpty  string
+	MessagesEmpty      string
+	MessagesHeader     string
+	MsgCountRow        string
+	MsgCountRowMention string
+	ActiveHeader       string
+	ActiveEmpty        string
+	InactiveHeader     string
+	InactiveEmpty      string
 
 	WarnUsage   string
 	WarnText    string
@@ -100,6 +119,7 @@ type Strings struct {
 	AntilinkUnknownAct string
 	AntilinkNotify     string
 	AntilinkSet        string
+	AntilinkNullMode   string
 
 	AntiwordUsage       string
 	AntiwordEmpty       string
@@ -109,12 +129,19 @@ type Strings struct {
 	AntiwordRemoveUsage string
 	AntiwordRemoved     string
 
-	AFKEnabled    string
-	AFKOff        string
-	AFKNotActive  string
-	AFKSetUsage   string
-	AFKDefaultMsg string
-	AFKAutoReply  string
+	AFKEnabled      string
+	AFKOff          string
+	AFKNotActive    string
+	AFKSetUsage     string
+	AFKDefaultMsg   string
+	AFKAutoReply    string
+	AfkUsage        string
+	AfkSetConfirm   string
+	MentionGreeting string
+	SetMentionUsage string
+	MentionTooLong  string
+	MentionSaved    string
+	MentionRemoved  string
 
 	AntispamUsage   string
 	AntispamStatus  string
@@ -144,6 +171,7 @@ type Strings struct {
 	NewGCFailed       string
 	NewGCDone         string
 	NewGCDefaultDesc  string
+	NewGCDescTemplate string
 
 	FilterNone     string
 	FilterList     string
@@ -152,10 +180,6 @@ type Strings struct {
 	FilterDelUsage string
 	FilterDeleted  string
 	FilterNotFound string
-
-	AntistatusOn     string
-	AntistatusOff    string
-	AntistatusNotify string
 
 	AddUsage                  string
 	AddWarn                   string
@@ -208,6 +232,10 @@ type Strings struct {
 	AntigmIgnorePrompt        string
 	AntigmWarnReason          string
 	AntigmKicked              string
+	AntigmReason              string
+	AntichOn                  string
+	AntichOff                 string
+	AntichStatus              string
 
 	AntcallAlreadyOn  string
 	AntcallOn         string
@@ -228,6 +256,7 @@ type Strings struct {
 	StatusNoDL       string
 	StatusReset      string
 	StatusFwdTo      string
+	StatusForwarding string
 	StatusAlreadyOn  string
 	StatusOn         string
 	StatusAlreadyOff string
@@ -244,33 +273,59 @@ type Strings struct {
 	AntiDelOn        string
 	AntiDelOff       string
 	AntiDelStatus    string
+	AntiDelHeader    string
 
 	StickerNoReply string
 	StickerFailed  string
 
-	SetVarUsage   string
-	SetVarInvalid string
-	SetVarOK      string
-	GetVarFailed  string
-	DelVarUsage   string
-	DelVarOK      string
+	SetVarUsage        string
+	SetVarInvalid      string
+	SetVarOK           string
+	GetVarFailed       string
+	DelVarUsage        string
+	DelVarOK           string
+	EnvVarInvalidName  string
+	EnvVarNoNewlines   string
+	EnvVarUpdateFailed string
+	EnvVarDelFailed    string
+	EnvVarHeader       string
 
-	VVUsage       string
-	VVFailed      string
-	VVUnsupported string
+	VVUsage          string
+	VVFailed         string
+	VVUnsupported    string
+	VvDownloadFailed string
 
-	WhoisNotFound string
-	WhoisFailed   string
-	WhoisCaption  string
+	WhoisNotFound      string
+	WhoisFailed        string
+	WhoisCaption       string
+	WhoisNoDescription string
+	WhoisNoStatus      string
+	WhoisUnknownName   string
 
 	InviteLink   string
 	InviteFailed string
 
-	MediaNotFound string
-	DlUsage       string
-	DlFailed      string
-	DlNoFile      string
-	IgUsage       string
+	MediaNotFound       string
+	DlUsage             string
+	DlFailed            string
+	DlNoFile            string
+	IgUsage             string
+	UrlReplyMedia       string
+	UrlError            string
+	GstUsage            string
+	GstSendJID          string
+	GstNoTargets        string
+	GstUpdated          string
+	GstallUsage         string
+	GstallGroupsFailed  string
+	GstallNoGroups      string
+	GstallSending       string
+	GstallDone          string
+	InstaFetchFailed    string
+	InstaParseFailed    string
+	InstaDownloadFailed string
+	InstaReadFailed     string
+	InstaUploadFailed   string
 
 	DelUsage string
 
@@ -298,13 +353,16 @@ type Strings struct {
 
 	LeaveOK string
 
-	ClearOK     string
-	ClearFailed string
+	ClearOK              string
+	ClearFailed          string
+	ChatClearUnsupported string
 
-	ReportUsage    string
-	ReportDone     string
-	ReportDoneNoID string
-	ReportFailed   string
+	ReportUsage      string
+	ReportDone       string
+	ReportDoneNoID   string
+	ReportFailed     string
+	MsgdumpError     string
+	MsgdumpTruncated string
 
 	MediaNoReply    string
 	MediaProcessing string
@@ -341,6 +399,8 @@ type Strings struct {
 	PdmOn                  string
 	PdmOff                 string
 	PdmStatus              string
+	PdmPromoted            string
+	PdmDemoted             string
 	CaptionUsage           string
 	CaptionUnsupported     string
 	ForwardUsage           string
@@ -369,6 +429,8 @@ type Strings struct {
 	GreetSetUsage          string
 	GreetSetOK             string
 	GreetUsage             string
+	GreetDefaultWelcome    string
+	GreetDefaultGoodbye    string
 	AntipornWarnText       string
 	AntipornOn             string
 	AntipornOff            string
@@ -405,16 +467,19 @@ type Strings struct {
 	UpdateAlready          string
 	UpdateDone             string
 	UpdateBinaryFail       string
-
-	RemindUsage       string
-	RemindBadDuration string
-	RemindSet         string
-	RemindFired       string
-	RemindListEmpty   string
-	RemindList        string
-	RemindDelUsage    string
-	RemindDelOK       string
-	RemindDelNotFound string
+	UpdateProgress         string
+	UpdateFetching         string
+	UpdateFetchFailed      string
+	UpdateFetchDone        string
+	UpdatePulling          string
+	UpdatePullFailed       string
+	UpdatePullDone         string
+	UpdateBuilding         string
+	UpdateBuildFailed      string
+	UpdateBuildDone        string
+	UpdateBinaryReplaced   string
+	UpdateExeFailed        string
+	UpdateStartingLabel    string
 
 	PollUsage   string
 	PollTooFew  string
@@ -437,6 +502,7 @@ type Strings struct {
 	TriviaTimeout        string
 	TriviaScoreEmpty     string
 	TriviaScoreList      string
+	ScoreRow             string
 
 	WeatherUsage    string
 	WeatherNotFound string
@@ -449,6 +515,9 @@ type Strings struct {
 	CoinResult      string
 	DiceUsage       string
 	DiceResult      string
+	DiceMulti       string
+	CoinHeads       string
+	CoinTails       string
 	EightBallResult string
 	TruthResult     string
 	DareResult      string
@@ -513,6 +582,7 @@ type Strings struct {
 	VoteStarted        string
 	VoteNoActive       string
 	VoteResult         string
+	VoteRow            string
 	AliveCard          string
 	FancyUsage         string
 	FancyInvalid       string
@@ -525,26 +595,42 @@ type Strings struct {
 	IsonExist          string
 	IsonPrivacy        string
 	IsonFailed         string
+	IsonEntry          string
 	SetStatusUsage     string
 	SetStatusSent      string
 	ScStatusUsage      string
 	ScStatusScheduled  string
 	ScStatusList       string
+	ScStatusImage      string
+	ScStatusVideo      string
+	ScStatusImageOnly  string
+	ScStatusVideoOnly  string
 	ScStatusListEmpty  string
 	ScStatusDeleted    string
 	ScStatusNotFound   string
+	ScheduleUsage      string
+	TooFarAhead        string
+	ScheduleTooLong    string
+	ScheduleSet        string
+	ScheduleEmpty      string
+	DelScheduleUsage   string
+	ScheduleNotFound   string
+	ScheduleDeleted    string
+	MuteAtUsageEmpty   string
+	MuteScheduleHeader string
+	MuteAtRemoved      string
+	MuteAtUsage        string
+	MuteAtSet          string
+	UnmuteAtUsageEmpty string
+	UnmuteAtRemoved    string
+	UnmuteAtUsage      string
+	UnmuteAtSet        string
+	MuteAtMuteLine     string
+	MuteAtUnmuteLine   string
+	ScheduleMuted      string
+	ScheduleUnmuted    string
 	RebootStarting     string
 	RebootUnavailable  string
-	ZushiUsage         string
-	ZushiAllowed       string
-	ZushiDuplicates    string
-	ZushiInvalid       string
-	YamiEmpty          string
-	OpeUsage           string
-	OpeRemoved         string
-	OpeAllRemoved      string
-	OpeNotFound        string
-	NRNotAllowed       string
 	AllVarEmpty        string
 	WhoisGroupCaption  string
 	WRGStarted         string
@@ -579,6 +665,7 @@ type Strings struct {
 	ApkFailed          string
 	ApkNoVariant       string
 	ApkTooBig          string
+	ApkVariantsHeader  string
 	ImgUsage           string
 	ImgNoResult        string
 	ImgDownloading     string

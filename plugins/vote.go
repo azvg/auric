@@ -65,7 +65,7 @@ func formatVoteResult(question string, options []string, votes map[string]int) s
 		if total > 0 {
 			pct = r.count * 100 / total
 		}
-		fmt.Fprintf(&sb, "%d. %s — %d vote(s) (%d%%)\n", i+1, r.option, r.count, pct)
+		fmt.Fprintf(&sb, T().VoteRow, i+1, r.option, r.count, pct)
 	}
 	return fmt.Sprintf(T().VoteResult, question, strings.TrimRight(sb.String(), "\n"), total)
 }

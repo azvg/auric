@@ -125,11 +125,11 @@ func HandleGroupParticipantChange(client *whatsmeow.Client, evt *events.GroupInf
 
 	if isPdmEnabled(chatJID) {
 		for _, jid := range evt.Promote {
-			msg := fmt.Sprintf("_@%s promoted @%s_", actorStr, jid.User)
+			msg := fmt.Sprintf(T().PdmPromoted, actorStr, jid.User)
 			sendMentionMsg(client, evt.JID, msg, []string{actorJIDStr, jid.ToNonAD().String()})
 		}
 		for _, jid := range evt.Demote {
-			msg := fmt.Sprintf("_@%s demoted @%s_", actorStr, jid.User)
+			msg := fmt.Sprintf(T().PdmDemoted, actorStr, jid.User)
 			sendMentionMsg(client, evt.JID, msg, []string{actorJIDStr, jid.ToNonAD().String()})
 		}
 	}
