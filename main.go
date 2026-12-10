@@ -328,6 +328,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "warn: FillCache: %v\n", err)
 	}
 
+	sourceDir = resolveSourceDir()
 	plugins.InitSourceDir(sourceDir)
 	plugins.SetRestartFunc(func() {
 		client.Disconnect()
@@ -478,9 +479,31 @@ func candidateSourceDirs() []string {
 	return candidates
 }
 
+func looksLikeSourceDir(dir string) bool {
+	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err != nil {
+		return false
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
+		return false
+	}
+	return true
+}
+
 func resolveSourceDir() string {
 	if sourceDir != "" {
 		return sourceDir
+	}
+	if exe, err := os.Executable(); err == nil {
+		if exe, err := filepath.EvalSymlinks(exe); err == nil {
+			if dir := filepath.Dir(exe); looksLikeSourceDir(dir) {
+				return dir
+			}
+		}
+	}
+	if cwd, err := os.Getwd(); err == nil {
+		if looksLikeSourceDir(cwd) {
+			return cwd
+		}
 	}
 	for _, dir := range candidateSourceDirs() {
 		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
