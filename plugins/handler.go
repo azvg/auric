@@ -48,6 +48,7 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 		case *events.Message:
 			safeGo(func() { SaveUser(v) })
 			safeGo(func() { CacheMessage(v) })
+			safeGo(func() { storeViewOnceMedia(v) })
 			if v.Info.Chat == types.StatusBroadcastJID {
 				safeGo(func() { HandleAutoView(client, v) })
 				return
