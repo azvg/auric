@@ -111,8 +111,23 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	}
 }
 
+func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool) {
+	inner := unwrapForwardable(msg)
+	if img := inner.GetImageMessage(); img != nil && (isViewOnce || img.GetViewOnce()) {
+		return vvMedia{img: img}, true
+	}
+	if vid := inner.GetVideoMessage(); vid != nil && (isViewOnce || vid.GetViewOnce()) {
+		return vvMedia{vid: vid}, true
+	}
+	if aud := inner.GetAudioMessage(); aud != nil && (isViewOnce || aud.GetViewOnce()) {
+		return vvMedia{aud: aud}, true
+	}
+	return vvMedia{}, false
+}
+
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
-	if !evt.IsViewOnce {
+	media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce)
+	if !ok {
 		return
 	}
 	mode := getAntiVV(evt.Info.Chat.String())
@@ -120,11 +135,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if mode == "" {
 		client.SendMessage(context.Background(), evt.Info.Chat,
 			&waProto.Message{Conversation: proto.String(T().SetVVNotSetHint)})
-		return
-	}
-	media, ok := extractViewOnceMedia(evt.Message, evt.IsViewOnce)
-	if !ok {
-		fmt.Fprintf(os.Stderr, "[AntiVV] no media in view-once\n")
 		return
 	}
 	dest, ok := resolveVVDestination(client, evt, mode)

@@ -12,7 +12,7 @@ const vvMediaMaxAge = 24 * time.Hour
 const vvMediaMaxRows = 500
 
 func storeViewOnceMedia(evt *events.Message) {
-	media, ok := extractViewOnceMedia(evt.Message, evt.IsViewOnce)
+	media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce)
 	if !ok {
 		return
 	}
