@@ -66,23 +66,29 @@ func TestFindCommand_ByPattern(t *testing.T) {
 	}
 }
 
-func TestFindCommand_ByAlias(t *testing.T) {
-	cmd := findCommand("help")
-	if cmd == nil {
-		t.Fatal("expected to find command via alias 'help'")
-	}
-	if cmd.Pattern != "menu" {
-		t.Fatalf("expected pattern 'menu', got %q", cmd.Pattern)
+func TestFindCommand_RemovedAliasesDoNotResolve(t *testing.T) {
+	for _, name := range []string{"help", "list", "getjid", "dump", "s", "eightball", "convert", "tscore", "pfilter", "gstatus"} {
+		if cmd := findCommand(name); cmd != nil {
+			t.Errorf("expected %q to no longer resolve, got pattern %q", name, cmd.Pattern)
+		}
 	}
 }
 
-func TestFindCommand_HelpAlias(t *testing.T) {
-	cmd := findCommand("help")
-	if cmd == nil {
-		t.Fatal("expected to find command via alias 'help'")
+func TestFindCommand_RemovedCommandsDoNotResolve(t *testing.T) {
+	for _, name := range []string{"zushi", "yami", "ope", "remind", "reminders", "delremind", "antistatus", "stop", "gstop", "pstop"} {
+		if cmd := findCommand(name); cmd != nil {
+			t.Errorf("expected %q to no longer resolve, got pattern %q", name, cmd.Pattern)
+		}
 	}
-	if cmd.Pattern != "menu" {
-		t.Fatalf("expected pattern 'menu', got %q", cmd.Pattern)
+}
+
+func TestFindCommand_RemoveIsStandaloneCommand(t *testing.T) {
+	cmd := findCommand("remove")
+	if cmd == nil {
+		t.Fatal("expected 'remove' to resolve as its own command")
+	}
+	if cmd.Pattern != "remove" {
+		t.Fatalf("expected pattern 'remove', got %q", cmd.Pattern)
 	}
 }
 

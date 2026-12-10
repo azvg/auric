@@ -3,7 +3,6 @@ package plugins
 func init() {
 	Register(&Command{
 		Pattern:  "jid",
-		Aliases:  []string{"getjid"},
 		IsSudo:   true,
 		Category: "utility",
 		Func: func(ctx *Context) error {

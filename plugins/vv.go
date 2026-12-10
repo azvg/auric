@@ -2,6 +2,7 @@ package plugins
 
 import (
 	"context"
+	"fmt"
 
 	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
@@ -28,7 +29,7 @@ func vvCmd(ctx *Context) error {
 	if img := quoted.GetImageMessage(); img != nil {
 		data, err := ctx.Client.Download(context.Background(), img)
 		if err != nil {
-			ctx.Reply("Failed to download: " + err.Error())
+			ctx.Reply(fmt.Sprintf(T().VvDownloadFailed, err.Error()))
 			return nil
 		}
 		uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaImage)
@@ -59,7 +60,7 @@ func vvCmd(ctx *Context) error {
 	if vid := quoted.GetVideoMessage(); vid != nil {
 		data, err := ctx.Client.Download(context.Background(), vid)
 		if err != nil {
-			ctx.Reply("Failed to download: " + err.Error())
+			ctx.Reply(fmt.Sprintf(T().VvDownloadFailed, err.Error()))
 			return nil
 		}
 		uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaVideo)
@@ -90,7 +91,7 @@ func vvCmd(ctx *Context) error {
 	if aud := quoted.GetAudioMessage(); aud != nil {
 		data, err := ctx.Client.Download(context.Background(), aud)
 		if err != nil {
-			ctx.Reply("Failed to download: " + err.Error())
+			ctx.Reply(fmt.Sprintf(T().VvDownloadFailed, err.Error()))
 			return nil
 		}
 		uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaAudio)

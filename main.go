@@ -235,7 +235,7 @@ func sendStartMessage(client *whatsmeow.Client, ownerPhone string) {
 	}
 	prefix := strings.Join(plugins.BotSettings.GetPrefixes(), " ")
 	lines := []string{
-		"Auric started 🎐",
+		plugins.T().StartMessage,
 		"",
 		fancyRow("ᴠᴇʀsɪᴏɴ", version),
 		fancyRow("ᴍᴏᴅᴇ", string(plugins.BotSettings.GetMode())),

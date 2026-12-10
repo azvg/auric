@@ -42,12 +42,12 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().AntilinkSet, "kick"))
 				case "null":
 					setAntilinkMode(chatJID, "null")
-					ctx.Reply("Antilink set to *null* mode (silent delete).")
+					ctx.Reply(T().AntilinkNullMode)
 				default:
 					ctx.Reply(T().AntilinkUnknownAct)
 				}
 			default:
-				ctx.Reply("Usage: .antilink on|off|set null|kick")
+				ctx.Reply(T().AntilinkUsage)
 			}
 			return nil
 		},

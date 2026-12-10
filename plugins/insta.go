@@ -38,7 +38,7 @@ func instaCmd(ctx *Context) error {
 	apiURL := "https://api-25ca.onrender.com/api/instagram?url=" + url.QueryEscape(link)
 	resp, err := http.Get(apiURL)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf("❌ Failed to fetch: %v", err))
+		ctx.Reply(fmt.Sprintf(T().InstaFetchFailed, err.Error()))
 		return nil
 	}
 	defer resp.Body.Close()
@@ -47,7 +47,7 @@ func instaCmd(ctx *Context) error {
 
 	var result instaResponse
 	if err := json.Unmarshal(body, &result); err != nil {
-		ctx.Reply("❌ Failed to parse response.")
+		ctx.Reply(T().InstaParseFailed)
 		return nil
 	}
 
@@ -64,19 +64,19 @@ func instaCmd(ctx *Context) error {
 
 	vResp, err := http.Get(videoURL)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf("❌ Failed to download video: %v", err))
+		ctx.Reply(fmt.Sprintf(T().InstaDownloadFailed, err.Error()))
 		return nil
 	}
 	defer vResp.Body.Close()
 	videoBytes, err := io.ReadAll(vResp.Body)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf("❌ Failed to read video: %v", err))
+		ctx.Reply(fmt.Sprintf(T().InstaReadFailed, err.Error()))
 		return nil
 	}
 
 	uploaded, err := ctx.Client.Upload(context.Background(), videoBytes, whatsmeow.MediaVideo)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf("❌ Failed to upload: %v", err))
+		ctx.Reply(fmt.Sprintf(T().InstaUploadFailed, err.Error()))
 		return nil
 	}
 

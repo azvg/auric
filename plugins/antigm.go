@@ -19,9 +19,6 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 	if !cfg.enabled {
 		return
 	}
-	if getAntistatusEnabled(chatJID) {
-		return
-	}
 	if !isGroupStatusMsg(evt) {
 		return
 	}
@@ -59,7 +56,7 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 		sendMentionToChat(client, evt.Info.Chat, notify, []string{senderJIDStr})
 	case "warn":
 		count := addWarn(chatJID, sender.User)
-		reason := "\nReason: " + T().AntigmWarnReason
+		reason := fmt.Sprintf(T().AntigmReason, T().AntigmWarnReason)
 		warnMsg := fmt.Sprintf(T().WarnText, sender.User, reason, count)
 		sendMentionToChat(client, evt.Info.Chat, warnMsg, []string{senderJIDStr})
 		if count >= 3 {

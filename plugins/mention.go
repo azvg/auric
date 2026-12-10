@@ -223,7 +223,7 @@ func handleMentionAndDM(client *whatsmeow.Client, evt *events.Message) {
 	if p := BotSettings.GetPrefixes(); len(p) > 0 && p[0] != "" {
 		prefix = p[0]
 	}
-	greeting := fmt.Sprintf("👋 Hi! I'm Auric, a WhatsApp bot. Send %smenu to see what I can do.", prefix)
+	greeting := fmt.Sprintf(T().MentionGreeting, prefix)
 	_, _ = client.SendMessage(context.Background(), evt.Info.Chat,
 		&waProto.Message{Conversation: proto.String(greeting)})
 }
@@ -238,18 +238,18 @@ func init() {
 		Func: func(ctx *Context) error {
 			text := strings.TrimSpace(ctx.Text)
 			if text == "" {
-				ctx.Reply("Usage: .setmention <text>\nThis is what I reply when someone mentions me in a group.")
+				ctx.Reply(T().SetMentionUsage)
 				return nil
 			}
 			if len(text) > 1000 {
-				ctx.Reply("Mention reply is too long (max 1000 characters).")
+				ctx.Reply(T().MentionTooLong)
 				return nil
 			}
 			if err := setMentionText(text); err != nil {
 				ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 				return nil
 			}
-			ctx.Reply("✅ Mention reply saved. I'll send it when someone mentions me in a group.")
+			ctx.Reply(T().MentionSaved)
 			return nil
 		},
 	})
@@ -263,7 +263,7 @@ func init() {
 				ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 				return nil
 			}
-			ctx.Reply("✅ Mention reply removed. I won't reply to mentions any more.")
+			ctx.Reply(T().MentionRemoved)
 			return nil
 		},
 	})

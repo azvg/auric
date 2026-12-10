@@ -108,60 +108,6 @@ func TestParseTranslateResponse(t *testing.T) {
 	}
 }
 
-func TestParseNRCommands(t *testing.T) {
-	got := parseNRCommands("Ping MENU ping kick-all")
-	want := []string{"ping", "menu", "kick", "all"}
-	if len(got) != len(want) {
-		t.Fatalf("parseNRCommands: got %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("parseNRCommands[%d]: got %q, want %q", i, got[i], want[i])
-		}
-	}
-}
-
-func TestNRAddRemove(t *testing.T) {
-	setupNotesTestDB(t)
-	uid := "923001234567@s.whatsapp.net"
-	added, dups, invalid, err := nrAddCommands(uid, []string{"ping", "menu", "nosuchcmd"})
-	if err != nil {
-		t.Fatalf("nrAddCommands: %v", err)
-	}
-	if len(added) != 2 || len(dups) != 0 || len(invalid) != 1 {
-		t.Fatalf("nrAddCommands: added=%v dups=%v invalid=%v", added, dups, invalid)
-	}
-	added, dups, invalid, err = nrAddCommands(uid, []string{"ping", "sticker"})
-	if err != nil {
-		t.Fatalf("nrAddCommands: %v", err)
-	}
-	if len(added) != 1 || len(dups) != 1 {
-		t.Fatalf("second add: added=%v dups=%v invalid=%v", added, dups, invalid)
-	}
-	restricted, allowed := nrIsCommandAllowed(uid, "ping")
-	if !restricted || !allowed {
-		t.Error("ping should be allowed after adding")
-	}
-	restricted, allowed = nrIsCommandAllowed(uid, "kick")
-	if !restricted || allowed {
-		t.Error("kick should be blocked by the whitelist")
-	}
-	removed, notFound, err := nrRemoveCommands(uid, []string{"ping", "kick"})
-	if err != nil {
-		t.Fatalf("nrRemoveCommands: %v", err)
-	}
-	if len(removed) != 1 || len(notFound) != 1 {
-		t.Fatalf("nrRemoveCommands: removed=%v notFound=%v", removed, notFound)
-	}
-	if _, _, err := nrRemoveCommands(uid, []string{"menu", "sticker"}); err != nil {
-		t.Fatalf("nrRemoveCommands: %v", err)
-	}
-	restricted, allowed = nrIsCommandAllowed(uid, "ping")
-	if restricted || !allowed {
-		t.Error("empty whitelist should allow everything")
-	}
-}
-
 func TestRandomChainLetter(t *testing.T) {
 	for i := 0; i < 50; i++ {
 		l := randomChainLetter()

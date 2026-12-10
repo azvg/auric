@@ -13,7 +13,7 @@ func init() {
 		Func: func(ctx *Context) error {
 			args := ctx.Args
 			if len(args) == 0 {
-				ctx.Reply(menuHeader("afk") + "on — enable AFK\noff — disable AFK\nset <message> — set custom away message")
+				ctx.Reply(menuHeader("afk") + T().AfkUsage)
 				return nil
 			}
 			sub := strings.ToLower(args[0])
@@ -45,9 +45,9 @@ func init() {
 					return nil
 				}
 				setAFK(userKey, msg)
-				ctx.Reply(fmt.Sprintf("%s\nMessage: %s", T().AFKEnabled, msg))
+				ctx.Reply(fmt.Sprintf(T().AfkSetConfirm, T().AFKEnabled, msg))
 			default:
-				ctx.Reply(menuHeader("afk") + "on — enable AFK\noff — disable AFK\nset <message> — set custom away message")
+				ctx.Reply(menuHeader("afk") + T().AfkUsage)
 			}
 			return nil
 		},

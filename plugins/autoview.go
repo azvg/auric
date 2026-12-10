@@ -45,7 +45,7 @@ func statusHelp() string {
 		status = "on"
 		forwardJID, noDL, _, _ := getStatusViewConfig()
 		if forwardJID != "" {
-			status = "on + forwarding to " + forwardJID
+			status = fmt.Sprintf(T().StatusForwarding, forwardJID)
 		}
 		if noDL {
 			status += " (no-dl)"

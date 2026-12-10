@@ -60,7 +60,7 @@ func whoisCmd(ctx *Context) error {
 		owner := gi.OwnerJID.User
 		desc := gi.Topic
 		if desc == "" {
-			desc = "No description"
+			desc = T().WhoisNoDescription
 		}
 		created := gi.GroupCreated.Format("02 Jan 2006, 15:04")
 		ctx.Reply(fmt.Sprintf(T().WhoisGroupCaption, gi.Name, owner, len(gi.Participants), created, desc))
@@ -85,12 +85,12 @@ func whoisCmd(ctx *Context) error {
 		name = contact.PushName
 	}
 	if name == "" {
-		name = "Unknown"
+		name = T().WhoisUnknownName
 	}
 
 	status := info.Status
 	if status == "" {
-		status = "No status"
+		status = T().WhoisNoStatus
 	}
 
 	caption := fmt.Sprintf(T().WhoisCaption, targetJID.User, name, status, len(info.Devices))

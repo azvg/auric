@@ -344,7 +344,7 @@ func wordChainCmd(ctx *Context, random bool) error {
 			if i >= 10 {
 				break
 			}
-			fmt.Fprintf(&sb, "%d. %s — %d pts\n", i+1, e.user, e.points)
+			fmt.Fprintf(&sb, T().ScoreRow, i+1, e.user, e.points)
 		}
 		ctx.Reply(fmt.Sprintf(T().WCGScoreList, strings.TrimRight(sb.String(), "\n")))
 		return nil

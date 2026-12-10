@@ -42,7 +42,7 @@ func updateBar(pct int) string {
 }
 
 func editUpdate(ctx *Context, chatJID types.JID, msgID, label string, pct int) {
-	text := fmt.Sprintf("*Updating Auric...* ⏳\n%s\n> %s", updateBar(pct), label)
+	text := fmt.Sprintf(T().UpdateProgress, updateBar(pct), label)
 	edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{
 		Conversation: proto.String(text),
 	})
@@ -114,18 +114,18 @@ func init() {
 			}
 
 			chatJID := ctx.Event.Info.Chat
-			resp, err := ctx.ReplySync(T().UpdateStarting + "\n" + updateBar(0) + "\n> Starting...")
+			resp, err := ctx.ReplySync(T().UpdateStarting + "\n" + updateBar(0) + "\n> " + T().UpdateStartingLabel)
 			if err != nil {
 				return err
 			}
 			msgID := resp.ID
 
-			editUpdate(ctx, chatJID, msgID, "Fetching latest changes...", 5)
+			editUpdate(ctx, chatJID, msgID, T().UpdateFetching, 5)
 			if err := gitRun("fetch", "origin", "--quiet"); err != nil {
-				editUpdate(ctx, chatJID, msgID, "Failed to fetch: "+err.Error(), 5)
+				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateFetchFailed, err.Error()), 5)
 				return nil
 			}
-			editUpdate(ctx, chatJID, msgID, "Fetch complete", 15)
+			editUpdate(ctx, chatJID, msgID, T().UpdateFetchDone, 15)
 
 			out, _ := exec.Command("git", "-C", botSourceDir, "rev-list", "HEAD..FETCH_HEAD", "--count").Output()
 			if strings.TrimSpace(string(out)) == "0" {
@@ -135,18 +135,18 @@ func init() {
 				return nil
 			}
 
-			editUpdate(ctx, chatJID, msgID, "Pulling changes...", 20)
+			editUpdate(ctx, chatJID, msgID, T().UpdatePulling, 20)
 			if err := gitRun("pull", "--ff-only"); err != nil {
-				editUpdate(ctx, chatJID, msgID, "Pull failed: "+err.Error(), 20)
+				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdatePullFailed, err.Error()), 20)
 				return nil
 			}
-			editUpdate(ctx, chatJID, msgID, "Changes pulled", 45)
+			editUpdate(ctx, chatJID, msgID, T().UpdatePullDone, 45)
 
-			editUpdate(ctx, chatJID, msgID, "Building new binary...", 50)
+			editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, 50)
 
 			exePath, err := os.Executable()
 			if err != nil {
-				editUpdate(ctx, chatJID, msgID, "Cannot resolve executable path: "+err.Error(), 50)
+				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateExeFailed, err.Error()), 50)
 				return nil
 			}
 			exePath, _ = filepath.EvalSymlinks(exePath)
@@ -177,24 +177,24 @@ func init() {
 				case <-ticker.C:
 					if pct < 88 {
 						pct += 3
-						editUpdate(ctx, chatJID, msgID, "Building new binary...", pct)
+						editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, pct)
 					}
 				}
 			}
 
 			if buildErr != nil {
 				_ = os.Remove(tmpPath)
-				editUpdate(ctx, chatJID, msgID, "Build failed: "+buildErr.Error(), pct)
+				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateBuildFailed, buildErr.Error()), pct)
 				return nil
 			}
-			editUpdate(ctx, chatJID, msgID, "Build complete", 90)
+			editUpdate(ctx, chatJID, msgID, T().UpdateBuildDone, 90)
 
 			if err := os.Rename(tmpPath, exePath); err != nil {
 				msg := fmt.Sprintf(T().UpdateBinaryFail, tmpPath, exePath)
 				editUpdate(ctx, chatJID, msgID, msg, 90)
 				return nil
 			}
-			editUpdate(ctx, chatJID, msgID, "Binary replaced", 95)
+			editUpdate(ctx, chatJID, msgID, T().UpdateBinaryReplaced, 95)
 
 			text := T().UpdateDone + "\n" + updateBar(100)
 			edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})

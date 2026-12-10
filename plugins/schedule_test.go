@@ -5,6 +5,42 @@ import (
 	"time"
 )
 
+func TestParseReminderDuration(t *testing.T) {
+	cases := []struct {
+		in   string
+		want time.Duration
+		ok   bool
+	}{
+		{"30s", 30 * time.Second, true},
+		{"10m", 10 * time.Minute, true},
+		{"2h", 2 * time.Hour, true},
+		{"1d", 24 * time.Hour, true},
+		{"1h30m", 90 * time.Minute, true},
+		{"1d12h", 36 * time.Hour, true},
+		{"1d30m", 24*time.Hour + 30*time.Minute, true},
+		{"90s", 90 * time.Second, true},
+		{"0s", 0, false},
+		{"-5m", 0, false},
+		{"", 0, false},
+		{"abc", 0, false},
+		{"10x", 0, false},
+		{"1w", 0, false},
+		{"d", 0, false},
+	}
+	for _, c := range cases {
+		got, err := parseReminderDuration(c.in)
+		if c.ok && err != nil {
+			t.Errorf("parseReminderDuration(%q): unexpected error: %v", c.in, err)
+		}
+		if !c.ok && err == nil {
+			t.Errorf("parseReminderDuration(%q): expected error, got %v", c.in, got)
+		}
+		if c.ok && got != c.want {
+			t.Errorf("parseReminderDuration(%q): got %v, want %v", c.in, got, c.want)
+		}
+	}
+}
+
 func TestParseDailyHHMM(t *testing.T) {
 	cases := []struct {
 		in   string

@@ -14,7 +14,6 @@ import (
 func init() {
 	Register(&Command{
 		Pattern:  "sticker",
-		Aliases:  []string{"s"},
 		Category: "media",
 		Func:     stickerCmd,
 	})

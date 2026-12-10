@@ -37,13 +37,6 @@ func cmdLines(cmds []*Command) string {
 	var sb strings.Builder
 	for _, cmd := range cmds {
 		line := toFancy(cmd.Pattern)
-		if len(cmd.Aliases) > 0 {
-			parts := make([]string, len(cmd.Aliases))
-			for i, a := range cmd.Aliases {
-				parts[i] = toFancy(a)
-			}
-			line += "  [" + strings.Join(parts, ", ") + "]"
-		}
 		sb.WriteString("│ ◈ " + line + "\n")
 	}
 	return sb.String()
@@ -124,7 +117,6 @@ func getOS() string {
 func init() {
 	Register(&Command{
 		Pattern:  "menu",
-		Aliases:  []string{"help", "list"},
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			pushName := ctx.Event.Info.PushName
@@ -134,10 +126,6 @@ func init() {
 
 			now := time.Now()
 			prefixes := BotSettings.GetPrefixes()
-			prefix := "."
-			if len(prefixes) > 0 && prefixes[0] != "" {
-				prefix = prefixes[0]
-			}
 
 			var sb strings.Builder
 			sb.WriteString(fullMenuHeader(pushName, strings.Join(prefixes, " "), now, len(registry)))
@@ -160,9 +148,6 @@ func init() {
 				sb.WriteString(categorySection(cat, catMap[cat]))
 				sb.WriteString("\n")
 			}
-
-			sb.WriteString("💡 Tip: send `" + prefix + "<category>` (e.g. `" + prefix + "group`) to see only that category.\n")
-			sb.WriteString("Send `" + prefix + "menu` anytime to see this list again.")
 
 			ctx.Reply(strings.TrimRight(sb.String(), "\n"))
 			return nil

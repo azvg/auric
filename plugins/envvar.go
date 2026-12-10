@@ -55,15 +55,15 @@ func init() {
 			key := strings.ToUpper(strings.TrimSpace(parts[0]))
 			value := strings.TrimSpace(parts[1])
 			if !validEnvKey(key) {
-				ctx.Reply("Invalid variable name.")
+				ctx.Reply(T().EnvVarInvalidName)
 				return nil
 			}
 			if !validEnvValue(value) {
-				ctx.Reply("Value must not contain newlines.")
+				ctx.Reply(T().EnvVarNoNewlines)
 				return nil
 			}
 			if err := updateEnvFile(key, value); err != nil {
-				ctx.Reply("Failed to update: " + err.Error())
+				ctx.Reply(fmt.Sprintf(T().EnvVarUpdateFailed, err.Error()))
 				return nil
 			}
 			os.Setenv(key, value)
@@ -103,7 +103,7 @@ func init() {
 			}
 			sort.Strings(keys)
 			var sb strings.Builder
-			sb.WriteString("*Environment Variables:*\n\n")
+			sb.WriteString(T().EnvVarHeader)
 			for _, k := range keys {
 				sb.WriteString("`" + k + "=" + maskEnvValue(k, vars[k]) + "`\n")
 			}
@@ -123,7 +123,7 @@ func init() {
 				return nil
 			}
 			var sb strings.Builder
-			sb.WriteString("*Environment Variables:*\n\n")
+			sb.WriteString(T().EnvVarHeader)
 			for _, line := range strings.Split(string(data), "\n") {
 				line = strings.TrimSpace(line)
 				if line == "" || strings.HasPrefix(line, "#") {
@@ -152,11 +152,11 @@ func init() {
 				return nil
 			}
 			if !validEnvKey(key) {
-				ctx.Reply("Invalid variable name.")
+				ctx.Reply(T().EnvVarInvalidName)
 				return nil
 			}
 			if err := updateEnvFile(key, ""); err != nil {
-				ctx.Reply("Failed: " + err.Error())
+				ctx.Reply(fmt.Sprintf(T().EnvVarDelFailed, err.Error()))
 				return nil
 			}
 			os.Unsetenv(key)

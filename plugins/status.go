@@ -289,7 +289,7 @@ func init() {
 				return nil
 			}
 			if time.Until(target) > 30*24*time.Hour {
-				ctx.Reply("That is more than 30 days ahead. Pick a closer time.")
+				ctx.Reply(T().TooFarAhead)
 				return nil
 			}
 			encoded, err := protojson.Marshal(msg)
@@ -312,15 +312,15 @@ func init() {
 func statusMessageLabel(msg *waProto.Message) string {
 	if msg.GetImageMessage() != nil {
 		if c := msg.GetImageMessage().GetCaption(); c != "" {
-			return "Image: " + c
+			return fmt.Sprintf(T().ScStatusImage, c)
 		}
-		return "Image"
+		return T().ScStatusImageOnly
 	}
 	if msg.GetVideoMessage() != nil {
 		if c := msg.GetVideoMessage().GetCaption(); c != "" {
-			return "Video: " + c
+			return fmt.Sprintf(T().ScStatusVideo, c)
 		}
-		return "Video"
+		return T().ScStatusVideoOnly
 	}
 	if t := msg.GetExtendedTextMessage().GetText(); t != "" {
 		return t

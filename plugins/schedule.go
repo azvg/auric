@@ -81,6 +81,38 @@ func nextDailyOccurrence(hour, min int, now time.Time) time.Time {
 	return next
 }
 
+var errInvalidDuration = errors.New("invalid duration")
+
+func parseReminderDuration(s string) (time.Duration, error) {
+	s = strings.TrimSpace(strings.ToLower(s))
+	if s == "" {
+		return 0, errInvalidDuration
+	}
+	if d, err := time.ParseDuration(s); err == nil {
+		if d <= 0 {
+			return 0, errInvalidDuration
+		}
+		return d, nil
+	}
+	m := regexp.MustCompile(`^(\d+)d(.*)$`).FindStringSubmatch(s)
+	if m == nil {
+		return 0, errInvalidDuration
+	}
+	days, _ := strconv.Atoi(m[1])
+	total := time.Duration(days) * 24 * time.Hour
+	if m[2] != "" {
+		rest, err := time.ParseDuration(m[2])
+		if err != nil || rest < 0 {
+			return 0, errInvalidDuration
+		}
+		total += rest
+	}
+	if total <= 0 {
+		return 0, errInvalidDuration
+	}
+	return total, nil
+}
+
 func parseScheduleTarget(s string, now time.Time) (time.Time, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -336,9 +368,9 @@ func fireMuteSchedule(chat types.JID, action, hhmm string) {
 		fmt.Fprintf(os.Stderr, "[schedule] scheduled %s failed for %s: %v\n", action, chat.String(), err)
 		return
 	}
-	msg := "🔇 This group is now muted (scheduled)."
+	msg := T().ScheduleMuted
 	if !announce {
-		msg = "🔊 This group is now unmuted (scheduled)."
+		msg = T().ScheduleUnmuted
 	}
 	_, _ = client.SendMessage(context.Background(), chat,
 		&waProto.Message{Conversation: proto.String(msg)})
@@ -411,15 +443,15 @@ func init() {
 			noteSchedulerClient(ctx.Client)
 			target, text, err := parseScheduleArgs(ctx.Args, time.Now())
 			if err != nil {
-				ctx.Reply("Usage: .schedule <time> <text>\nTime can be 10m, 2h, 1d, 09:30 or tomorrow 09:30. Max 30 days ahead.")
+				ctx.Reply(T().ScheduleUsage)
 				return nil
 			}
 			if time.Until(target) > 30*24*time.Hour {
-				ctx.Reply("That is more than 30 days ahead. Pick a closer time.")
+				ctx.Reply(T().TooFarAhead)
 				return nil
 			}
 			if len(text) > 2000 {
-				ctx.Reply("Message is too long (max 2000 characters).")
+				ctx.Reply(T().ScheduleTooLong)
 				return nil
 			}
 			id, err := saveScheduledMessage(ctx.Event.Info.Chat, ctx.Event.Info.Sender.User, text, target)
@@ -428,7 +460,7 @@ func init() {
 				return nil
 			}
 			armScheduledMessage(id, ctx.Event.Info.Chat, text, target)
-			ctx.Reply(fmt.Sprintf("✅ Message scheduled for %s.\n> %s\n> #%d",
+			ctx.Reply(fmt.Sprintf(T().ScheduleSet,
 				target.Format("2006-01-02 15:04"), text, id))
 			return nil
 		},
@@ -445,7 +477,7 @@ func init() {
 				return nil
 			}
 			if len(list) == 0 {
-				ctx.Reply("No scheduled messages in this chat. Use .schedule <time> <text>.")
+				ctx.Reply(T().ScheduleEmpty)
 				return nil
 			}
 			var sb strings.Builder
@@ -463,12 +495,12 @@ func init() {
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) < 1 {
-				ctx.Reply("Usage: .delschedule <n>  (see .schedules for the number)")
+				ctx.Reply(T().DelScheduleUsage)
 				return nil
 			}
 			n, err := strconv.ParseInt(strings.TrimPrefix(ctx.Args[0], "#"), 10, 64)
 			if err != nil {
-				ctx.Reply("Usage: .delschedule <n>  (see .schedules for the number)")
+				ctx.Reply(T().DelScheduleUsage)
 				return nil
 			}
 			cancelArmedMessage(n)
@@ -478,10 +510,10 @@ func init() {
 				return nil
 			}
 			if !deleted {
-				ctx.Reply(fmt.Sprintf("No scheduled message #%d in this chat.", n))
+				ctx.Reply(fmt.Sprintf(T().ScheduleNotFound, n))
 				return nil
 			}
-			ctx.Reply(fmt.Sprintf("✅ Scheduled message #%d deleted.", n))
+			ctx.Reply(fmt.Sprintf(T().ScheduleDeleted, n))
 			return nil
 		},
 	})
@@ -502,16 +534,16 @@ func init() {
 				}
 				var parts []string
 				if v, ok := scheds["mute"]; ok {
-					parts = append(parts, "🔇 mute at "+v)
+					parts = append(parts, fmt.Sprintf(T().MuteAtMuteLine, v))
 				}
 				if v, ok := scheds["unmute"]; ok {
-					parts = append(parts, "🔊 unmute at "+v)
+					parts = append(parts, fmt.Sprintf(T().MuteAtUnmuteLine, v))
 				}
 				if len(parts) == 0 {
-					ctx.Reply("Usage: .muteat <HH:MM>  (daily, 24h) or .muteat off\nNo mute schedule is set for this group.")
+					ctx.Reply(T().MuteAtUsageEmpty)
 					return nil
 				}
-				ctx.Reply("Mute schedule for this group:\n• " + strings.Join(parts, "\n• "))
+				ctx.Reply(T().MuteScheduleHeader + strings.Join(parts, "\n• "))
 				return nil
 			}
 			if strings.ToLower(ctx.Args[0]) == "off" {
@@ -520,12 +552,12 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 					return nil
 				}
-				ctx.Reply("✅ Daily mute schedule removed.")
+				ctx.Reply(T().MuteAtRemoved)
 				return nil
 			}
 			h, m, err := parseDailyHHMM(ctx.Args[0])
 			if err != nil {
-				ctx.Reply("Usage: .muteat <HH:MM>  (daily, 24h, e.g. .muteat 23:00) or .muteat off")
+				ctx.Reply(T().MuteAtUsage)
 				return nil
 			}
 			hhmm := fmt.Sprintf("%02d:%02d", h, m)
@@ -534,7 +566,7 @@ func init() {
 				return nil
 			}
 			armMuteSchedule(ctx.Event.Info.Chat, "mute", hhmm)
-			ctx.Reply(fmt.Sprintf("✅ This group will be muted every day at %s.", hhmm))
+			ctx.Reply(fmt.Sprintf(T().MuteAtSet, hhmm))
 			return nil
 		},
 	})
@@ -555,16 +587,16 @@ func init() {
 				}
 				var parts []string
 				if v, ok := scheds["mute"]; ok {
-					parts = append(parts, "🔇 mute at "+v)
+					parts = append(parts, fmt.Sprintf(T().MuteAtMuteLine, v))
 				}
 				if v, ok := scheds["unmute"]; ok {
-					parts = append(parts, "🔊 unmute at "+v)
+					parts = append(parts, fmt.Sprintf(T().MuteAtUnmuteLine, v))
 				}
 				if len(parts) == 0 {
-					ctx.Reply("Usage: .unmuteat <HH:MM>  (daily, 24h) or .unmuteat off\nNo mute schedule is set for this group.")
+					ctx.Reply(T().UnmuteAtUsageEmpty)
 					return nil
 				}
-				ctx.Reply("Mute schedule for this group:\n• " + strings.Join(parts, "\n• "))
+				ctx.Reply(T().MuteScheduleHeader + strings.Join(parts, "\n• "))
 				return nil
 			}
 			if strings.ToLower(ctx.Args[0]) == "off" {
@@ -573,12 +605,12 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))
 					return nil
 				}
-				ctx.Reply("✅ Daily unmute schedule removed.")
+				ctx.Reply(T().UnmuteAtRemoved)
 				return nil
 			}
 			h, m, err := parseDailyHHMM(ctx.Args[0])
 			if err != nil {
-				ctx.Reply("Usage: .unmuteat <HH:MM>  (daily, 24h, e.g. .unmuteat 07:00) or .unmuteat off")
+				ctx.Reply(T().UnmuteAtUsage)
 				return nil
 			}
 			hhmm := fmt.Sprintf("%02d:%02d", h, m)
@@ -587,7 +619,7 @@ func init() {
 				return nil
 			}
 			armMuteSchedule(ctx.Event.Info.Chat, "unmute", hhmm)
-			ctx.Reply(fmt.Sprintf("✅ This group will be unmuted every day at %s.", hhmm))
+			ctx.Reply(fmt.Sprintf(T().UnmuteAtSet, hhmm))
 			return nil
 		},
 	})
