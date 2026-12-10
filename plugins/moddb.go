@@ -67,6 +67,21 @@ func initModTables() error {
 			chat_jid TEXT PRIMARY KEY,
 			mode     TEXT DEFAULT ''
 		)`,
+		`CREATE TABLE IF NOT EXISTS vv_media (
+			id            TEXT PRIMARY KEY,
+			kind          TEXT,
+			direct_path   TEXT,
+			media_key     BLOB,
+			file_sha256   BLOB,
+			file_enc_sha256 BLOB,
+			mimetype      TEXT,
+			file_length   INTEGER,
+			caption       TEXT,
+			ptt           INTEGER,
+			seconds       INTEGER,
+			waveform      BLOB,
+			created_at    INTEGER
+		)`,
 	}
 	for _, q := range tables {
 		if _, err := settingsDB.Exec(q); err != nil {

@@ -109,11 +109,15 @@ func lookupCachedMessage(id string) *waProto.Message {
 }
 
 func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
-	src := quoted
 	if cached := lookupCachedMessage(stanzaID); cached != nil {
-		src = cached
+		if media, ok := extractViewOnceMedia(cached, false); ok {
+			return media, true
+		}
 	}
-	return extractViewOnceMedia(src, false)
+	if media, ok := getStoredViewOnceMedia(stanzaID); ok {
+		return media, true
+	}
+	return extractViewOnceMedia(quoted, false)
 }
 
 func vvCmd(ctx *Context) error {
