@@ -282,6 +282,7 @@ func TR() *Strings {
 		SetVVInvalid:              "Geçersiz mod. .setvv g, .setvv p, .setvv <jid> veya .setvv null kullanın.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Anti bir kez görüntüleme ayarlanmadı",
+		SetVVNotSetHint:           "Bu sohbette tek seferlik görüntüleme engeli açık değil. Tek seferlik medyaların buraya iletilmesi için .setvv g gönderin.",
 		WhoisNotFound:             "*Hata:* kullanıcı bulunamadı ❌",
 		WhoisFailed:               "*Hata:* kullanıcı bilgisi alınamadı ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Numara:* `%s`\n*İsim:* %s\n*Hakkında:* %s\n*Cihazlar:* `%d`",

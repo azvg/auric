@@ -264,6 +264,7 @@ func EN() *Strings {
 		SetVVInvalid:              "Invalid mode. Use .setvv g, .setvv p, .setvv <jid> or .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Not set anti view once",
+		SetVVNotSetHint:           "Anti view-once is not set in this chat. Send .setvv g to forward view-once media here.",
 		SetVarUsage:               "Usage: .setvar KEY=value",
 		SetVarInvalid:             "Invalid format. Use: .setvar KEY=value",
 		SetVarOK:                  "Set *%s* = %s",

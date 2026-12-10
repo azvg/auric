@@ -301,6 +301,7 @@ type Strings struct {
 	SetVVInvalid  string
 	GetVVValue    string
 	GetVVNotSet   string
+	SetVVNotSetHint string
 
 	WhoisNotFound      string
 	WhoisFailed        string

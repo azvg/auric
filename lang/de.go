@@ -282,6 +282,7 @@ func DE() *Strings {
 		SetVVInvalid:              "Ungültiger Modus. Verwende .setvv g, .setvv p, .setvv <jid> oder .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Anti-Einmalansicht nicht eingestellt",
+		SetVVNotSetHint:           "Anti-View-Once ist in diesem Chat nicht aktiviert. Sende .setvv g, um View-Once-Medien hier weiterzuleiten.",
 		WhoisNotFound:             "*Fehler:* Benutzer nicht gefunden ❌",
 		WhoisFailed:               "*Fehler:* Benutzerinformationen konnten nicht abgerufen werden ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Nummer:* `%s`\n*Name:* %s\n*Über:* %s\n*Geräte:* `%d`",

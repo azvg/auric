@@ -282,6 +282,7 @@ func SW() *Strings {
 		SetVVInvalid:              "Hali si sahihi. Tumia .setvv g, .setvv p, .setvv <jid> au .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Anti view-once haijawekwa",
+		SetVVNotSetHint:           "Kizuia view-once hakijawashwa kwenye gumzo hili. Tuma .setvv g ili media za view-once zitumwe hapa.",
 		WhoisNotFound:             "*Hitilafu:* mtumiaji hakupatikana ❌",
 		WhoisFailed:               "*Hitilafu:* imeshindwa kupata taarifa za mtumiaji ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Nambari:* `%s`\n*Jina:* %s\n*Kuhusu:* %s\n*Vifaa:* `%d`",

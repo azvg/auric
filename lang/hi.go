@@ -282,6 +282,7 @@ func HI() *Strings {
 		SetVVInvalid:              "अमान्य मोड। .setvv g, .setvv p, .setvv <jid> या .setvv null का उपयोग करें।",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "एंटी व्यू-वन्स सेट नहीं है",
+		SetVVNotSetHint:           "इस चैट में एंटी व्यू-वन्स चालू नहीं है। व्यू-वन्स मीडिया यहाँ भेजने के लिए .setvv g भेजें।",
 		WhoisNotFound:             "*त्रुटि:* उपयोगकर्ता नहीं मिला ❌",
 		WhoisFailed:               "*त्रुटि:* उपयोगकर्ता जानकारी प्राप्त करने में विफल ❌",
 		WhoisCaption:              "*『Whois』*\n\n*नंबर:* `%s`\n*नाम:* %s\n*के बारे में:* %s\n*डिवाइस:* `%d`",

@@ -282,6 +282,7 @@ func RU() *Strings {
 		SetVVInvalid:              "Неверный режим. Используйте .setvv g, .setvv p, .setvv <jid> или .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Анти-просмотр не настроен",
+		SetVVNotSetHint:           "Анти-просмотр одноразовых сообщений не включён в этом чате. Отправьте .setvv g, чтобы пересылать одноразовые медиа сюда.",
 		WhoisNotFound:             "*Ошибка:* пользователь не найден ❌",
 		WhoisFailed:               "*Ошибка:* не удалось получить информацию о пользователе ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Номер:* `%s`\n*Имя:* %s\n*О себе:* %s\n*Устройства:* `%d`",

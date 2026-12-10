@@ -282,6 +282,7 @@ func ES() *Strings {
 		SetVVInvalid:              "Modo no válido. Usa .setvv g, .setvv p, .setvv <jid> o .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Anti vista única no configurado",
+		SetVVNotSetHint:           "Anti view-once no está activado en este chat. Envía .setvv g para reenviar aquí los archivos de una sola vista.",
 		WhoisNotFound:             "*Error:* usuario no encontrado ❌",
 		WhoisFailed:               "*Error:* error al obtener información del usuario ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Número:* `%s`\n*Nombre:* %s\n*Sobre:* %s\n*Dispositivos:* `%d`",

@@ -234,6 +234,7 @@ func IT() *Strings {
 		SetVVInvalid:              "Modalità non valida. Usa .setvv g, .setvv p, .setvv <jid> o .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "Anti visualizzazione unica non impostato",
+		SetVVNotSetHint:           "L'anti view-once non è attivo in questa chat. Invia .setvv g per inoltrare qui i media visualizzabili una sola volta.",
 		WhoisNotFound:             "*Errore:* utente non trovato ❌",
 		WhoisFailed:               "*Errore:* impossibile recuperare le informazioni dell'utente ❌",
 		WhoisCaption:              "*『Whois』*\n\n*Numero:* `%s`\n*Nome:* %s\n*Info:* %s\n*Dispositivi:* `%d`",

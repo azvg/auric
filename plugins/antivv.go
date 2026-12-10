@@ -1,6 +1,7 @@
 package plugins
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -137,6 +138,8 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	if mode == "" {
+		client.SendMessage(context.Background(), evt.Info.Chat,
+			&waProto.Message{Conversation: proto.String(T().SetVVNotSetHint)})
 		return
 	}
 	media, ok := extractViewOnceMedia(evt.Message, evt.IsViewOnce)
