@@ -1,0 +1,148 @@
+package plugins
+
+import (
+	"testing"
+
+	waProto "go.mau.fi/whatsmeow/proto/waE2E"
+	"google.golang.org/protobuf/proto"
+)
+
+func vvImageMsg(viewOnce bool) *waProto.Message {
+	return &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(viewOnce)},
+	}
+}
+
+func vvVideoMsg(viewOnce bool) *waProto.Message {
+	return &waProto.Message{
+		VideoMessage: &waProto.VideoMessage{ViewOnce: proto.Bool(viewOnce)},
+	}
+}
+
+func vvAudioMsg(viewOnce bool) *waProto.Message {
+	return &waProto.Message{
+		AudioMessage: &waProto.AudioMessage{ViewOnce: proto.Bool(viewOnce)},
+	}
+}
+
+func wrapViewOnce(inner *waProto.Message) *waProto.Message {
+	return &waProto.Message{
+		ViewOnceMessage: &waProto.FutureProofMessage{Message: inner},
+	}
+}
+
+func wrapViewOnceV2(inner *waProto.Message) *waProto.Message {
+	return &waProto.Message{
+		ViewOnceMessageV2: &waProto.FutureProofMessage{Message: inner},
+	}
+}
+
+func wrapEphemeral(inner *waProto.Message) *waProto.Message {
+	return &waProto.Message{
+		EphemeralMessage: &waProto.FutureProofMessage{Message: inner},
+	}
+}
+
+func TestExtractViewOnceMedia(t *testing.T) {
+	cases := []struct {
+		name string
+		msg  *waProto.Message
+		want string
+	}{
+		{"wrapped image", wrapViewOnce(vvImageMsg(true)), "image"},
+		{"wrapped image no flag", wrapViewOnce(vvImageMsg(false)), "image"},
+		{"v2 wrapped video", wrapViewOnceV2(vvVideoMsg(true)), "video"},
+		{"v2 wrapped video no flag", wrapViewOnceV2(vvVideoMsg(false)), "video"},
+		{"ephemeral wrapped image", wrapEphemeral(wrapViewOnce(vvImageMsg(true))), "image"},
+		{"ephemeral wrapped audio", wrapEphemeral(wrapViewOnceV2(vvAudioMsg(true))), "audio"},
+		{"direct image flag", vvImageMsg(true), "image"},
+		{"direct video flag", vvVideoMsg(true), "video"},
+		{"direct audio flag", vvAudioMsg(true), "audio"},
+		{"direct image no flag", vvImageMsg(false), ""},
+		{"direct video no flag", vvVideoMsg(false), ""},
+		{"plain text", &waProto.Message{Conversation: proto.String("hello")}, ""},
+		{"empty", &waProto.Message{}, ""},
+		{"nil", nil, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			media, ok := extractViewOnceMedia(tc.msg)
+			got := ""
+			switch {
+			case media.img != nil:
+				got = "image"
+			case media.vid != nil:
+				got = "video"
+			case media.aud != nil:
+				got = "audio"
+			}
+			if tc.want == "" && ok {
+				t.Fatalf("expected no view-once media, got %q", got)
+			}
+			if tc.want != "" {
+				if !ok {
+					t.Fatalf("expected %q view-once media, got none", tc.want)
+				}
+				if got != tc.want {
+					t.Fatalf("expected %q, got %q", tc.want, got)
+				}
+			}
+		})
+	}
+}
+
+func TestParseVVMode(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+		ok   bool
+	}{
+		{"g", "g", true},
+		{"G", "g", true},
+		{"p", "p", true},
+		{"P", "p", true},
+		{"null", "", true},
+		{"NULL", "", true},
+		{"off", "", true},
+		{"923158244580", "923158244580@s.whatsapp.net", true},
+		{"923158244580@s.whatsapp.net", "923158244580@s.whatsapp.net", true},
+		{"120363012345678901@g.us", "120363012345678901@g.us", true},
+		{"  g  ", "g", true},
+		{"abc", "", false},
+		{"", "", false},
+		{"12ab34", "", false},
+		{"@s.whatsapp.net", "", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.in, func(t *testing.T) {
+			got, ok := parseVVMode(tc.in)
+			if ok != tc.ok {
+				t.Fatalf("parseVVMode(%q): ok=%v, want %v", tc.in, ok, tc.ok)
+			}
+			if got != tc.want {
+				t.Fatalf("parseVVMode(%q): got %q, want %q", tc.in, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAntiVVStorage(t *testing.T) {
+	setupNotesTestDB(t)
+	chat := fakeChatJID().String()
+
+	if got := getAntiVV(chat); got != "" {
+		t.Fatalf("expected empty mode, got %q", got)
+	}
+	setAntiVV(chat, "g")
+	if got := getAntiVV(chat); got != "g" {
+		t.Fatalf("expected mode g, got %q", got)
+	}
+	setAntiVV(chat, "923158244580@s.whatsapp.net")
+	if got := getAntiVV(chat); got != "923158244580@s.whatsapp.net" {
+		t.Fatalf("expected JID mode, got %q", got)
+	}
+	setAntiVV(chat, "")
+	if got := getAntiVV(chat); got != "" {
+		t.Fatalf("expected mode cleared, got %q", got)
+	}
+}
