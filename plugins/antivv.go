@@ -111,23 +111,6 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	}
 }
 
-func attachVVQuote(msg *waProto.Message, evt *events.Message) {
-	ci := &waProto.ContextInfo{
-		StanzaID:      proto.String(evt.Info.ID),
-		Participant:   proto.String(evt.Info.Sender.String()),
-		RemoteJID:     proto.String(evt.Info.Chat.String()),
-		QuotedMessage: evt.Message,
-	}
-	switch {
-	case msg.GetImageMessage() != nil:
-		msg.GetImageMessage().ContextInfo = ci
-	case msg.GetVideoMessage() != nil:
-		msg.GetVideoMessage().ContextInfo = ci
-	case msg.GetAudioMessage() != nil:
-		msg.GetAudioMessage().ContextInfo = ci
-	}
-}
-
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if !evt.IsViewOnce {
 		return
@@ -154,7 +137,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] rebuild failed: %v\n", err)
 		return
 	}
-	attachVVQuote(rebuilt, evt)
 	id := client.GenerateMessageID()
 	if !enqueueSend(sendTask{
 		client: client,
