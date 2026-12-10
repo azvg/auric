@@ -96,6 +96,18 @@ func rebuildViewOnceMedia(client *whatsmeow.Client, img *waProto.ImageMessage, v
 	return nil, vvStageUnsupported, nil
 }
 
+func lookupCachedMessage(id string) *waProto.Message {
+	if id == "" {
+		return nil
+	}
+	msgCache.RLock()
+	defer msgCache.RUnlock()
+	if cached, ok := msgCache.m[id]; ok {
+		return cached.msg.Message
+	}
+	return nil
+}
+
 func vvCmd(ctx *Context) error {
 	ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 	if ci == nil || ci.GetQuotedMessage() == nil {
@@ -103,8 +115,16 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	quoted := ci.GetQuotedMessage()
-	msg, stage, err := rebuildViewOnceMedia(ctx.Client, quoted.GetImageMessage(), quoted.GetVideoMessage(), quoted.GetAudioMessage())
+	src := ci.GetQuotedMessage()
+	if cached := lookupCachedMessage(ci.GetStanzaID()); cached != nil {
+		src = cached
+	}
+	media, ok := extractViewOnceMedia(src, false)
+	if !ok {
+		ctx.Reply(T().VVUnsupported)
+		return nil
+	}
+	msg, stage, err := rebuildViewOnceMedia(ctx.Client, media.img, media.vid, media.aud)
 	if err != nil {
 		switch stage {
 		case vvStageDownload:
