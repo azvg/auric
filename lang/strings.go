@@ -670,22 +670,6 @@ type Strings struct {
 	ImgNoResult        string
 	ImgDownloading     string
 	ImgSendFailed      string
-	SpotifyUsage       string
-	SpotifyNoCreds     string
-	SpotifyNotFound    string
-	SpotifyFailed      string
-	SpotifyDownloading string
-	SpotifyPlaylist    string
-	SsUsage            string
-	SsUnavailable      string
-	SsFailed           string
-	RmbgNoKey          string
-	RmbgUsage          string
-	RmbgFailed         string
-	MovieUsage         string
-	MovieNoKey         string
-	MovieNotFound      string
-	MovieFailed        string
 	NewsFailed         string
 	NewsEmpty          string
 	NewsHeader         string

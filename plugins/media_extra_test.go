@@ -4,7 +4,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -102,20 +101,6 @@ func TestParseForwardTargets(t *testing.T) {
 	}
 }
 
-func TestParseSpotifyLink(t *testing.T) {
-	kind, id, ok := parseSpotifyLink("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=x")
-	if !ok || kind != "track" || id != "4uLU6hMCjMI75M1A2tKUQC" {
-		t.Fatalf("track link = %q, %q, %v", kind, id, ok)
-	}
-	kind, id, ok = parseSpotifyLink("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M")
-	if !ok || kind != "playlist" || id != "37i9dQZF1DXcBWIGoYBM5M" {
-		t.Fatalf("playlist uri = %q, %q, %v", kind, id, ok)
-	}
-	if _, _, ok := parseSpotifyLink("https://youtube.com/watch?v=x"); ok {
-		t.Fatal("youtube link should not parse as spotify")
-	}
-}
-
 func TestParseImgArgs(t *testing.T) {
 	q, lim := parseImgArgs("cats 3")
 	if q != "cats" || lim != 3 {
@@ -128,38 +113,6 @@ func TestParseImgArgs(t *testing.T) {
 	q, lim = parseImgArgs("dogs 9")
 	if lim != 3 {
 		t.Fatalf("parseImgArgs dogs 9 should cap at default, got %d", lim)
-	}
-}
-
-func TestNormalizeScreenshotURL(t *testing.T) {
-	if got := normalizeScreenshotURL("example.com"); got != "https://example.com" {
-		t.Fatalf("normalize example.com = %q", got)
-	}
-	if got := normalizeScreenshotURL("https://example.com/x"); got != "https://example.com/x" {
-		t.Fatalf("normalize https url = %q", got)
-	}
-	if got := normalizeScreenshotURL("not a url"); got != "" {
-		t.Fatalf("normalize invalid = %q", got)
-	}
-}
-
-func TestFormatMovieInfo(t *testing.T) {
-	movie := map[string]any{
-		"Title": "Inception", "Year": "2010", "Rated": "N/A",
-		"Director": "Christopher Nolan", "Poster": "http://x/poster.jpg",
-		"Response": "True", "Ratings": []any{},
-	}
-	out := formatMovieInfo(movie)
-	if out == "" {
-		t.Fatal("formatMovieInfo returned empty")
-	}
-	for _, want := range []string{"Inception", "2010", "Christopher Nolan"} {
-		if !strings.Contains(out, want) {
-			t.Fatalf("formatMovieInfo missing %q in %q", want, out)
-		}
-	}
-	if strings.Contains(out, "Rated") || strings.Contains(out, "Poster") || strings.Contains(out, "Ratings") {
-		t.Fatalf("formatMovieInfo should skip N/A and excluded fields: %q", out)
 	}
 }
 
