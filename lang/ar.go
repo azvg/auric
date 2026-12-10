@@ -282,6 +282,7 @@ func AR() *Strings {
 		SetVVInvalid:              "وضع غير صالح. استخدم .setvv g أو .setvv p أو .setvv <jid> أو .setvv null.",
 		GetVVValue:                "VV = %s",
 		GetVVNotSet:               "لم يتم تعيين منع العرض لمرة واحدة",
+		SetVVNotSetHint:           "ميزة كشف الرسائل ذات المشاهدة الواحدة غير مفعّلة في هذه المحادثة. أرسل .setvv g لإعادة توجيه وسائط المشاهدة الواحدة هنا.",
 		WhoisNotFound:             "*خطأ:* المستخدم غير موجود ❌",
 		WhoisFailed:               "*خطأ:* فشل في جلب معلومات المستخدم ❌",
 		WhoisCaption:              "*『Whois』*\n\n*الرقم:* `%s`\n*الاسم:* %s\n*عن:* %s\n*الأجهزة:* `%d`",
