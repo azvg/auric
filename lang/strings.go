@@ -295,6 +295,13 @@ type Strings struct {
 	VVUnsupported    string
 	VvDownloadFailed string
 
+	SetVVUsage    string
+	SetVVUpdated  string
+	SetVVDisabled string
+	SetVVInvalid  string
+	GetVVValue    string
+	GetVVNotSet   string
+
 	WhoisNotFound      string
 	WhoisFailed        string
 	WhoisCaption       string
