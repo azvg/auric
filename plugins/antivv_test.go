@@ -47,26 +47,31 @@ func TestExtractViewOnceMedia(t *testing.T) {
 	cases := []struct {
 		name string
 		msg  *waProto.Message
+		isVO bool
 		want string
 	}{
-		{"wrapped image", wrapViewOnce(vvImageMsg(true)), "image"},
-		{"wrapped image no flag", wrapViewOnce(vvImageMsg(false)), "image"},
-		{"v2 wrapped video", wrapViewOnceV2(vvVideoMsg(true)), "video"},
-		{"v2 wrapped video no flag", wrapViewOnceV2(vvVideoMsg(false)), "video"},
-		{"ephemeral wrapped image", wrapEphemeral(wrapViewOnce(vvImageMsg(true))), "image"},
-		{"ephemeral wrapped audio", wrapEphemeral(wrapViewOnceV2(vvAudioMsg(true))), "audio"},
-		{"direct image flag", vvImageMsg(true), "image"},
-		{"direct video flag", vvVideoMsg(true), "video"},
-		{"direct audio flag", vvAudioMsg(true), "audio"},
-		{"direct image no flag", vvImageMsg(false), ""},
-		{"direct video no flag", vvVideoMsg(false), ""},
-		{"plain text", &waProto.Message{Conversation: proto.String("hello")}, ""},
-		{"empty", &waProto.Message{}, ""},
-		{"nil", nil, ""},
+		{"wrapped image", wrapViewOnce(vvImageMsg(true)), false, "image"},
+		{"wrapped image no flag", wrapViewOnce(vvImageMsg(false)), false, "image"},
+		{"v2 wrapped video", wrapViewOnceV2(vvVideoMsg(true)), false, "video"},
+		{"v2 wrapped video no flag", wrapViewOnceV2(vvVideoMsg(false)), false, "video"},
+		{"ephemeral wrapped image", wrapEphemeral(wrapViewOnce(vvImageMsg(true))), false, "image"},
+		{"ephemeral wrapped audio", wrapEphemeral(wrapViewOnceV2(vvAudioMsg(true))), false, "audio"},
+		{"direct image flag", vvImageMsg(true), false, "image"},
+		{"direct video flag", vvVideoMsg(true), false, "video"},
+		{"direct audio flag", vvAudioMsg(true), false, "audio"},
+		{"direct image no flag", vvImageMsg(false), false, ""},
+		{"direct video no flag", vvVideoMsg(false), false, ""},
+		{"direct image no flag library viewonce", vvImageMsg(false), true, "image"},
+		{"direct video no flag library viewonce", vvVideoMsg(false), true, "video"},
+		{"direct audio no flag library viewonce", vvAudioMsg(false), true, "audio"},
+		{"plain text", &waProto.Message{Conversation: proto.String("hello")}, false, ""},
+		{"plain text library viewonce", &waProto.Message{Conversation: proto.String("hello")}, true, ""},
+		{"empty", &waProto.Message{}, false, ""},
+		{"nil", nil, false, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			media, ok := extractViewOnceMedia(tc.msg)
+			media, ok := extractViewOnceMedia(tc.msg, tc.isVO)
 			got := ""
 			switch {
 			case media.img != nil:

@@ -2,6 +2,7 @@ package plugins
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"go.mau.fi/whatsmeow"
@@ -76,16 +77,16 @@ type vvMedia struct {
 	aud *waProto.AudioMessage
 }
 
-func extractViewOnceMedia(msg *waProto.Message) (vvMedia, bool) {
+func extractViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool) {
 	inner := unwrapForwardable(msg)
 	wrapped := inner != msg
-	if img := inner.GetImageMessage(); img != nil && (wrapped || img.GetViewOnce()) {
+	if img := inner.GetImageMessage(); img != nil && (wrapped || isViewOnce || img.GetViewOnce()) {
 		return vvMedia{img: img}, true
 	}
-	if vid := inner.GetVideoMessage(); vid != nil && (wrapped || vid.GetViewOnce()) {
+	if vid := inner.GetVideoMessage(); vid != nil && (wrapped || isViewOnce || vid.GetViewOnce()) {
 		return vvMedia{vid: vid}, true
 	}
-	if aud := inner.GetAudioMessage(); aud != nil && (wrapped || aud.GetViewOnce()) {
+	if aud := inner.GetAudioMessage(); aud != nil && (wrapped || isViewOnce || aud.GetViewOnce()) {
 		return vvMedia{aud: aud}, true
 	}
 	return vvMedia{}, false
@@ -134,7 +135,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if mode == "" {
 		return
 	}
-	media, ok := extractViewOnceMedia(evt.Message)
+	media, ok := extractViewOnceMedia(evt.Message, evt.IsViewOnce)
 	if !ok {
 		return
 	}
@@ -144,6 +145,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	rebuilt, _, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
 	if err != nil || rebuilt == nil {
+		fmt.Fprintf(os.Stderr, "[AntiVV] rebuild failed: %v\n", err)
 		return
 	}
 	attachVVQuote(rebuilt, evt)
