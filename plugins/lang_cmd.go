@@ -1,9 +1,9 @@
 package plugins
 
 import (
+	"auric/lang"
 	"fmt"
 	"strings"
-	"auric/lang"
 )
 
 func init() {

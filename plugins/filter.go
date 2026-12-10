@@ -29,6 +29,7 @@ func init() {
 
 	Register(&Command{
 		Pattern:  "dfilter",
+		Aliases:  []string{"pfilter"},
 		Category: "utility",
 		Func:     dfilterCmd,
 	})

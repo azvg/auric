@@ -22,7 +22,6 @@ var (
 	shortenerBase     = "https://is.gd"
 )
 
-
 type calcParser struct {
 	input string
 	pos   int
@@ -193,7 +192,6 @@ func (p *calcParser) parsePrimary() (float64, error) {
 	return strconv.ParseFloat(p.input[start:p.pos], 64)
 }
 
-
 func parseDiceArg(arg string) (count, sides int, err error) {
 	arg = strings.TrimSpace(strings.ToLower(arg))
 	if arg == "" {
@@ -232,7 +230,6 @@ func rollDice(count, sides int) []int {
 	}
 	return out
 }
-
 
 var eightBallAnswers = []string{
 	"It is certain.", "Without a doubt.", "Yes, definitely.", "Most likely.",
@@ -289,7 +286,6 @@ var dareChallenges = []string{
 	"Give a compliment to every person in this group.",
 }
 
-
 type currencyResponse struct {
 	Result float64 `json:"result"`
 }
@@ -312,7 +308,6 @@ func convertCurrency(amount float64, from, to string) (float64, error) {
 	}
 	return out.Result, nil
 }
-
 
 type dictionaryEntry struct {
 	Word     string `json:"word"`
@@ -349,7 +344,6 @@ func defineWord(word string) (*dictionaryEntry, error) {
 }
 
 var errWordNotFound = errors.New("word not found")
-
 
 type shortResponse struct {
 	ShortURL string `json:"shorturl"`

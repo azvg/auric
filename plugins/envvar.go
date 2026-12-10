@@ -3,6 +3,7 @@ package plugins
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -68,6 +69,45 @@ func init() {
 			os.Setenv(key, value)
 			applySettingFromEnv(key, value, ctx.Client)
 			ctx.Reply(fmt.Sprintf(T().SetVarOK, key, value))
+			return nil
+		},
+	})
+
+	Register(&Command{
+		Pattern:  "allvar",
+		IsOwner:  true,
+		Category: "owner",
+		Func: func(ctx *Context) error {
+			data, err := os.ReadFile(".env")
+			if err != nil {
+				ctx.Reply(T().GetVarFailed)
+				return nil
+			}
+			vars := map[string]string{}
+			for _, line := range strings.Split(string(data), "\n") {
+				line = strings.TrimSpace(line)
+				if line == "" || strings.HasPrefix(line, "#") {
+					continue
+				}
+				if idx := strings.Index(line, "="); idx != -1 {
+					vars[line[:idx]] = line[idx+1:]
+				}
+			}
+			if len(vars) == 0 {
+				ctx.Reply(T().AllVarEmpty)
+				return nil
+			}
+			keys := make([]string, 0, len(vars))
+			for k := range vars {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			var sb strings.Builder
+			sb.WriteString("*Environment Variables:*\n\n")
+			for _, k := range keys {
+				sb.WriteString("`" + k + "=" + maskEnvValue(k, vars[k]) + "`\n")
+			}
+			ctx.Reply(strings.TrimRight(sb.String(), "\n"))
 			return nil
 		},
 	})

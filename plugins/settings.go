@@ -31,6 +31,8 @@ type Settings struct {
 	CallReject     bool
 	AntiDelete     bool
 	AntiDeleteJID  string
+	AntiEditDest   string
+	AntiEditScope  string
 	AutoRead       bool
 }
 
@@ -211,6 +213,10 @@ func LoadSettings() error {
 			BotSettings.AntiDelete = value == "true"
 		case "anti_delete_jid":
 			BotSettings.AntiDeleteJID = value
+		case "anti_edit_dest":
+			BotSettings.AntiEditDest = value
+		case "anti_edit_scope":
+			BotSettings.AntiEditScope = value
 		case "auto_read":
 			BotSettings.AutoRead = value == "true"
 		}
@@ -239,6 +245,8 @@ func SaveSettings() error {
 	callReject := BotSettings.CallReject
 	antiDelete := BotSettings.AntiDelete
 	antiDeleteJID := BotSettings.AntiDeleteJID
+	antiEditDest := BotSettings.AntiEditDest
+	antiEditScope := BotSettings.AntiEditScope
 	autoRead := BotSettings.AutoRead
 	BotSettings.mu.RUnlock()
 
@@ -291,6 +299,8 @@ func SaveSettings() error {
 		{"call_reject", callStr},
 		{"anti_delete", antiDelStr},
 		{"anti_delete_jid", antiDeleteJID},
+		{"anti_edit_dest", antiEditDest},
+		{"anti_edit_scope", antiEditScope},
 		{"auto_read", autoReadStr},
 	} {
 		if _, err = tx.Exec(upsert, settingsUser, row[0], row[1]); err != nil {
@@ -514,6 +524,25 @@ func (s *Settings) SetAntiDeleteJID(jid string) {
 	s.AntiDeleteJID = jid
 }
 
+func (s *Settings) GetAntiEditDest() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.AntiEditDest
+}
+
+func (s *Settings) GetAntiEditScope() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.AntiEditScope
+}
+
+func (s *Settings) SetAntiEdit(dest, scope string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.AntiEditDest = dest
+	s.AntiEditScope = scope
+}
+
 func (s *Settings) SetAutoRead(v bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -544,6 +573,17 @@ func ApplyEnvDefaults() {
 	}
 	if os.Getenv("READ_MSGS") == "true" {
 		SetAutoReadEnabled(true)
+	}
+	if antiEdit := os.Getenv("ANTI_EDIT"); antiEdit != "" && BotSettings.GetAntiEditDest() == "" {
+		parts := strings.Fields(strings.ToLower(antiEdit))
+		if len(parts) > 0 && parts[0] != "off" && parts[0] != "false" {
+			scope := ""
+			if len(parts) > 1 {
+				scope = parts[1]
+			}
+			BotSettings.SetAntiEdit(parts[0], scope)
+			SaveSettings()
+		}
 	}
 	if os.Getenv("ALWAYS_ONLINE") == "true" && !BotSettings.AlwaysOnline {
 		BotSettings.mu.Lock()

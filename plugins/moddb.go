@@ -62,6 +62,17 @@ func initModTables() error {
 			chat_jid TEXT PRIMARY KEY,
 			enabled  INTEGER DEFAULT 0
 		)`,
+		`CREATE TABLE IF NOT EXISTS antifake_settings (
+			chat_jid TEXT PRIMARY KEY,
+			enabled  INTEGER DEFAULT 0,
+			code     TEXT DEFAULT ''
+		)`,
+		`CREATE TABLE IF NOT EXISTS antigm_settings (
+			chat_jid TEXT PRIMARY KEY,
+			enabled  INTEGER DEFAULT 0,
+			action   TEXT DEFAULT 'delete',
+			filter   TEXT DEFAULT ''
+		)`,
 	}
 	for _, q := range tables {
 		if _, err := settingsDB.Exec(q); err != nil {
@@ -335,4 +346,77 @@ func incrementStatusStreak(chatJID, userID string) int {
 
 func resetStatusStreak(chatJID, userID string) {
 	settingsDB.Exec(`DELETE FROM group_status_streak WHERE chat_jid = ? AND user_id = ?`, chatJID, userID)
+}
+
+type antifakeConfig struct {
+	enabled bool
+	code    string
+}
+
+func getAntifake(chatJID string) antifakeConfig {
+	var enabled int
+	var code string
+	if err := settingsDB.QueryRow(
+		`SELECT enabled, code FROM antifake_settings WHERE chat_jid = ?`, chatJID,
+	).Scan(&enabled, &code); err != nil {
+		return antifakeConfig{}
+	}
+	return antifakeConfig{enabled: enabled == 1, code: code}
+}
+
+func setAntifake(chatJID string, enabled bool, code string) {
+	v := 0
+	if enabled {
+		v = 1
+	}
+	settingsDB.Exec(
+		`INSERT INTO antifake_settings (chat_jid, enabled, code) VALUES (?, ?, ?)
+		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, code = excluded.code`,
+		chatJID, v, code,
+	)
+}
+
+func setAntifakeEnabled(chatJID string, enabled bool) {
+	cfg := getAntifake(chatJID)
+	setAntifake(chatJID, enabled, cfg.code)
+}
+
+func setAntifakeCode(chatJID, code string) {
+	cfg := getAntifake(chatJID)
+	setAntifake(chatJID, cfg.enabled, code)
+}
+
+type antigmConfig struct {
+	enabled bool
+	action  string
+	filter  string
+}
+
+func getAntigm(chatJID string) antigmConfig {
+	var enabled int
+	var action, filter string
+	if err := settingsDB.QueryRow(
+		`SELECT enabled, action, filter FROM antigm_settings WHERE chat_jid = ?`, chatJID,
+	).Scan(&enabled, &action, &filter); err != nil {
+		return antigmConfig{action: "delete"}
+	}
+	if action == "" {
+		action = "delete"
+	}
+	return antigmConfig{enabled: enabled == 1, action: action, filter: filter}
+}
+
+func setAntigm(chatJID string, cfg antigmConfig) {
+	v := 0
+	if cfg.enabled {
+		v = 1
+	}
+	if cfg.action == "" {
+		cfg.action = "delete"
+	}
+	settingsDB.Exec(
+		`INSERT INTO antigm_settings (chat_jid, enabled, action, filter) VALUES (?, ?, ?, ?)
+		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, action = excluded.action, filter = excluded.filter`,
+		chatJID, v, cfg.action, cfg.filter,
+	)
 }

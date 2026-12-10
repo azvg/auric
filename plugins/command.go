@@ -288,6 +288,13 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 
+	if !isSudo && !isOwner {
+		if restricted, allowed := nrIsCommandAllowed(evt.Info.Chat.String(), cmd.Pattern); restricted && !allowed {
+			ctx.Reply(T().NRNotAllowed)
+			return
+		}
+	}
+
 	reactMsg := client.BuildReaction(evt.Info.Chat, evt.Info.Sender, evt.Info.ID, "⏳")
 	client.SendMessage(context.Background(), evt.Info.Chat, reactMsg)
 

@@ -37,9 +37,11 @@ func whoisCmd(ctx *Context) error {
 			targetJID = parsed.ToNonAD()
 		}
 	} else if ctx.Text != "" {
-
-		num := strings.TrimPrefix(strings.TrimSpace(ctx.Text), "+")
-		parsed, err := types.ParseJID(num + "@s.whatsapp.net")
+		arg := strings.TrimPrefix(strings.TrimSpace(ctx.Text), "+")
+		if !strings.Contains(arg, "@") {
+			arg += "@s.whatsapp.net"
+		}
+		parsed, err := types.ParseJID(arg)
 		if err == nil {
 			targetJID = parsed.ToNonAD()
 		}
@@ -47,6 +49,22 @@ func whoisCmd(ctx *Context) error {
 
 	if targetJID.IsEmpty() {
 		targetJID = ctx.Event.Info.Sender.ToNonAD()
+	}
+
+	if targetJID.Server == types.GroupServer {
+		gi, err := getCachedGroupInfo(ctx.Client, targetJID)
+		if err != nil || gi == nil {
+			ctx.Reply(T().GroupInfoFailed)
+			return nil
+		}
+		owner := gi.OwnerJID.User
+		desc := gi.Topic
+		if desc == "" {
+			desc = "No description"
+		}
+		created := gi.GroupCreated.Format("02 Jan 2006, 15:04")
+		ctx.Reply(fmt.Sprintf(T().WhoisGroupCaption, gi.Name, owner, len(gi.Participants), created, desc))
+		return nil
 	}
 
 	infoMap, err := ctx.Client.GetUserInfo(context.Background(), []types.JID{targetJID})

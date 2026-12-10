@@ -43,6 +43,8 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 		case *events.GroupInfo:
 			safeGo(func() { HandleGroupParticipantChange(client, v) })
 			safeGo(func() { HandleWelcomeGoodbye(client, v) })
+			safeGo(func() { HandleAntifakeJoin(client, v) })
+			safeGo(func() { HandleMsgsLeaveCleanup(client, v) })
 		case *events.Message:
 			safeGo(func() { SaveUser(v) })
 			safeGo(func() { CacheMessage(v) })
