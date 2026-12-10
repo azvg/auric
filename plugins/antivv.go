@@ -128,19 +128,25 @@ func attachVVQuote(msg *waProto.Message, evt *events.Message) {
 }
 
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
-	if evt.Info.IsFromMe {
+	if !evt.IsViewOnce {
 		return
 	}
 	mode := getAntiVV(evt.Info.Chat.String())
+	fmt.Fprintf(os.Stderr, "[AntiVV] view-once in %s mode=%q fromMe=%v\n", evt.Info.Chat, mode, evt.Info.IsFromMe)
+	if evt.Info.IsFromMe {
+		return
+	}
 	if mode == "" {
 		return
 	}
 	media, ok := extractViewOnceMedia(evt.Message, evt.IsViewOnce)
 	if !ok {
+		fmt.Fprintf(os.Stderr, "[AntiVV] no media in view-once\n")
 		return
 	}
 	dest, ok := resolveVVDestination(client, evt, mode)
 	if !ok {
+		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
 	rebuilt, _, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
@@ -150,10 +156,13 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	attachVVQuote(rebuilt, evt)
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{
+	if !enqueueSend(sendTask{
 		client: client,
 		to:     dest,
 		msg:    rebuilt,
 		id:     id,
-	})
+	}) {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "[AntiVV] forwarded to %s\n", dest)
 }
