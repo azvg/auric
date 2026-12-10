@@ -108,6 +108,14 @@ func lookupCachedMessage(id string) *waProto.Message {
 	return nil
 }
 
+func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
+	src := quoted
+	if cached := lookupCachedMessage(stanzaID); cached != nil {
+		src = cached
+	}
+	return extractViewOnceMedia(src, false)
+}
+
 func vvCmd(ctx *Context) error {
 	ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 	if ci == nil || ci.GetQuotedMessage() == nil {
@@ -115,11 +123,7 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	src := ci.GetQuotedMessage()
-	if cached := lookupCachedMessage(ci.GetStanzaID()); cached != nil {
-		src = cached
-	}
-	media, ok := extractViewOnceMedia(src, false)
+	media, ok := resolveRevealMedia(ci.GetQuotedMessage(), ci.GetStanzaID())
 	if !ok {
 		ctx.Reply(T().VVUnsupported)
 		return nil

@@ -302,6 +302,10 @@ type Strings struct {
 	GetVVValue    string
 	GetVVNotSet   string
 	SetVVNotSetHint string
+	RvvUsage      string
+	RvvNoCopy     string
+	RvvFailed     string
+	RvvCaption    string
 
 	WhoisNotFound      string
 	WhoisFailed        string

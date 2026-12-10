@@ -73,6 +73,12 @@ func unwrapForwardable(msg *waProto.Message) *waProto.Message {
 	if m := msg.GetViewOnceMessageV2(); m != nil {
 		return unwrapForwardable(m.GetMessage())
 	}
+	if m := msg.GetViewOnceMessageV2Extension(); m != nil {
+		return unwrapForwardable(m.GetMessage())
+	}
+	if m := msg.GetDocumentWithCaptionMessage(); m != nil {
+		return unwrapForwardable(m.GetMessage())
+	}
 	return msg
 }
 

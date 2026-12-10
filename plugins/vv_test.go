@@ -43,3 +43,48 @@ func TestLookupCachedMessage(t *testing.T) {
 		t.Fatalf("expected nil for empty id, got %v", got)
 	}
 }
+
+func TestResolveRevealMedia(t *testing.T) {
+	evt := &events.Message{
+		Message: &waProto.Message{
+			ImageMessage: &waProto.ImageMessage{
+				URL:      proto.String("https://example.invalid/media"),
+				Mimetype: proto.String("image/jpeg"),
+				ViewOnce: proto.Bool(true),
+			},
+		},
+	}
+	evt.Info.ID = "TESTVVRESOLVE1"
+	msgCache.Lock()
+	msgCache.m["TESTVVRESOLVE1"] = &cachedMsg{msg: evt, expiresAt: time.Now().Add(10 * time.Minute)}
+	msgCache.Unlock()
+	defer func() {
+		msgCache.Lock()
+		delete(msgCache.m, "TESTVVRESOLVE1")
+		msgCache.Unlock()
+	}()
+
+	strippedQuote := &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{
+			Mimetype: proto.String("image/jpeg"),
+			ViewOnce: proto.Bool(true),
+		},
+	}
+	media, ok := resolveRevealMedia(strippedQuote, "TESTVVRESOLVE1")
+	if !ok || media.img == nil {
+		t.Fatal("expected cached media, got none")
+	}
+	if media.img.GetURL() != "https://example.invalid/media" {
+		t.Fatalf("expected cached URL, got %q", media.img.GetURL())
+	}
+
+	media, ok = resolveRevealMedia(wrapViewOnce(vvImageMsg(true)), "TESTVVRESOLVEMISSING")
+	if !ok || media.img == nil {
+		t.Fatal("expected media from wrapped quote, got none")
+	}
+
+	plain := &waProto.Message{Conversation: proto.String("hello")}
+	if _, ok := resolveRevealMedia(plain, "TESTVVRESOLVEMISSING"); ok {
+		t.Fatal("expected no media for plain text, got some")
+	}
+}
