@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -152,6 +153,35 @@ func init() {
 	})
 }
 
+var statusReactMu sync.Mutex
+
+func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto.Message) error {
+	if client.Store.ID == nil {
+		return fmt.Errorf("not logged in")
+	}
+	statusReactMu.Lock()
+	defer statusReactMu.Unlock()
+	ownID := client.Store.ID.ToNonAD()
+	send := reflect.ValueOf(client.DangerousInternals()).MethodByName("SendGroup")
+	if !send.IsValid() {
+		return fmt.Errorf("SendGroup unavailable")
+	}
+	extra := reflect.New(send.Type().In(7)).Elem()
+	var ctx context.Context = context.Background()
+	out := send.Call([]reflect.Value{
+		reflect.ValueOf(&ctx).Elem(),
+		reflect.ValueOf(ownID),
+		reflect.ValueOf(types.StatusBroadcastJID),
+		reflect.ValueOf([]types.JID{poster, ownID}),
+		reflect.ValueOf(client.GenerateMessageID()),
+		reflect.ValueOf(msg),
+		reflect.ValueOf(&whatsmeow.MessageDebugTimings{}),
+		extra,
+	})
+	err, _ := out[2].Interface().(error)
+	return err
+}
+
 func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 	if !autoViewStatus.Load() || evt.Info.IsFromMe {
 		return
@@ -189,7 +219,7 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
-		if _, err := client.SendMessage(context.Background(), poster, reactMsg); err != nil {
+		if err := sendStatusReaction(client, poster.ToNonAD(), reactMsg); err != nil {
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
 		}
 	}
