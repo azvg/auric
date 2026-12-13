@@ -32,42 +32,47 @@ func init() {
 }
 
 func astickerFail(ctx *Context, err error) {
-	msg := err.Error()
-	if i := strings.IndexByte(msg, '\n'); i >= 0 {
-		msg = msg[:i]
-	}
-	ctx.Reply(fmt.Sprintf(T().AstickerFailed, msg))
+	lines := strings.Split(strings.TrimSpace(err.Error()), "\n")
+	ctx.Reply(fmt.Sprintf(T().AstickerFailed, strings.TrimSpace(lines[len(lines)-1])))
 }
 
 func uploadOpusAudio(ctx *Context, inFile string, seconds int) (*waProto.AudioMessage, error) {
 	outFile := inFile + ".ogg"
-	args := []string{"-y", "-i", inFile, "-vn", "-map_metadata", "-1",
-		"-c:a", "libopus", "-ac", "1", "-ar", "48000", "-b:a", "64k"}
-	if seconds > 0 {
-		args = append(args, "-t", fmt.Sprint(seconds))
+	var lastErr error
+	for _, encoder := range []string{"libopus", "opus"} {
+		args := []string{"-y", "-i", inFile, "-vn", "-map_metadata", "-1",
+			"-c:a", encoder, "-ac", "1", "-ar", "48000", "-b:a", "64k"}
+		if encoder == "opus" {
+			args = append(args, "-strict", "-2")
+		}
+		if seconds > 0 {
+			args = append(args, "-t", fmt.Sprint(seconds))
+		}
+		args = append(args, "-f", "ogg", outFile)
+		if err := runFFmpeg(args...); err != nil {
+			lastErr = err
+			continue
+		}
+		data, err := os.ReadFile(outFile)
+		if err != nil {
+			return nil, err
+		}
+		uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaAudio)
+		if err != nil {
+			return nil, err
+		}
+		return &waProto.AudioMessage{
+			URL:           proto.String(uploaded.URL),
+			DirectPath:    proto.String(uploaded.DirectPath),
+			MediaKey:      uploaded.MediaKey,
+			FileEncSHA256: uploaded.FileEncSHA256,
+			FileSHA256:    uploaded.FileSHA256,
+			FileLength:    proto.Uint64(uint64(len(data))),
+			Mimetype:      proto.String("audio/ogg; codecs=opus"),
+			PTT:           proto.Bool(true),
+		}, nil
 	}
-	args = append(args, "-f", "ogg", outFile)
-	if err := runFFmpeg(args...); err != nil {
-		return nil, err
-	}
-	data, err := os.ReadFile(outFile)
-	if err != nil {
-		return nil, err
-	}
-	uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaAudio)
-	if err != nil {
-		return nil, err
-	}
-	return &waProto.AudioMessage{
-		URL:           proto.String(uploaded.URL),
-		DirectPath:    proto.String(uploaded.DirectPath),
-		MediaKey:      uploaded.MediaKey,
-		FileEncSHA256: uploaded.FileEncSHA256,
-		FileSHA256:    uploaded.FileSHA256,
-		FileLength:    proto.Uint64(uint64(len(data))),
-		Mimetype:      proto.String("audio/ogg; codecs=opus"),
-		PTT:           proto.Bool(true),
-	}, nil
+	return nil, lastErr
 }
 
 func setStickerAudio(sticker *waProto.StickerMessage, audio *waProto.AudioMessage) error {
