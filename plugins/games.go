@@ -837,6 +837,7 @@ func init() {
 	Register(&Command{Pattern: "wcg", Category: "group", IsGroup: true, Func: wcgCmd("chain")})
 	Register(&Command{Pattern: "wrg", Category: "group", IsGroup: true, Func: wcgCmd("random")})
 	Register(&Command{Pattern: "ttt", Category: "group", IsGroup: true, Func: tttCmd})
+	Register(&Command{Pattern: "tictactoe", Category: "group", IsGroup: true, Func: tttCmd})
 	RegisterModerationHook(handleWCG)
 	RegisterModerationHook(handleTTT)
 }

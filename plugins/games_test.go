@@ -5,6 +5,14 @@ import (
 	"testing"
 )
 
+func TestGameCommandsRegistered(t *testing.T) {
+	for _, name := range []string{"wcg", "wrg", "ttt", "tictactoe"} {
+		if findCommand(name) == nil {
+			t.Errorf("command %q not registered", name)
+		}
+	}
+}
+
 func TestWCGValidateWord(t *testing.T) {
 	dict := map[string]bool{"apple": true, "ant": true, "banana": true}
 	used := map[string]bool{"apple": true}
