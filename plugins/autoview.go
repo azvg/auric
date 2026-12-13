@@ -3,6 +3,7 @@ package plugins
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -152,7 +153,7 @@ func init() {
 }
 
 func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
-	if !autoViewStatus.Load() {
+	if !autoViewStatus.Load() || evt.Info.IsFromMe {
 		return
 	}
 
@@ -184,7 +185,9 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, evt.Info.Sender, evt.Info.ID, emoji)
-		client.SendMessage(context.Background(), evt.Info.Chat, reactMsg)
+		if _, err := client.SendMessage(context.Background(), evt.Info.Sender, reactMsg); err != nil {
+			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
+		}
 	}
 
 	if forwardJID == "" || noDL {
