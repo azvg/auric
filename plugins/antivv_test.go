@@ -9,6 +9,53 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+func TestForwardMediaMessage(t *testing.T) {
+	media := vvMedia{img: &waProto.ImageMessage{
+		ViewOnce:  proto.Bool(true),
+		Mimetype:  proto.String("image/jpeg"),
+		Caption:   proto.String("hello"),
+		MediaKey:  []byte("test-media-key-12345678901234"),
+		DirectPath: proto.String("test-direct-path"),
+	}}
+	evt := &events.Message{
+		Message: &waProto.Message{
+			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
+		},
+	}
+	evt.Info.ID = "TESTVVFWD1"
+	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
+	evt.Info.PushName = "Ayaz"
+
+	relayed := relayViewOnceMedia(media)
+	if relayed == nil {
+		t.Fatal("expected relayed media, got nil")
+	}
+	fwd := forwardMediaMessage(relayed, evt)
+	img := fwd.GetImageMessage()
+	if img == nil {
+		t.Fatal("expected image message after forward, got none")
+	}
+	if img.GetViewOnce() {
+		t.Fatal("expected viewOnce stripped on the forwarded media")
+	}
+	ci := img.GetContextInfo()
+	if ci == nil || !ci.GetIsForwarded() || ci.GetForwardingScore() != 1 {
+		t.Fatal("expected the forwarded media to be marked forwarded")
+	}
+	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
+		t.Fatalf("expected the original sender as quoted participant, got %q", ci.GetParticipant())
+	}
+	if ci.GetStanzaID() != "TESTVVFWD1" {
+		t.Fatalf("expected the original message id as quoted stanza, got %q", ci.GetStanzaID())
+	}
+	if ci.GetQuotedMessage() == nil {
+		t.Fatal("expected the original message quoted on the forward")
+	}
+	if img.GetCaption() != "hello" {
+		t.Fatalf("expected the original caption kept, got %q", img.GetCaption())
+	}
+}
+
 func TestExtractViewOnceMedia(t *testing.T) {
 	cases := []struct {
 		name string

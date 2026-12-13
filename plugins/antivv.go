@@ -273,6 +273,44 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 	})
 }
 
+// mediaContextInfo returns the ContextInfo of a media message, if any.
+func mediaContextInfo(msg *waProto.Message) *waProto.ContextInfo {
+	switch {
+	case msg.GetImageMessage() != nil:
+		return msg.GetImageMessage().ContextInfo
+	case msg.GetVideoMessage() != nil:
+		return msg.GetVideoMessage().ContextInfo
+	case msg.GetAudioMessage() != nil:
+		return msg.GetAudioMessage().ContextInfo
+	default:
+		return nil
+	}
+}
+
+// forwardMediaMessage sends a media message as a real forward, like the
+// reference bot's forwardOrBroadCast(vvJid, message, { viewOnce: false,
+// quoted: message.data }): marked forwarded, and quoting the original
+// message so the forwarded media shows "Forwarded" with the original
+// sender's name/number (group name or sender number).
+func forwardMediaMessage(msg *waProto.Message, evt *events.Message) *waProto.Message {
+	fwd := markForwarded(msg)
+	if fwd == nil {
+		return msg
+	}
+	ci := mediaContextInfo(fwd)
+	if ci == nil {
+		return fwd
+	}
+	quoted := evt.RawMessage
+	if quoted == nil {
+		quoted = evt.Message
+	}
+	ci.QuotedMessage = quoted
+	ci.Participant = proto.String(evt.Info.Sender.String())
+	ci.StanzaID = proto.String(evt.Info.ID)
+	return fwd
+}
+
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	media, ok := detectViewOnceFromEvent(evt)
 	if !ok {
@@ -306,8 +344,10 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	// 1. Relay the original media proto with viewOnce stripped — no
 	// download, no upload. This is the reference bot's approach and
 	// works even when this device cannot download the media itself.
+	// Sent as a real forward, quoting the original message, so it
+	// shows "Forwarded" with the original sender's name/number.
 	if relayed := relayViewOnceMedia(media); relayed != nil {
-		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
+		_, err := client.SendMessage(context.Background(), dest, forwardMediaMessage(relayed, evt), whatsmeow.SendRequestExtra{
 			ID:      client.GenerateMessageID(),
 			Timeout: sendTimeout,
 		})
@@ -343,6 +383,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		notifyAntiVVFailure(client, dest, err.Error())
 		return
 	}
+	rebuilt = forwardMediaMessage(rebuilt, evt)
 	id := client.GenerateMessageID()
 	if !enqueueSend(sendTask{
 		client: client,
