@@ -434,7 +434,7 @@ func IT() *Strings {
 		UpdateCheckFail:      "*Errore:* impossibile verificare gli aggiornamenti ❌\n> %s",
 		UpdateUpToDate:       "*Già Aggiornato* ✅\n> Nessun nuovo commit trovato.",
 		UpdateAvailable:      "*%d Nuovo/i Commit Disponibile/i* 🆕\n> Usa *update now* per applicare.",
-		UpdateUsage:          "*『Aggiorna』*\n\n_.update_ — controlla aggiornamenti\n_.update now_ — scarica e applica aggiornamenti",
+		UpdateUsage:          "*『Aggiorna』*\n\n_.update_ — controlla aggiornamenti\n_.update now_ — scarica e applica aggiornamenti\n_.update rebuild_ — ricostruisci il bot dal codice attuale",
 		UpdateStarting:       "*Aggiornamento di Auric...* ⏳",
 		UpdateAlready:        "*Già Aggiornato* ✅",
 		UpdateDone:           "*Auric Aggiornato* ✅\n> Riavvio...",

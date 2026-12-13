@@ -434,7 +434,7 @@ func ES() *Strings {
 		UpdateCheckFail:      "*Error:* error al verificar actualizaciones ❌\n> %s",
 		UpdateUpToDate:       "*Ya Está Actualizado* ✅\n> No se encontraron nuevos commits.",
 		UpdateAvailable:      "*%d Nuevo(s) Commit(s) Disponible(s)* 🆕\n> Usa *update now* para aplicar.",
-		UpdateUsage:          "*『Actualizar』*\n\n_.update_ — verificar actualizaciones\n_.update now_ — descargar y aplicar actualizaciones",
+		UpdateUsage:          "*『Actualizar』*\n\n_.update_ — verificar actualizaciones\n_.update now_ — descargar y aplicar actualizaciones\n_.update rebuild_ — reconstruir el bot desde el código actual",
 		UpdateStarting:       "*Actualizando Auric...* ⏳",
 		UpdateAlready:        "*Ya Está Actualizado* ✅",
 		UpdateDone:           "*Auric Actualizado* ✅\n> Reiniciando...",

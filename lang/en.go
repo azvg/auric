@@ -435,7 +435,7 @@ func EN() *Strings {
 		UpdateCheckFail:      "*Error:* failed to check for updates ❌\n> %s",
 		UpdateUpToDate:       "*Already Up to Date* ✅\n> No new commits found.",
 		UpdateAvailable:      "*%d New Commit(s) Available* 🆕\n> Use *update now* to apply.",
-		UpdateUsage:          "*『Update』*\n\n_.update_ — check for updates\n_.update now_ — download and apply updates",
+		UpdateUsage:          "*『Update』*\n\n_.update_ — check for updates\n_.update now_ — download and apply updates\n_.update rebuild_ — rebuild the bot from the current code",
 		UpdateStarting:       "*Updating Auric...* ⏳",
 		UpdateAlready:        "*Already Up to Date* ✅",
 		UpdateDone:           "*Auric Updated* ✅\n> Restarting...",

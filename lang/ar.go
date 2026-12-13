@@ -434,7 +434,7 @@ func AR() *Strings {
 		UpdateCheckFail:      "*خطأ:* فشل في التحقق من التحديثات ❌\n> %s",
 		UpdateUpToDate:       "*النسخة محدّثة* ✅\n> لم يتم العثور على commits جديدة.",
 		UpdateAvailable:      "*%d commit(s) جديدة متاحة* 🆕\n> استخدم *update now* للتطبيق.",
-		UpdateUsage:          "*『تحديث』*\n\n_.update_ — التحقق من التحديثات\n_.update now_ — تنزيل وتطبيق التحديثات",
+		UpdateUsage:          "*『تحديث』*\n\n_.update_ — التحقق من التحديثات\n_.update now_ — تنزيل وتطبيق التحديثات\n_.update rebuild_ — إعادة بناء البوت من الكود الحالي",
 		UpdateStarting:       "*جاري تحديث Auric...* ⏳",
 		UpdateAlready:        "*النسخة محدّثة* ✅",
 		UpdateDone:           "*تم تحديث Auric* ✅\n> جاري إعادة التشغيل...",

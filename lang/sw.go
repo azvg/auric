@@ -434,7 +434,7 @@ func SW() *Strings {
 		UpdateCheckFail:      "*Hitilafu:* imeshindwa kuangalia masasisho ❌\n> %s",
 		UpdateUpToDate:       "*Tayari Imesasishwa* ✅\n> Hakuna commit mpya zilizopatikana.",
 		UpdateAvailable:      "*Commit %d Mpya Zinapatikana* 🆕\n> Tumia *update now* kutumia.",
-		UpdateUsage:          "*『Sasisha』*\n\n_.update_ — angalia masasisho\n_.update now_ — pakua na tumia masasisho",
+		UpdateUsage:          "*『Sasisha』*\n\n_.update_ — angalia masasisho\n_.update now_ — pakua na tumia masasisho\n_.update rebuild_ — jenga upya bot kutoka kwenye msimbo wa sasa",
 		UpdateStarting:       "*Inasasisha Auric...* ⏳",
 		UpdateAlready:        "*Tayari Imesasishwa* ✅",
 		UpdateDone:           "*Auric Imesasishwa* ✅\n> Inaanza upya...",

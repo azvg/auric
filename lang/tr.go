@@ -434,7 +434,7 @@ func TR() *Strings {
 		UpdateCheckFail:      "*Hata:* güncellemeler kontrol edilemedi ❌\n> %s",
 		UpdateUpToDate:       "*Zaten Güncel* ✅\n> Yeni commit bulunamadı.",
 		UpdateAvailable:      "*%d Yeni Commit Mevcut* 🆕\n> Uygulamak için *update now* kullanın.",
-		UpdateUsage:          "*『Güncelle』*\n\n_.update_ — güncellemeleri kontrol et\n_.update now_ — güncellemeleri indir ve uygula",
+		UpdateUsage:          "*『Güncelle』*\n\n_.update_ — güncellemeleri kontrol et\n_.update now_ — güncellemeleri indir ve uygula\n_.update rebuild_ — botu mevcut koddan yeniden derle",
 		UpdateStarting:       "*Auric Güncelleniyor...* ⏳",
 		UpdateAlready:        "*Zaten Güncel* ✅",
 		UpdateDone:           "*Auric Güncellendi* ✅\n> Yeniden başlatılıyor...",

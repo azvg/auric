@@ -69,6 +69,71 @@ func pendingCommits() (int, error) {
 	return strconv.Atoi(strings.TrimSpace(string(out)))
 }
 
+func buildAndRestart(ctx *Context, chatJID types.JID, msgID types.MessageID) {
+	editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, 50)
+
+	exePath, err := os.Executable()
+	if err != nil {
+		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateExeFailed, err.Error()), 50)
+		return
+	}
+	exePath, _ = filepath.EvalSymlinks(exePath)
+	tmpPath := exePath + ".new"
+	ldflags := fmt.Sprintf("-s -w -X main.sourceDir=%s", botSourceDir)
+
+	buildDone := make(chan error, 1)
+	go func() {
+		cmd := exec.Command("go", "build",
+			"-ldflags", ldflags,
+			"-trimpath",
+			"-o", tmpPath,
+			".",
+		)
+		cmd.Dir = botSourceDir
+		buildDone <- cmd.Run()
+	}()
+
+	ticker := time.NewTicker(2 * time.Second)
+	pct := 52
+	var buildErr error
+buildLoop:
+	for {
+		select {
+		case buildErr = <-buildDone:
+			ticker.Stop()
+			break buildLoop
+		case <-ticker.C:
+			if pct < 88 {
+				pct += 3
+				editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, pct)
+			}
+		}
+	}
+
+	if buildErr != nil {
+		_ = os.Remove(tmpPath)
+		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateBuildFailed, buildErr.Error()), pct)
+		return
+	}
+	editUpdate(ctx, chatJID, msgID, T().UpdateBuildDone, 90)
+
+	if err := os.Rename(tmpPath, exePath); err != nil {
+		msg := fmt.Sprintf(T().UpdateBinaryFail, tmpPath, exePath)
+		editUpdate(ctx, chatJID, msgID, msg, 90)
+		return
+	}
+	editUpdate(ctx, chatJID, msgID, T().UpdateBinaryReplaced, 95)
+
+	text := T().UpdateDone + "\n" + updateBar(100)
+	edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
+	ctx.Client.SendMessage(context.Background(), chatJID, edit)
+	time.Sleep(600 * time.Millisecond)
+
+	if restartFunc != nil {
+		go restartFunc()
+	}
+}
+
 func init() {
 	Register(&Command{
 		Pattern:  "update",
@@ -108,7 +173,7 @@ func init() {
 				return nil
 			}
 
-			if mode != "now" {
+			if mode != "now" && mode != "rebuild" {
 				ctx.Reply(T().UpdateUsage)
 				return nil
 			}
@@ -119,6 +184,11 @@ func init() {
 				return err
 			}
 			msgID := resp.ID
+
+			if mode == "rebuild" {
+				buildAndRestart(ctx, chatJID, msgID)
+				return nil
+			}
 
 			editUpdate(ctx, chatJID, msgID, T().UpdateFetching, 5)
 			if err := gitRun("fetch", "origin", "--quiet"); err != nil {
@@ -142,68 +212,7 @@ func init() {
 			}
 			editUpdate(ctx, chatJID, msgID, T().UpdatePullDone, 45)
 
-			editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, 50)
-
-			exePath, err := os.Executable()
-			if err != nil {
-				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateExeFailed, err.Error()), 50)
-				return nil
-			}
-			exePath, _ = filepath.EvalSymlinks(exePath)
-			tmpPath := exePath + ".new"
-			ldflags := fmt.Sprintf("-s -w -X main.sourceDir=%s", botSourceDir)
-
-			buildDone := make(chan error, 1)
-			go func() {
-				cmd := exec.Command("go", "build",
-					"-ldflags", ldflags,
-					"-trimpath",
-					"-o", tmpPath,
-					".",
-				)
-				cmd.Dir = botSourceDir
-				buildDone <- cmd.Run()
-			}()
-
-			ticker := time.NewTicker(2 * time.Second)
-			pct := 52
-			var buildErr error
-		buildLoop:
-			for {
-				select {
-				case buildErr = <-buildDone:
-					ticker.Stop()
-					break buildLoop
-				case <-ticker.C:
-					if pct < 88 {
-						pct += 3
-						editUpdate(ctx, chatJID, msgID, T().UpdateBuilding, pct)
-					}
-				}
-			}
-
-			if buildErr != nil {
-				_ = os.Remove(tmpPath)
-				editUpdate(ctx, chatJID, msgID, fmt.Sprintf(T().UpdateBuildFailed, buildErr.Error()), pct)
-				return nil
-			}
-			editUpdate(ctx, chatJID, msgID, T().UpdateBuildDone, 90)
-
-			if err := os.Rename(tmpPath, exePath); err != nil {
-				msg := fmt.Sprintf(T().UpdateBinaryFail, tmpPath, exePath)
-				editUpdate(ctx, chatJID, msgID, msg, 90)
-				return nil
-			}
-			editUpdate(ctx, chatJID, msgID, T().UpdateBinaryReplaced, 95)
-
-			text := T().UpdateDone + "\n" + updateBar(100)
-			edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
-			ctx.Client.SendMessage(context.Background(), chatJID, edit)
-			time.Sleep(600 * time.Millisecond)
-
-			if restartFunc != nil {
-				go restartFunc()
-			}
+			buildAndRestart(ctx, chatJID, msgID)
 			return nil
 		},
 	})

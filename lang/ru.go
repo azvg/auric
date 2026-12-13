@@ -434,7 +434,7 @@ func RU() *Strings {
 		UpdateCheckFail:      "*Ошибка:* не удалось проверить обновления ❌\n> %s",
 		UpdateUpToDate:       "*Уже Актуально* ✅\n> Новых коммитов не найдено.",
 		UpdateAvailable:      "*Доступно %d Новых Коммит(а/ов)* 🆕\n> Используйте *update now* для применения.",
-		UpdateUsage:          "*『Обновление』*\n\n_.update_ — проверить обновления\n_.update now_ — скачать и применить обновления",
+		UpdateUsage:          "*『Обновление』*\n\n_.update_ — проверить обновления\n_.update now_ — скачать и применить обновления\n_.update rebuild_ — пересобрать бота из текущего кода",
 		UpdateStarting:       "*Обновление Auric...* ⏳",
 		UpdateAlready:        "*Уже Актуально* ✅",
 		UpdateDone:           "*Auric Обновлён* ✅\n> Перезапуск...",

@@ -434,7 +434,7 @@ func FR() *Strings {
 		UpdateCheckFail:      "*Erreur:* échec de la vérification des mises à jour ❌\n> %s",
 		UpdateUpToDate:       "*Déjà à Jour* ✅\n> Aucun nouveau commit trouvé.",
 		UpdateAvailable:      "*%d Nouveau(x) Commit(s) Disponible(s)* 🆕\n> Utilisez *update now* pour appliquer.",
-		UpdateUsage:          "*『Mise à Jour』*\n\n_.update_ — vérifier les mises à jour\n_.update now_ — télécharger et appliquer les mises à jour",
+		UpdateUsage:          "*『Mise à Jour』*\n\n_.update_ — vérifier les mises à jour\n_.update now_ — télécharger et appliquer les mises à jour\n_.update rebuild_ — reconstruire le bot à partir du code actuel",
 		UpdateStarting:       "*Mise à Jour de Auric...* ⏳",
 		UpdateAlready:        "*Déjà à Jour* ✅",
 		UpdateDone:           "*Auric Mis à Jour* ✅\n> Redémarrage...",

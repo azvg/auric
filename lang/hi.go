@@ -434,7 +434,7 @@ func HI() *Strings {
 		UpdateCheckFail:      "*त्रुटि:* अपडेट जांचने में विफल ❌\n> %s",
 		UpdateUpToDate:       "*पहले से अपडेट है* ✅\n> कोई नया commit नहीं मिला।",
 		UpdateAvailable:      "*%d नया commit(s) उपलब्ध* 🆕\n> लागू करने के लिए *update now* उपयोग करें।",
-		UpdateUsage:          "*『अपडेट』*\n\n_.update_ — अपडेट जांचें\n_.update now_ — अपडेट डाउनलोड करें और लागू करें",
+		UpdateUsage:          "*『अपडेट』*\n\n_.update_ — अपडेट जांचें\n_.update now_ — अपडेट डाउनलोड करें और लागू करें\n_.update rebuild_ — वर्तमान कोड से बॉट को दोबारा बनाएं",
 		UpdateStarting:       "*Auric अपडेट हो रहा है...* ⏳",
 		UpdateAlready:        "*पहले से अपडेट है* ✅",
 		UpdateDone:           "*Auric अपडेट हो गया* ✅\n> रीस्टार्ट हो रहा है...",

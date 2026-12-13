@@ -434,7 +434,7 @@ func DE() *Strings {
 		UpdateCheckFail:      "*Fehler:* Update-Prüfung fehlgeschlagen ❌\n> %s",
 		UpdateUpToDate:       "*Bereits Aktuell* ✅\n> Keine neuen Commits gefunden.",
 		UpdateAvailable:      "*%d Neuer/Neue Commit(s) Verfügbar* 🆕\n> Verwende *update now* zum Anwenden.",
-		UpdateUsage:          "*『Update』*\n\n_.update_ — Updates prüfen\n_.update now_ — Updates herunterladen und anwenden",
+		UpdateUsage:          "*『Update』*\n\n_.update_ — Updates prüfen\n_.update now_ — Updates herunterladen und anwenden\n_.update rebuild_ — Bot aus dem aktuellen Code neu erstellen",
 		UpdateStarting:       "*Auric Wird Aktualisiert...* ⏳",
 		UpdateAlready:        "*Bereits Aktuell* ✅",
 		UpdateDone:           "*Auric Aktualisiert* ✅\n> Wird neu gestartet...",
