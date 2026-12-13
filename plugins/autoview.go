@@ -213,17 +213,21 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 
 	if len(statusViewEmojis) > 0 {
 		poster := evt.Info.Sender
+		listPoster := poster
+		if alt := evt.Info.SenderAlt; alt.User != "" && alt.Server == types.DefaultUserServer {
+			listPoster = alt
+		}
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
-		err := sendStatusReaction(client, poster.ToNonAD(), reactMsg)
+		err := sendStatusReaction(client, listPoster.ToNonAD(), reactMsg)
 		result := "ok"
 		if err != nil {
 			result = err.Error()
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
 		}
 		if client.Store.ID != nil {
-			debug := fmt.Sprintf("Status react debug\nposter: %s\nemoji: %s\nresult: %s", poster.String(), emoji, result)
+			debug := fmt.Sprintf("Status react debug\nposter: %s\nsendto: %s\nemoji: %s\nresult: %s", poster.String(), listPoster.String(), emoji, result)
 			client.SendMessage(context.Background(), client.Store.ID.ToNonAD(), &waProto.Message{Conversation: proto.String(debug)})
 		}
 	}
