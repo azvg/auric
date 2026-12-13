@@ -15,11 +15,11 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	chatJID := evt.Info.Chat.String()
-	cfg := getAntigm(chatJID)
+	cfg := GetAntigm(chatJID)
 	if !cfg.enabled {
 		return
 	}
-	if !isGroupStatusMsg(evt) {
+	if !IsGroupStatusMsg(evt) {
 		return
 	}
 	if evt.Info.IsFromMe {
@@ -28,12 +28,12 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 	if client.Store == nil || client.Store.ID == nil {
 		return
 	}
-	group, err := getCachedGroupInfo(client, evt.Info.Chat)
+	group, err := GetCachedGroupInfo(client, evt.Info.Chat)
 	if err != nil {
 		return
 	}
 	botUser := client.Store.ID.User
-	if !botIsAdmin(group.Participants, ownerPhone, botUser) {
+	if !botIsAdmin(group.Participants, OwnerPhone, botUser) {
 		return
 	}
 	sender := evt.Info.Sender
@@ -46,24 +46,24 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 			return
 		}
 	}
-	revokeMsg(client, evt.Info.Chat, sender, string(evt.Info.ID))
+	RevokeMsg(client, evt.Info.Chat, sender, string(evt.Info.ID))
 	senderJIDStr := sender.ToNonAD().String()
 	switch cfg.action {
 	case "kick":
 		client.UpdateGroupParticipants(context.Background(), evt.Info.Chat,
 			[]types.JID{sender.ToNonAD()}, whatsmeow.ParticipantChangeRemove)
 		notify := fmt.Sprintf(T().AntigmKicked, sender.User)
-		sendMentionToChat(client, evt.Info.Chat, notify, []string{senderJIDStr})
+		SendMentionToChat(client, evt.Info.Chat, notify, []string{senderJIDStr})
 	case "warn":
-		count := addWarn(chatJID, sender.User)
+		count := AddWarn(chatJID, sender.User)
 		reason := fmt.Sprintf(T().AntigmReason, T().AntigmWarnReason)
 		warnMsg := fmt.Sprintf(T().WarnText, sender.User, reason, count)
-		sendMentionToChat(client, evt.Info.Chat, warnMsg, []string{senderJIDStr})
+		SendMentionToChat(client, evt.Info.Chat, warnMsg, []string{senderJIDStr})
 		if count >= 3 {
 			client.UpdateGroupParticipants(context.Background(), evt.Info.Chat,
 				[]types.JID{sender.ToNonAD()}, whatsmeow.ParticipantChangeRemove)
-			sendMentionToChat(client, evt.Info.Chat, T().WarnKicked, []string{senderJIDStr})
-			resetWarns(chatJID, sender.User)
+			SendMentionToChat(client, evt.Info.Chat, T().WarnKicked, []string{senderJIDStr})
+			ResetWarns(chatJID, sender.User)
 		}
 	}
 }
@@ -78,7 +78,7 @@ func init() {
 		Category: "group",
 		Func: func(ctx *Context) error {
 			chatJID := ctx.Event.Info.Chat.String()
-			cfg := getAntigm(chatJID)
+			cfg := GetAntigm(chatJID)
 			match := strings.TrimSpace(ctx.Text)
 			if match == "" {
 				ctx.Reply(T().AntigmUsage)
@@ -90,7 +90,7 @@ func init() {
 			switch cmd {
 			case "on", "off":
 				cfg.enabled = cmd == "on"
-				setAntigm(chatJID, cfg)
+				SetAntigm(chatJID, cfg)
 				if cfg.enabled {
 					ctx.Reply(T().AntigmEnabled)
 				} else {
@@ -99,7 +99,7 @@ func init() {
 				return nil
 			case "delete", "warn", "kick":
 				cfg.action = cmd
-				setAntigm(chatJID, cfg)
+				SetAntigm(chatJID, cfg)
 				ctx.Reply(fmt.Sprintf(T().AntigmAction, cmd))
 				return nil
 			case "ignore":
@@ -124,7 +124,7 @@ func init() {
 					}
 				}
 				cfg.filter = strings.Join(merged, ",")
-				setAntigm(chatJID, cfg)
+				SetAntigm(chatJID, cfg)
 				ctx.Reply(T().AntigmFilter)
 				return nil
 			default:

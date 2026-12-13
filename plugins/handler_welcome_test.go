@@ -106,13 +106,13 @@ func TestUpdateEnvFile_AtomicAndPrivate(t *testing.T) {
 }
 
 func TestIsProtectedBanTarget(t *testing.T) {
-	oldOwner := ownerPhone
+	oldOwner := OwnerPhone
 	oldResolver := lidResolver
 	BotSettings.mu.Lock()
 	oldSudoers := append([]string(nil), BotSettings.Sudoers...)
 	BotSettings.mu.Unlock()
 	defer func() {
-		ownerPhone = oldOwner
+		OwnerPhone = oldOwner
 		lidResolver = oldResolver
 		BotSettings.mu.Lock()
 		BotSettings.Sudoers = oldSudoers

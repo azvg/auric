@@ -22,12 +22,12 @@ func init() {
 }
 
 func circleCmd(ctx *Context) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaImage {
+	if kind != QuotedMediaImage {
 		ctx.Reply(T().CircleUsage)
 		return nil
 	}
@@ -44,7 +44,7 @@ func circleCmd(ctx *Context) error {
 		return nil
 	}
 	filter := "scale=512:512:force_original_aspect_ratio=increase,crop=512:512,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(pow(X-256,2)+pow(Y-256,2),pow(254,2)),255,0)'"
-	if err := ffmpegFilterFile(inFile, outFile, filter, "-c:v", "libwebp", "-lossless", "0", "-q:v", "90"); err != nil {
+	if err := FfmpegFilterFile(inFile, outFile, filter, "-c:v", "libwebp", "-lossless", "0", "-q:v", "90"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -97,12 +97,12 @@ func applyStickerPackName(webp []byte) []byte {
 }
 
 func takeCmd(ctx *Context) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaSticker {
+	if kind != QuotedMediaSticker {
 		ctx.Reply(T().TakeUsage)
 		return nil
 	}
@@ -116,19 +116,19 @@ func takeCmd(ctx *Context) error {
 			return nil
 		}
 	}
-	if err := sendStickerBytes(ctx, stickerData, quotedIsAnimatedSticker(ctx)); err != nil {
+	if err := sendStickerBytes(ctx, stickerData, QuotedIsAnimatedSticker(ctx)); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
 }
 
 func mp4Cmd(ctx *Context) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaSticker || !quotedIsAnimatedSticker(ctx) {
+	if kind != QuotedMediaSticker || !QuotedIsAnimatedSticker(ctx) {
 		ctx.Reply(T().Mp4Usage)
 		return nil
 	}
@@ -144,7 +144,7 @@ func mp4Cmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := runFFmpeg("-y", "-i", inFile, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", "15", outFile); err != nil {
+	if err := RunFFmpeg("-y", "-i", inFile, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", "15", outFile); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -153,7 +153,7 @@ func mp4Cmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendVideoBytes(ctx, out, "video/mp4"); err != nil {
+	if err := SendVideoBytes(ctx, out, "video/mp4"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
@@ -164,7 +164,7 @@ func sendStickerBytes(ctx *Context, data []byte, animated bool) error {
 	if err != nil {
 		return err
 	}
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg: &waProto.Message{StickerMessage: &waProto.StickerMessage{

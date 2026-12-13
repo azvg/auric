@@ -71,9 +71,9 @@ func TestPdfFromImagesSortsNumerically(t *testing.T) {
 		filepath.Join(tmp, "2.png"),
 		filepath.Join(tmp, "1.png"),
 	}
-	pdf, err := pdfFromImages(paths)
+	pdf, err := PdfFromImages(paths)
 	if err != nil {
-		t.Fatalf("pdfFromImages: %v", err)
+		t.Fatalf("PdfFromImages: %v", err)
 	}
 	if len(pdf) == 0 {
 		t.Fatal("empty pdf")
@@ -270,7 +270,7 @@ func TestCircleStickerFilter(t *testing.T) {
 	}
 	out := filepath.Join(tmp, "circle.webp")
 	filter := "scale=512:512:force_original_aspect_ratio=increase,crop=512:512,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(pow(X-256,2)+pow(Y-256,2),pow(254,2)),255,0)'"
-	if err := ffmpegFilterFile(in, out, filter, "-c:v", "libwebp", "-lossless", "0", "-q:v", "90"); err != nil {
+	if err := FfmpegFilterFile(in, out, filter, "-c:v", "libwebp", "-lossless", "0", "-q:v", "90"); err != nil {
 		t.Fatalf("circle filter: %v", err)
 	}
 	st, err := os.Stat(out)

@@ -76,9 +76,9 @@ func fullMenuHeader(pushName, prefix string, now time.Time, totalCmds int) strin
 	sb.WriteString(menuInfoRow("ᴅᴀʏ", toFancy(now.Weekday().String())))
 	sb.WriteString(menuInfoRow("ᴅᴀᴛᴇ", now.Format("02/01/2006")))
 	sb.WriteString(menuInfoRow("ᴄᴏᴍᴍᴀɴᴅs", fmt.Sprintf("%d", totalCmds)))
-	sb.WriteString(menuInfoRow("ᴜᴘᴛɪᴍᴇ", formatUptime()))
+	sb.WriteString(menuInfoRow("ᴜᴘᴛɪᴍᴇ", FormatUptime()))
 	sb.WriteString(menuInfoRow("ᴍᴏᴅᴇ", toFancy(string(BotSettings.GetMode()))))
-	sb.WriteString(menuInfoRow("ᴘʟᴀᴛғᴏʀᴍ", getOS()))
+	sb.WriteString(menuInfoRow("ᴘʟᴀᴛғᴏʀᴍ", GetOS()))
 	sb.WriteString("╰════════════════⊷\n")
 	return sb.String()
 }
@@ -93,7 +93,7 @@ func CommandCount() int {
 	return n
 }
 
-func formatUptime() string {
+func FormatUptime() string {
 	d := time.Since(botStartTime)
 	h := int(d.Hours())
 	m := int(d.Minutes()) % 60
@@ -101,13 +101,13 @@ func formatUptime() string {
 	return fmt.Sprintf("%dʜ %dᴍ %ds", h, m, s)
 }
 
-func getRamMB() uint64 {
+func GetRamMB() uint64 {
 	var ms runtime.MemStats
 	runtime.ReadMemStats(&ms)
 	return ms.Alloc / 1024 / 1024
 }
 
-func getOS() string {
+func GetOS() string {
 	switch runtime.GOOS {
 	case "linux":
 		return "ᴠᴘs (Linux)"

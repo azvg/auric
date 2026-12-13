@@ -13,30 +13,30 @@ func init() {
 		Func: func(ctx *Context) error {
 			args := ctx.Args
 			if len(args) == 0 {
-				ctx.Reply(menuHeader("afk") + T().AfkUsage)
+				ctx.Reply(MenuHeader("afk") + T().AfkUsage)
 				return nil
 			}
 			sub := strings.ToLower(args[0])
 
-			userKey := ownerPhone
+			userKey := OwnerPhone
 			if userKey == "" {
 				userKey = ctx.Event.Info.Sender.User
 			}
 			switch sub {
 			case "on":
-				existing := getAFK(userKey)
+				existing := GetAFK(userKey)
 				msg := ""
 				if existing != nil {
 					msg = existing.Message
 				}
-				setAFK(userKey, msg)
+				SetAFK(userKey, msg)
 				ctx.Reply(T().AFKEnabled)
 			case "off":
-				if getAFK(userKey) == nil {
+				if GetAFK(userKey) == nil {
 					ctx.Reply(T().AFKNotActive)
 					return nil
 				}
-				clearAFK(userKey)
+				ClearAFK(userKey)
 				ctx.Reply(T().AFKOff)
 			case "set":
 				msg := strings.TrimSpace(strings.TrimPrefix(ctx.Text, args[0]))
@@ -44,10 +44,10 @@ func init() {
 					ctx.Reply(T().AFKSetUsage)
 					return nil
 				}
-				setAFK(userKey, msg)
+				SetAFK(userKey, msg)
 				ctx.Reply(fmt.Sprintf(T().AfkSetConfirm, T().AFKEnabled, msg))
 			default:
-				ctx.Reply(menuHeader("afk") + T().AfkUsage)
+				ctx.Reply(MenuHeader("afk") + T().AfkUsage)
 			}
 			return nil
 		},

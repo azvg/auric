@@ -178,7 +178,7 @@ func HandleGroupParticipantChange(client *whatsmeow.Client, evt *events.GroupInf
 
 func sendMentionMsg(client *whatsmeow.Client, chat types.JID, text string, mentions []string) {
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: client,
 		to:     chat,
 		msg: &waProto.Message{

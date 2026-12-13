@@ -1,6 +1,6 @@
 package plugins
 
-var fancyFontOrder = []string{
+var FancyFontOrder = []string{
 	"bold",
 	"sans-italic",
 	"bold-italic",
@@ -50,7 +50,7 @@ var fancyFontOrder = []string{
 	"tt",
 }
 
-var fancyFonts = map[string]map[rune]string{
+var FancyFonts = map[string]map[rune]string{
 	"bold": {
 		'0': "𝟎",
 		'1': "𝟏",

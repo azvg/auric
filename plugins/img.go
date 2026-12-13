@@ -105,7 +105,7 @@ func imgCmd(ctx *Context) error {
 		if !strings.HasPrefix(mimetype, "image/") {
 			mimetype = "image/jpeg"
 		}
-		if err := sendImageBytes(ctx, data, mimetype, img.Title); err != nil {
+		if err := SendImageBytes(ctx, data, mimetype, img.Title); err != nil {
 			ctx.Reply(fmt.Sprintf(T().ImgSendFailed, err.Error()))
 			return nil
 		}

@@ -10,11 +10,11 @@ func init() {
 		Category: "utility",
 		Func: func(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().AliveCard,
-				formatUptime(),
+				FormatUptime(),
 				CommandCount(),
 				string(BotSettings.GetMode()),
-				getOS(),
-				getRamMB(),
+				GetOS(),
+				GetRamMB(),
 			))
 			return nil
 		},

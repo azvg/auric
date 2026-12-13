@@ -7,7 +7,7 @@ import (
 )
 
 func stylizeText(text, fontName string) string {
-	font, ok := fancyFonts[fontName]
+	font, ok := FancyFonts[fontName]
 	if !ok {
 		return text
 	}
@@ -24,7 +24,7 @@ func stylizeText(text, fontName string) string {
 
 func stylizeAll(text string) string {
 	var sb strings.Builder
-	for i, name := range fancyFontOrder {
+	for i, name := range FancyFontOrder {
 		fmt.Fprintf(&sb, "%d %s\n", i+1, stylizeText(text, name))
 	}
 	return strings.TrimRight(sb.String(), "\n")
@@ -35,7 +35,7 @@ func init() {
 		Pattern:  "fancy",
 		Category: "utility",
 		Func: func(ctx *Context) error {
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			replyText := ""
 			if quoted != nil {
 				replyText = strings.TrimSpace(quoted.GetConversation())
@@ -50,11 +50,11 @@ func init() {
 			}
 			if replyText != "" {
 				n, err := strconv.Atoi(match)
-				if err != nil || n < 1 || n > len(fancyFontOrder) {
+				if err != nil || n < 1 || n > len(FancyFontOrder) {
 					ctx.Reply(T().FancyInvalid)
 					return nil
 				}
-				ctx.Reply(stylizeText(replyText, fancyFontOrder[n-1]))
+				ctx.Reply(stylizeText(replyText, FancyFontOrder[n-1]))
 				return nil
 			}
 			ctx.Reply(stylizeAll(match))

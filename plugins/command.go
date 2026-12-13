@@ -36,7 +36,7 @@ type Context struct {
 
 func (c *Context) Reply(text string) (whatsmeow.SendResponse, error) {
 	id := c.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: c.Client,
 		to:     c.Event.Info.Chat,
 		msg:    &waProto.Message{Conversation: proto.String(text)},
@@ -48,12 +48,12 @@ func (c *Context) Reply(text string) (whatsmeow.SendResponse, error) {
 func (c *Context) ReplySync(text string) (whatsmeow.SendResponse, error) {
 	return c.Client.SendMessage(context.Background(), c.Event.Info.Chat,
 		&waProto.Message{Conversation: proto.String(text)},
-		whatsmeow.SendRequestExtra{Timeout: sendTimeout},
+		whatsmeow.SendRequestExtra{Timeout: SendTimeout},
 	)
 }
 
 func (c *Context) QueueEdit(originalID types.MessageID, newText string) {
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: c.Client,
 		to:     c.Event.Info.Chat,
 		msg: c.Client.BuildEdit(c.Event.Info.Chat, originalID, &waProto.Message{
@@ -81,7 +81,7 @@ var (
 	groupInfoCacheMu sync.RWMutex
 )
 
-func getCachedGroupInfo(client *whatsmeow.Client, chat types.JID) (*types.GroupInfo, error) {
+func GetCachedGroupInfo(client *whatsmeow.Client, chat types.JID) (*types.GroupInfo, error) {
 	groupInfoCacheMu.RLock()
 	if e, ok := groupInfoCache[chat]; ok && time.Since(e.at) < groupInfoCacheTTL {
 		groupInfoCacheMu.RUnlock()
@@ -120,7 +120,7 @@ func Register(cmd *Command) {
 	categoryMap[cat] = append(categoryMap[cat], cmd)
 }
 
-func parseCommand(text string, prefixes []string) (prefix, name, rest string, ok bool) {
+func ParseCommand(text string, prefixes []string) (prefix, name, rest string, ok bool) {
 	lower := strings.ToLower(text)
 	for _, p := range prefixes {
 		var afterOrig, afterLower string
@@ -153,11 +153,11 @@ func parseCommand(text string, prefixes []string) (prefix, name, rest string, ok
 	return "", "", "", false
 }
 
-func findCommand(name string) *Command {
+func FindCommand(name string) *Command {
 	return registryMap[name]
 }
 
-func extractText(evt *events.Message) string {
+func ExtractText(evt *events.Message) string {
 	if t := evt.Message.GetConversation(); t != "" {
 		return t
 	}
@@ -175,7 +175,7 @@ func extractText(evt *events.Message) string {
 
 func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 	receivedAt := time.Now()
-	text := extractText(evt)
+	text := ExtractText(evt)
 	if text == "" {
 		return
 	}
@@ -186,12 +186,12 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 
-	prefix, name, rest, ok := parseCommand(text, BotSettings.GetPrefixes())
+	prefix, name, rest, ok := ParseCommand(text, BotSettings.GetPrefixes())
 	if !ok {
 		return
 	}
 
-	cmd := findCommand(name)
+	cmd := FindCommand(name)
 	if cmd == nil {
 
 		if menu := CategoryMenu(name); menu != "" {
@@ -261,9 +261,9 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 			return
 		}
 		botJID := client.Store.ID.ToNonAD()
-		group, err := getCachedGroupInfo(client, evt.Info.Chat)
+		group, err := GetCachedGroupInfo(client, evt.Info.Chat)
 		if err == nil {
-			if !botIsAdmin(group.Participants, ownerPhone, botJID.User) {
+			if !botIsAdmin(group.Participants, OwnerPhone, botJID.User) {
 				ctx.Reply(T().BotNotAdmin)
 				return
 			}

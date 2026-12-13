@@ -11,7 +11,7 @@ import (
 
 type vvEntry struct {
 	msg   *waProto.Message
-	media vvMedia
+	media VVMedia
 	at    time.Time
 }
 
@@ -20,7 +20,7 @@ var (
 	vvStoreMu sync.RWMutex
 )
 
-func saveVV(id types.MessageID, msg *waProto.Message, media vvMedia) {
+func SaveVV(id types.MessageID, msg *waProto.Message, media VVMedia) {
 	if id == "" || msg == nil {
 		return
 	}
@@ -36,15 +36,15 @@ func saveVV(id types.MessageID, msg *waProto.Message, media vvMedia) {
 	}
 }
 
-func getVV(id string) (*waProto.Message, vvMedia, bool) {
+func GetVV(id string) (*waProto.Message, VVMedia, bool) {
 	if id == "" {
-		return nil, vvMedia{}, false
+		return nil, VVMedia{}, false
 	}
 	vvStoreMu.RLock()
 	defer vvStoreMu.RUnlock()
 	e, ok := vvStore[types.MessageID(id)]
 	if !ok {
-		return nil, vvMedia{}, false
+		return nil, VVMedia{}, false
 	}
 	return e.msg, e.media, true
 }
@@ -54,28 +54,28 @@ func saveIncomingVV(evt *events.Message) {
 	if !ok {
 		return
 	}
-	saveVV(evt.Info.ID, evt.Message, media)
+	SaveVV(evt.Info.ID, evt.Message, media)
 }
 
-type vvMedia struct {
-	img *waProto.ImageMessage
-	vid *waProto.VideoMessage
-	aud *waProto.AudioMessage
+type VVMedia struct {
+	Img *waProto.ImageMessage
+	Vid *waProto.VideoMessage
+	Aud *waProto.AudioMessage
 }
 
-func extractViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool) {
-	inner := unwrapForwardable(msg)
+func ExtractViewOnceMedia(msg *waProto.Message, isViewOnce bool) (VVMedia, bool) {
+	inner := UnwrapForwardable(msg)
 	wrapped := inner != msg
 	if img := inner.GetImageMessage(); img != nil && (wrapped || isViewOnce || img.GetViewOnce()) {
-		return vvMedia{img: img}, true
+		return VVMedia{Img: img}, true
 	}
 	if vid := inner.GetVideoMessage(); vid != nil && (wrapped || isViewOnce || vid.GetViewOnce()) {
-		return vvMedia{vid: vid}, true
+		return VVMedia{Vid: vid}, true
 	}
 	if aud := inner.GetAudioMessage(); aud != nil && (wrapped || isViewOnce || aud.GetViewOnce()) {
-		return vvMedia{aud: aud}, true
+		return VVMedia{Aud: aud}, true
 	}
-	return vvMedia{}, false
+	return VVMedia{}, false
 }
 
 func isViewOnceWrapper(msg *waProto.Message) bool {
@@ -96,22 +96,22 @@ func isViewOnceWrapper(msg *waProto.Message) bool {
 	return false
 }
 
-func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool) {
-	inner := unwrapForwardable(msg)
+func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (VVMedia, bool) {
+	inner := UnwrapForwardable(msg)
 	wrapped := isViewOnceWrapper(msg)
 	if img := inner.GetImageMessage(); img != nil && (wrapped || isViewOnce || img.GetViewOnce()) {
-		return vvMedia{img: img}, true
+		return VVMedia{Img: img}, true
 	}
 	if vid := inner.GetVideoMessage(); vid != nil && (wrapped || isViewOnce || vid.GetViewOnce()) {
-		return vvMedia{vid: vid}, true
+		return VVMedia{Vid: vid}, true
 	}
 	if aud := inner.GetAudioMessage(); aud != nil && (wrapped || isViewOnce || aud.GetViewOnce()) {
-		return vvMedia{aud: aud}, true
+		return VVMedia{Aud: aud}, true
 	}
-	return vvMedia{}, false
+	return VVMedia{}, false
 }
 
-func detectViewOnceFromEvent(evt *events.Message) (vvMedia, bool) {
+func DetectViewOnceFromEvent(evt *events.Message) (VVMedia, bool) {
 	if media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce); ok {
 		return media, true
 	}
@@ -120,43 +120,43 @@ func detectViewOnceFromEvent(evt *events.Message) (vvMedia, bool) {
 			return media, true
 		}
 	}
-	return vvMedia{}, false
+	return VVMedia{}, false
 }
 
-func vvMediaKind(media vvMedia) string {
+func VVMediaKind(media VVMedia) string {
 	switch {
-	case media.img != nil:
+	case media.Img != nil:
 		return "image"
-	case media.vid != nil:
+	case media.Vid != nil:
 		return "video"
-	case media.aud != nil:
+	case media.Aud != nil:
 		return "audio"
 	default:
 		return "none"
 	}
 }
 
-func vvMediaHasDownloadInfo(media vvMedia) bool {
+func VVMediaHasDownloadInfo(media VVMedia) bool {
 	switch {
-	case media.img != nil:
-		return media.img.GetDirectPath() != "" && len(media.img.GetMediaKey()) > 0
-	case media.vid != nil:
-		return media.vid.GetDirectPath() != "" && len(media.vid.GetMediaKey()) > 0
-	case media.aud != nil:
-		return media.aud.GetDirectPath() != "" && len(media.aud.GetMediaKey()) > 0
+	case media.Img != nil:
+		return media.Img.GetDirectPath() != "" && len(media.Img.GetMediaKey()) > 0
+	case media.Vid != nil:
+		return media.Vid.GetDirectPath() != "" && len(media.Vid.GetMediaKey()) > 0
+	case media.Aud != nil:
+		return media.Aud.GetDirectPath() != "" && len(media.Aud.GetMediaKey()) > 0
 	default:
 		return false
 	}
 }
 
-func vvMediaHasMediaKey(media vvMedia) bool {
+func VVMediaHasMediaKey(media VVMedia) bool {
 	switch {
-	case media.img != nil:
-		return len(media.img.GetMediaKey()) > 0
-	case media.vid != nil:
-		return len(media.vid.GetMediaKey()) > 0
-	case media.aud != nil:
-		return len(media.aud.GetMediaKey()) > 0
+	case media.Img != nil:
+		return len(media.Img.GetMediaKey()) > 0
+	case media.Vid != nil:
+		return len(media.Vid.GetMediaKey()) > 0
+	case media.Aud != nil:
+		return len(media.Aud.GetMediaKey()) > 0
 	default:
 		return false
 	}

@@ -118,46 +118,46 @@ func lookupCachedMessage(id string) *waProto.Message {
 	return nil
 }
 
-func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
+func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (VVMedia, bool) {
 
-	if _, media, ok := getVV(stanzaID); ok {
+	if _, media, ok := GetVV(stanzaID); ok {
 		return media, true
 	}
 	if cached := lookupCachedMessage(stanzaID); cached != nil {
-		if media, ok := extractViewOnceMedia(cached, false); ok {
+		if media, ok := ExtractViewOnceMedia(cached, false); ok {
 			return media, true
 		}
 	}
-	if media, ok := getStoredViewOnceMedia(stanzaID); ok {
+	if media, ok := GetStoredViewOnceMedia(stanzaID); ok {
 		return media, true
 	}
-	return extractViewOnceMedia(quoted, false)
+	return ExtractViewOnceMedia(quoted, false)
 }
 
-func resolveVVDownload(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
-	if media, ok := extractViewOnceMedia(quoted, false); ok && vvMediaHasMediaKey(media) {
+func resolveVVDownload(quoted *waProto.Message, stanzaID string) (VVMedia, bool) {
+	if media, ok := ExtractViewOnceMedia(quoted, false); ok && VVMediaHasMediaKey(media) {
 		return media, true
 	}
 	return resolveRevealMediaWithKey(quoted, stanzaID)
 }
 
-func resolveRevealMediaWithKey(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
-	if media, ok := resolveRevealMedia(quoted, stanzaID); ok && vvMediaHasMediaKey(media) {
+func resolveRevealMediaWithKey(quoted *waProto.Message, stanzaID string) (VVMedia, bool) {
+	if media, ok := resolveRevealMedia(quoted, stanzaID); ok && VVMediaHasMediaKey(media) {
 		return media, true
 	}
-	if media, ok := getStoredViewOnceMedia(stanzaID); ok && vvMediaHasMediaKey(media) {
+	if media, ok := GetStoredViewOnceMedia(stanzaID); ok && VVMediaHasMediaKey(media) {
 		return media, true
 	}
-	return vvMedia{}, false
+	return VVMedia{}, false
 }
 
-func rebuildViewOnceWithFallback(client *whatsmeow.Client, media vvMedia, stanzaID string) (*waProto.Message, string, error) {
-	msg, stage, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
+func rebuildViewOnceWithFallback(client *whatsmeow.Client, media VVMedia, stanzaID string) (*waProto.Message, string, error) {
+	msg, stage, err := rebuildViewOnceMedia(client, media.Img, media.Vid, media.Aud)
 	if err == nil && msg != nil {
 		return msg, stage, nil
 	}
-	if stored, ok := getStoredViewOnceMedia(stanzaID); ok {
-		return rebuildViewOnceMedia(client, stored.img, stored.vid, stored.aud)
+	if stored, ok := GetStoredViewOnceMedia(stanzaID); ok {
+		return rebuildViewOnceMedia(client, stored.Img, stored.Vid, stored.Aud)
 	}
 	return msg, stage, err
 }
@@ -191,7 +191,7 @@ func vvCmd(ctx *Context) error {
 
 	to := ctx.Event.Info.Chat
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     to,
 		msg:    msg,

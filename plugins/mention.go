@@ -16,16 +16,16 @@ import (
 )
 
 func ensureMentionTables() error {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return errors.New("database not initialized")
 	}
-	if _, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS bot_kv (
+	if _, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS bot_kv (
 		key   TEXT PRIMARY KEY,
 		value TEXT NOT NULL
 	)`); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS seen_dms (
+	_, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS seen_dms (
 		user_jid TEXT PRIMARY KEY,
 		seen_at  INTEGER NOT NULL
 	)`)
@@ -54,10 +54,10 @@ func getMentionText() string {
 		return mentionText
 	}
 	mentionLoaded = true
-	if settingsDB != nil {
+	if SettingsDB != nil {
 		_ = ensureMentionTables()
 		var v string
-		if err := settingsDB.QueryRow(
+		if err := SettingsDB.QueryRow(
 			`SELECT value FROM bot_kv WHERE key=?`, mentionTextKey,
 		).Scan(&v); err == nil {
 			mentionText = v
@@ -70,7 +70,7 @@ func setMentionText(text string) error {
 	if err := ensureMentionTables(); err != nil {
 		return err
 	}
-	if _, err := settingsDB.Exec(
+	if _, err := SettingsDB.Exec(
 		`INSERT INTO bot_kv (key, value) VALUES (?, ?)
 		 ON CONFLICT(key) DO UPDATE SET value=excluded.value`,
 		mentionTextKey, text); err != nil {
@@ -87,7 +87,7 @@ func clearMentionText() error {
 	if err := ensureMentionTables(); err != nil {
 		return err
 	}
-	if _, err := settingsDB.Exec(
+	if _, err := SettingsDB.Exec(
 		`DELETE FROM bot_kv WHERE key=?`, mentionTextKey); err != nil {
 		return err
 	}
@@ -103,7 +103,7 @@ func hasSeenDM(userJID string) bool {
 		return false
 	}
 	var n int
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT COUNT(*) FROM seen_dms WHERE user_jid=?`, userJID,
 	).Scan(&n)
 	return err == nil && n > 0
@@ -113,7 +113,7 @@ func markSeenDM(userJID string) {
 	if err := ensureMentionTables(); err != nil {
 		return
 	}
-	_, _ = settingsDB.Exec(
+	_, _ = SettingsDB.Exec(
 		`INSERT INTO seen_dms (user_jid, seen_at) VALUES (?, ?)
 		 ON CONFLICT(user_jid) DO NOTHING`, userJID, time.Now().Unix())
 }
@@ -193,8 +193,8 @@ func handleMentionAndDM(client *whatsmeow.Client, evt *events.Message) {
 		if BotSettings.IsBanned(evt.Info.Sender.User) {
 			return
 		}
-		text := extractText(evt)
-		if _, _, _, ok := parseCommand(text, BotSettings.GetPrefixes()); ok {
+		text := ExtractText(evt)
+		if _, _, _, ok := ParseCommand(text, BotSettings.GetPrefixes()); ok {
 			return
 		}
 		if reply := getMentionText(); reply != "" && isBotMentioned(client, evt) {
@@ -207,11 +207,11 @@ func handleMentionAndDM(client *whatsmeow.Client, evt *events.Message) {
 	if evt.Info.Chat == types.StatusBroadcastJID {
 		return
 	}
-	text := strings.TrimSpace(extractText(evt))
+	text := strings.TrimSpace(ExtractText(evt))
 	if text == "" {
 		return
 	}
-	if _, _, _, ok := parseCommand(text, BotSettings.GetPrefixes()); ok {
+	if _, _, _, ok := ParseCommand(text, BotSettings.GetPrefixes()); ok {
 		return
 	}
 	userJID := evt.Info.Sender.String()

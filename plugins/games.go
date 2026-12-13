@@ -150,7 +150,7 @@ func wcgSend(room *wcgRoom, text string) {
 }
 
 func wcgSendMention(room *wcgRoom, text string, jids []string) {
-	sendMentionToChat(room.client, room.chat, text, jids)
+	SendMentionToChat(room.client, room.chat, text, jids)
 }
 
 func wcgModeLabel(hard bool) string {
@@ -444,7 +444,7 @@ func wcgQuotedReply(client *whatsmeow.Client, evt *events.Message, text string) 
 			Text: proto.String(text),
 			ContextInfo: &waProto.ContextInfo{
 				StanzaID:      proto.String(evt.Info.ID),
-				Participant:   proto.String(senderKey(evt)),
+				Participant:   proto.String(SenderKey(evt)),
 				RemoteJID:     proto.String(evt.Info.Chat.String()),
 				QuotedMessage: evt.Message,
 			},
@@ -455,14 +455,14 @@ func wcgQuotedReply(client *whatsmeow.Client, evt *events.Message, text string) 
 
 func wcgHandleWord(client *whatsmeow.Client, evt *events.Message) bool {
 	chatKey := wcgRoomKey(evt.Info.Chat)
-	sender := senderKey(evt)
+	sender := SenderKey(evt)
 	wcgMu.Lock()
 	room, ok := wcgRooms[chatKey]
 	if !ok || room.state != 1 || room.currentPlayer != sender || room.paused {
 		wcgMu.Unlock()
 		return false
 	}
-	word := strings.ToLower(strings.TrimSpace(extractText(evt)))
+	word := strings.ToLower(strings.TrimSpace(ExtractText(evt)))
 	used := room.used
 	letter := room.currentLetter
 	minSize := room.minSize
@@ -514,11 +514,11 @@ func wcgHandleWord(client *whatsmeow.Client, evt *events.Message) bool {
 }
 
 func wcgHandleJoin(client *whatsmeow.Client, evt *events.Message) {
-	text := strings.TrimSpace(extractText(evt))
+	text := strings.TrimSpace(ExtractText(evt))
 	if text == "" || !strings.HasSuffix(strings.ToLower(text), "join") {
 		return
 	}
-	sender := senderKey(evt)
+	sender := SenderKey(evt)
 	wcgMu.Lock()
 	room, ok := wcgRooms[wcgRoomKey(evt.Info.Chat)]
 	wcgMu.Unlock()
@@ -534,7 +534,7 @@ func handleWCG(client *whatsmeow.Client, evt *events.Message) {
 	if evt.Info.IsFromMe {
 		return
 	}
-	text := strings.TrimSpace(extractText(evt))
+	text := strings.TrimSpace(ExtractText(evt))
 	if text == "" || isGameCommand(text) {
 		return
 	}
@@ -555,7 +555,7 @@ func wcgCmd(mode string) func(ctx *Context) error {
 			ctx.Reply(usage)
 			return nil
 		}
-		sender := senderKey(ctx.Event)
+		sender := SenderKey(ctx.Event)
 		switch match {
 		case "end":
 			wcgEndGame(ctx.Event.Info.Chat, sender)
@@ -704,7 +704,7 @@ func tttCmd(ctx *Context) error {
 		}
 		return nil
 	}
-	me := senderKey(ctx.Event)
+	me := SenderKey(ctx.Event)
 	action := ""
 	id := ""
 	if len(ctx.Args) > 0 {
@@ -743,7 +743,7 @@ func tttCmd(ctx *Context) error {
 		mode = "normal"
 	}
 	room := tttNewGame(ctx.Client, chat, me, opponent, mode)
-	sendMentionToChat(ctx.Client, chat, tttGameText(room, true), []string{room.x, room.o})
+	SendMentionToChat(ctx.Client, chat, tttGameText(room, true), []string{room.x, room.o})
 	return nil
 }
 
@@ -751,7 +751,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 	if evt.Info.IsFromMe {
 		return
 	}
-	text := strings.TrimSpace(extractText(evt))
+	text := strings.TrimSpace(ExtractText(evt))
 	if text == "" || isGameCommand(text) {
 		return
 	}
@@ -760,7 +760,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	chatKey := evt.Info.Chat.String()
-	sender := senderKey(evt)
+	sender := SenderKey(evt)
 	tttMu.Lock()
 	room, ok := tttRooms[chatKey]
 	if !ok || room.current != sender {
@@ -790,7 +790,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 			tttGameText(room, false)
 		tttMu.Unlock()
 		tttDeleteGame(evt.Info.Chat)
-		sendMentionToChat(client, evt.Info.Chat, text, []string{winner, loser})
+		SendMentionToChat(client, evt.Info.Chat, text, []string{winner, loser})
 		return
 	}
 	full := true
@@ -804,7 +804,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 		text := T().TTTGameTie + "\n\n" + tttGameText(room, false)
 		tttMu.Unlock()
 		tttDeleteGame(evt.Info.Chat)
-		sendMentionToChat(client, evt.Info.Chat, text, []string{room.o, room.x})
+		SendMentionToChat(client, evt.Info.Chat, text, []string{room.o, room.x})
 		return
 	}
 	room.moves[sender] = append(room.moves[sender], idx)
@@ -823,7 +823,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 	x := room.x
 	o := room.o
 	tttMu.Unlock()
-	sendMentionToChat(client, evt.Info.Chat, text, []string{x, o, current})
+	SendMentionToChat(client, evt.Info.Chat, text, []string{x, o, current})
 }
 
 func init() {

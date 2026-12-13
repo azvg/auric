@@ -33,7 +33,7 @@ func init() {
 		IsAdmin:  true,
 		Category: "group",
 		Func: func(ctx *Context) error {
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			if quoted == nil || quoted.GetImageMessage() == nil {
 				ctx.Reply(T().GppNoReply)
 				return nil

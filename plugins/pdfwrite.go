@@ -95,10 +95,10 @@ func buildPDF(images [][]byte) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-func pdfFromImages(paths []string) ([]byte, error) {
+func PdfFromImages(paths []string) ([]byte, error) {
 	sorted := append([]string(nil), paths...)
 	sort.Slice(sorted, func(i, j int) bool {
-		return pageNumLess(sorted[i], sorted[j])
+		return PageNumLess(sorted[i], sorted[j])
 	})
 	images := make([][]byte, 0, len(sorted))
 	for _, p := range sorted {
@@ -111,7 +111,7 @@ func pdfFromImages(paths []string) ([]byte, error) {
 	return buildPDF(images)
 }
 
-func pageNumLess(a, b string) bool {
+func PageNumLess(a, b string) bool {
 	na := leadingInt(fileBase(a))
 	nb := leadingInt(fileBase(b))
 	if na != nb {

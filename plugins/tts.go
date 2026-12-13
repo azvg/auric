@@ -85,14 +85,14 @@ func sendTTSAudio(ctx *Context, mp3 []byte) error {
 		return err
 	}
 	opusPath := filepath.Join(tmpDir, "tts.opus")
-	if err := runFFmpeg("-y", "-i", mp3Path, "-vn", "-acodec", "libopus", opusPath); err != nil {
-		return sendAudioBytes(ctx, mp3, "audio/mpeg", false)
+	if err := RunFFmpeg("-y", "-i", mp3Path, "-vn", "-acodec", "libopus", opusPath); err != nil {
+		return SendAudioBytes(ctx, mp3, "audio/mpeg", false)
 	}
 	opus, err := os.ReadFile(opusPath)
 	if err != nil {
 		return err
 	}
-	return sendAudioBytes(ctx, opus, "audio/ogg; codecs=opus", true)
+	return SendAudioBytes(ctx, opus, "audio/ogg; codecs=opus", true)
 }
 
 func init() {
@@ -102,7 +102,7 @@ func init() {
 		Func: func(ctx *Context) error {
 			text := strings.TrimSpace(ctx.Text)
 			if text == "" {
-				if quoted := quotedMsg(ctx); quoted != nil {
+				if quoted := QuotedMsg(ctx); quoted != nil {
 					text = strings.TrimSpace(quoted.GetConversation())
 					if text == "" {
 						text = strings.TrimSpace(quoted.GetExtendedTextMessage().GetText())

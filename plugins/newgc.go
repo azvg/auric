@@ -144,7 +144,7 @@ func init() {
 			name := ctx.Text
 
 			if name == "" {
-				ctx.Reply(menuHeader("newgc") + T().NewGCUsage)
+				ctx.Reply(MenuHeader("newgc") + T().NewGCUsage)
 				return nil
 			}
 
@@ -261,7 +261,7 @@ func init() {
 				msg,
 			)
 
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: ctx.Client,
 				to:     ctx.Event.Info.Chat,
 				msg:    editMsg,

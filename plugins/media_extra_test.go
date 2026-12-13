@@ -57,10 +57,10 @@ func TestRotateFilter(t *testing.T) {
 }
 
 func TestPageNumLess(t *testing.T) {
-	if !pageNumLess("2.jpg", "10.jpg") {
+	if !PageNumLess("2.jpg", "10.jpg") {
 		t.Fatal("2.jpg should sort before 10.jpg")
 	}
-	if pageNumLess("10.jpg", "2.jpg") {
+	if PageNumLess("10.jpg", "2.jpg") {
 		t.Fatal("10.jpg should sort after 2.jpg")
 	}
 }
@@ -155,9 +155,9 @@ func TestMergeVideos(t *testing.T) {
 	if len(merged) < 8 || string(merged[4:8]) != "ftyp" {
 		t.Fatalf("merged output is not an mp4 (missing ftyp box)")
 	}
-	w, h, fps, err := probeVideoDimensions(v1)
+	w, h, fps, err := ProbeVideoDimensions(v1)
 	if err != nil || w != 320 || h != 240 || fps != 10 {
-		t.Fatalf("probeVideoDimensions = %d, %d, %v, %v", w, h, fps, err)
+		t.Fatalf("ProbeVideoDimensions = %d, %d, %v, %v", w, h, fps, err)
 	}
 }
 
@@ -172,10 +172,10 @@ func TestRotateVideo(t *testing.T) {
 		t.Fatalf("ffmpeg make video: %v\n%s", err, out)
 	}
 	outFile := filepath.Join(tmp, "out.mp4")
-	if err := ffmpegFilterFile(in, outFile, "transpose=1", "-c:a", "copy"); err != nil {
+	if err := FfmpegFilterFile(in, outFile, "transpose=1", "-c:a", "copy"); err != nil {
 		t.Fatalf("rotate ffmpeg: %v", err)
 	}
-	w, h, _, err := probeVideoDimensions(outFile)
+	w, h, _, err := ProbeVideoDimensions(outFile)
 	if err != nil {
 		t.Fatalf("probe rotated: %v", err)
 	}
@@ -195,7 +195,7 @@ func TestBassFilter(t *testing.T) {
 		t.Fatalf("ffmpeg make audio: %v\n%s", err, out)
 	}
 	outFile := filepath.Join(tmp, "bass.mp3")
-	if err := ffmpegAudioFilterFile(in, outFile, "bass=g=10", "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
+	if err := FfmpegAudioFilterFile(in, outFile, "bass=g=10", "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
 		t.Fatalf("bass ffmpeg: %v", err)
 	}
 	st, err := os.Stat(outFile)

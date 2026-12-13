@@ -68,8 +68,8 @@ func safeGo(fn func()) {
 	}()
 }
 
-func extractMsgText(evt *events.Message) string {
-	return extractText(evt)
+func ExtractMsgText(evt *events.Message) string {
+	return ExtractText(evt)
 }
 
 func runMessageHooks(hooks []MessageHook, client *whatsmeow.Client, v *events.Message) {

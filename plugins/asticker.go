@@ -49,7 +49,7 @@ func uploadOpusAudio(ctx *Context, inFile string, seconds int) (*waProto.AudioMe
 			args = append(args, "-t", fmt.Sprint(seconds))
 		}
 		args = append(args, "-f", "ogg", outFile)
-		if err := runFFmpeg(args...); err != nil {
+		if err := RunFFmpeg(args...); err != nil {
 			lastErr = err
 			continue
 		}
@@ -100,7 +100,7 @@ func sendAudioSticker(ctx *Context, sticker *waProto.StickerMessage) {
 			Message: &waProto.Message{StickerMessage: sticker},
 		},
 	}
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    msg,
@@ -109,12 +109,12 @@ func sendAudioSticker(ctx *Context, sticker *waProto.StickerMessage) {
 }
 
 func astickerCmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().AstickerUsage)
 		return nil
 	}
-	sender := senderKey(ctx.Event)
+	sender := SenderKey(ctx.Event)
 
 	if quoted.GetStickerMessage() != nil {
 		savedAudioMu.Lock()
@@ -194,7 +194,7 @@ func astickerCmd(ctx *Context) error {
 			return nil
 		}
 		outFile := filepath.Join(tmpDir, "output.webp")
-		if err := runFFmpeg("-y", "-i", inFile,
+		if err := RunFFmpeg("-y", "-i", inFile,
 			"-t", fmt.Sprint(astickerSeconds),
 			"-vf", "scale=512:512:force_original_aspect_ratio=decrease,fps=15",
 			"-vcodec", "libwebp",

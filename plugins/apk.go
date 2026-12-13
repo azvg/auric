@@ -417,7 +417,7 @@ func sendApkFile(ctx *Context, downloadURL, title string) error {
 		ctx.Reply(fmt.Sprintf(T().ApkFailed, err.Error()))
 		return nil
 	}
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg: &waProto.Message{DocumentMessage: &waProto.DocumentMessage{

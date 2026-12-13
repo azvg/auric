@@ -70,8 +70,8 @@ func delCmd(ctx *Context) error {
 	if isGroup {
 		botAdmin := false
 		if ctx.Client.Store.ID != nil {
-			if gi, err := getCachedGroupInfo(ctx.Client, chat); err == nil {
-				botAdmin = botIsAdmin(gi.Participants, ownerPhone, ctx.Client.Store.ID.ToNonAD().User)
+			if gi, err := GetCachedGroupInfo(ctx.Client, chat); err == nil {
+				botAdmin = botIsAdmin(gi.Participants, OwnerPhone, ctx.Client.Store.ID.ToNonAD().User)
 			}
 		}
 		if botAdmin {

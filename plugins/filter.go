@@ -35,7 +35,7 @@ func init() {
 }
 
 func filterHook(client *whatsmeow.Client, evt *events.Message) {
-	text := extractMsgText(evt)
+	text := ExtractMsgText(evt)
 	if text == "" {
 		return
 	}
@@ -46,9 +46,9 @@ func filterHook(client *whatsmeow.Client, evt *events.Message) {
 	var found bool
 
 	if isGroup {
-		response, found = matchFilter("group", chatJID, text)
+		response, found = MatchFilter("group", chatJID, text)
 	} else {
-		response, found = matchFilter("dm", "dm", text)
+		response, found = MatchFilter("dm", "dm", text)
 	}
 
 	if found {
@@ -61,9 +61,9 @@ func filterListCmd(ctx *Context) error {
 	isGroup := ctx.Event.Info.Chat.Server == types.GroupServer
 	var filters map[string]string
 	if isGroup {
-		filters = getFilters("group", ctx.Event.Info.Chat.String())
+		filters = GetFilters("group", ctx.Event.Info.Chat.String())
 	} else {
-		filters = getFilters("dm", "dm")
+		filters = GetFilters("dm", "dm")
 	}
 	if len(filters) == 0 {
 		ctx.Reply(T().FilterNone)
@@ -87,7 +87,7 @@ func dfilterCmd(ctx *Context) error {
 
 func handleFilterCmd(ctx *Context, scope, chatJID string) error {
 	if len(ctx.Args) == 0 {
-		filters := getFilters(scope, chatJID)
+		filters := GetFilters(scope, chatJID)
 		if len(filters) == 0 {
 			ctx.Reply(T().FilterNone)
 			return nil
@@ -116,7 +116,7 @@ func handleFilterCmd(ctx *Context, scope, chatJID string) error {
 			ctx.Reply(T().FilterSetUsage)
 			return nil
 		}
-		setFilter(scope, chatJID, keyword, response)
+		SetFilter(scope, chatJID, keyword, response)
 		ctx.Reply(fmt.Sprintf(T().FilterSet, keyword))
 
 	case "del":
@@ -125,7 +125,7 @@ func handleFilterCmd(ctx *Context, scope, chatJID string) error {
 			ctx.Reply(T().FilterDelUsage)
 			return nil
 		}
-		if delFilter(scope, chatJID, keyword) {
+		if DelFilter(scope, chatJID, keyword) {
 			ctx.Reply(fmt.Sprintf(T().FilterDeleted, keyword))
 		} else {
 			ctx.Reply(fmt.Sprintf(T().FilterNotFound, keyword))
@@ -133,7 +133,7 @@ func handleFilterCmd(ctx *Context, scope, chatJID string) error {
 
 	case "get":
 		keyword := strings.TrimSpace(rest)
-		filters := getFilters(scope, chatJID)
+		filters := GetFilters(scope, chatJID)
 		if resp, ok := filters[keyword]; ok {
 			ctx.Reply(fmt.Sprintf(T().FilterResponse, keyword, resp))
 		} else {

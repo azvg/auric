@@ -11,7 +11,7 @@ func init() {
 		IsSudo:   true,
 		Category: "owner",
 		Func: func(ctx *Context) error {
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			var target interface{}
 			if quoted != nil {
 				target = quoted

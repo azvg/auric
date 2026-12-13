@@ -102,7 +102,7 @@ func compressCmd(ctx *Context) error {
 	}
 
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg: &waProto.Message{
@@ -114,7 +114,7 @@ func compressCmd(ctx *Context) error {
 				FileSHA256:    uploaded.FileSHA256,
 				FileLength:    proto.Uint64(uploaded.FileLength),
 				Mimetype:      proto.String(mimetype),
-				JPEGThumbnail: defaultThumbnail(),
+				JPEGThumbnail: DefaultThumbnail(),
 			},
 		},
 		id: id,

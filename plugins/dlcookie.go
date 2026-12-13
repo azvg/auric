@@ -5,12 +5,12 @@ import (
 	"strings"
 )
 
-var dlCookieFile string
+var DLCookieFile string
 
 func InitDLCookie() {
 	if cookieStr := os.Getenv("YT_COOKIE"); cookieStr != "" {
 		if err := saveCookieFile(cookieStr); err == nil {
-			dlCookieFile = "cookies.txt"
+			DLCookieFile = "cookies.txt"
 		}
 	}
 }

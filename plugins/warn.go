@@ -47,7 +47,7 @@ func init() {
 
 			chatJID := ctx.Event.Info.Chat.String()
 			userID := p.JID.User
-			count := addWarn(chatJID, userID)
+			count := AddWarn(chatJID, userID)
 
 			reasonStr := ""
 			if reason != "" {
@@ -55,13 +55,13 @@ func init() {
 			}
 			senderJIDStr := p.JID.ToNonAD().String()
 			warnMsg := fmt.Sprintf(T().WarnText, userID, reasonStr, count)
-			sendMention(ctx, warnMsg, []string{senderJIDStr})
+			SendMention(ctx, warnMsg, []string{senderJIDStr})
 
 			if count >= 3 {
 				ctx.Client.UpdateGroupParticipants(context.Background(), ctx.Event.Info.Chat,
 					[]types.JID{p.JID.ToNonAD()}, whatsmeow.ParticipantChangeRemove)
 				ctx.Reply(T().WarnKicked)
-				resetWarns(chatJID, userID)
+				ResetWarns(chatJID, userID)
 			}
 			return nil
 		},

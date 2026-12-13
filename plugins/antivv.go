@@ -61,7 +61,7 @@ func setvvCmd(ctx *Context) error {
 	arg := strings.TrimSpace(ctx.Text)
 	if arg == "" {
 
-		mode := getAntiVV(chatKey)
+		mode := GetAntiVV(chatKey)
 		if mode == "" {
 			mode = "g (automatic)"
 		}
@@ -77,7 +77,7 @@ func setvvCmd(ctx *Context) error {
 		}
 		return nil
 	}
-	if err := setAntiVV(chatKey, mode); err != nil {
+	if err := SetAntiVV(chatKey, mode); err != nil {
 		fmt.Fprintf(os.Stderr, "[AntiVV] setvv save failed for %s mode %q: %v\n", chatKey, mode, err)
 		if _, err := ctx.ReplySync(T().AntiVVSaveFailed); err != nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
@@ -85,7 +85,7 @@ func setvvCmd(ctx *Context) error {
 		return nil
 	}
 
-	if saved := getAntiVV(chatKey); saved != mode {
+	if saved := GetAntiVV(chatKey); saved != mode {
 		fmt.Fprintf(os.Stderr, "[AntiVV] setvv verify failed for %s: saved %q, want %q\n", chatKey, saved, mode)
 		if _, err := ctx.ReplySync(T().AntiVVSaveFailed); err != nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
@@ -105,7 +105,7 @@ func setvvCmd(ctx *Context) error {
 }
 
 func getvvCmd(ctx *Context) error {
-	mode := getAntiVV(antiVVChatKey(ctx.Event.Info.Chat))
+	mode := GetAntiVV(antiVVChatKey(ctx.Event.Info.Chat))
 	if mode == "off" {
 		if _, err := ctx.ReplySync(T().SetVVDisabled); err != nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
@@ -130,8 +130,8 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	case "g":
 		return evt.Info.Chat, true
 	case "p":
-		if ownerPhone != "" {
-			return types.NewJID(ownerPhone, types.DefaultUserServer), true
+		if OwnerPhone != "" {
+			return types.NewJID(OwnerPhone, types.DefaultUserServer), true
 		}
 		if client.Store.ID == nil {
 			return types.JID{}, false
@@ -146,19 +146,19 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	}
 }
 
-func relayViewOnceMedia(media vvMedia) *waProto.Message {
-	if media.img != nil {
-		img := proto.Clone(media.img).(*waProto.ImageMessage)
+func relayViewOnceMedia(media VVMedia) *waProto.Message {
+	if media.Img != nil {
+		img := proto.Clone(media.Img).(*waProto.ImageMessage)
 		img.ViewOnce = proto.Bool(false)
 		return &waProto.Message{ImageMessage: img}
 	}
-	if media.vid != nil {
-		vid := proto.Clone(media.vid).(*waProto.VideoMessage)
+	if media.Vid != nil {
+		vid := proto.Clone(media.Vid).(*waProto.VideoMessage)
 		vid.ViewOnce = proto.Bool(false)
 		return &waProto.Message{VideoMessage: vid}
 	}
-	if media.aud != nil {
-		aud := proto.Clone(media.aud).(*waProto.AudioMessage)
+	if media.Aud != nil {
+		aud := proto.Clone(media.Aud).(*waProto.AudioMessage)
 		aud.ViewOnce = proto.Bool(false)
 		return &waProto.Message{AudioMessage: aud}
 	}
@@ -189,7 +189,7 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 		return
 	}
 	chat := evt.Info.Chat
-	mode := getAntiVV(antiVVChatKey(chat))
+	mode := GetAntiVV(antiVVChatKey(chat))
 	if mode == "off" {
 		return
 	}
@@ -212,7 +212,7 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 		client.DangerousInternals().SendRetryReceipt(context.Background(), node, &evt.Info, false)
 	}
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: client,
 		to:     chat,
 		msg:    &waProto.Message{Conversation: proto.String(T().AntiVVUnavailable)},
@@ -252,7 +252,7 @@ func setMediaContextInfo(msg *waProto.Message, ci *waProto.ContextInfo) {
 }
 
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
-	media, ok := detectViewOnceFromEvent(evt)
+	media, ok := DetectViewOnceFromEvent(evt)
 	if !ok {
 		if evt.IsViewOnce {
 
@@ -260,8 +260,8 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		}
 		return
 	}
-	mode := getAntiVV(antiVVChatKey(evt.Info.Chat))
-	fmt.Fprintf(os.Stderr, "[AntiVV] view-once %s in %s mode=%q fromMe=%v downloadable=%v\n", vvMediaKind(media), evt.Info.Chat, mode, evt.Info.IsFromMe, vvMediaHasDownloadInfo(media))
+	mode := GetAntiVV(antiVVChatKey(evt.Info.Chat))
+	fmt.Fprintf(os.Stderr, "[AntiVV] view-once %s in %s mode=%q fromMe=%v downloadable=%v\n", VVMediaKind(media), evt.Info.Chat, mode, evt.Info.IsFromMe, VVMediaHasDownloadInfo(media))
 	if mode == "off" {
 		return
 	}
@@ -275,13 +275,13 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 
-	saveVV(evt.Info.ID, evt.Message, media)
+	SaveVV(evt.Info.ID, evt.Message, media)
 
 	if relayed := relayViewOnceMedia(media); relayed != nil {
 		setMediaContextInfo(relayed, antiVVContextInfo(evt))
 		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
 			ID:      client.GenerateMessageID(),
-			Timeout: sendTimeout,
+			Timeout: SendTimeout,
 		})
 		if err == nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] relayed view-once to %s\n", dest)
@@ -290,18 +290,18 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] relay failed (%v), falling back to download+upload\n", err)
 	}
 
-	if !vvMediaHasDownloadInfo(media) {
+	if !VVMediaHasDownloadInfo(media) {
 
 		fmt.Fprintf(os.Stderr, "[AntiVV] view-once has no download info (own-sent? fromMe=%v)\n", evt.Info.IsFromMe)
 		notifyAntiVVFailure(client, dest, "no download info from WhatsApp")
 		return
 	}
-	rebuilt, _, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
+	rebuilt, _, err := rebuildViewOnceMedia(client, media.Img, media.Vid, media.Aud)
 	if err != nil || rebuilt == nil {
 
 		fmt.Fprintf(os.Stderr, "[AntiVV] live rebuild failed (%v), trying stored media\n", err)
-		if stored, ok := getStoredViewOnceMedia(evt.Info.ID); ok {
-			rebuilt, _, err = rebuildViewOnceMedia(client, stored.img, stored.vid, stored.aud)
+		if stored, ok := GetStoredViewOnceMedia(evt.Info.ID); ok {
+			rebuilt, _, err = rebuildViewOnceMedia(client, stored.Img, stored.Vid, stored.Aud)
 		}
 	}
 	if err != nil || rebuilt == nil {
@@ -311,7 +311,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	setMediaContextInfo(rebuilt, antiVVContextInfo(evt))
 	id := client.GenerateMessageID()
-	if !enqueueSend(sendTask{
+	if !EnqueueSend(SendTask{
 		client: client,
 		to:     dest,
 		msg:    rebuilt,
@@ -325,7 +325,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 func notifyAntiVVFailure(client *whatsmeow.Client, dest types.JID, reason string) {
 	msg := fmt.Sprintf(T().AntiVVDownloadFailed, reason)
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: client,
 		to:     dest,
 		msg:    &waProto.Message{Conversation: proto.String(msg)},

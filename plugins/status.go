@@ -16,10 +16,10 @@ import (
 )
 
 func ensureStatusTables() error {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return errors.New("database not initialized")
 	}
-	_, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS scheduled_status (
+	_, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS scheduled_status (
 		id      INTEGER PRIMARY KEY AUTOINCREMENT,
 		sender  TEXT NOT NULL,
 		msg     TEXT NOT NULL,
@@ -44,7 +44,7 @@ func saveScheduledStatus(sender, msgJSON string, fireAt time.Time) (int64, error
 	if err := ensureStatusTables(); err != nil {
 		return 0, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`INSERT INTO scheduled_status (sender, msg, fire_at) VALUES (?, ?, ?)`,
 		sender, msgJSON, fireAt.Unix())
 	if err != nil {
@@ -57,7 +57,7 @@ func deleteScheduledStatus(id int64) (bool, error) {
 	if err := ensureStatusTables(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(`DELETE FROM scheduled_status WHERE id=?`, id)
+	res, err := SettingsDB.Exec(`DELETE FROM scheduled_status WHERE id=?`, id)
 	if err != nil {
 		return false, err
 	}
@@ -72,7 +72,7 @@ func deleteAllScheduledStatus() error {
 	if err := ensureStatusTables(); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(`DELETE FROM scheduled_status`)
+	_, err := SettingsDB.Exec(`DELETE FROM scheduled_status`)
 	return err
 }
 
@@ -80,7 +80,7 @@ func listScheduledStatus() ([]schedStatus, error) {
 	if err := ensureStatusTables(); err != nil {
 		return nil, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT id, sender, msg, fire_at FROM scheduled_status ORDER BY fire_at`)
 	if err != nil {
 		return nil, err
@@ -152,7 +152,7 @@ func fireScheduledStatus(id int64, msgJSON string) {
 }
 
 func restoreScheduledStatus() {
-	rows, err := settingsDB.Query(`SELECT id, msg, fire_at FROM scheduled_status`)
+	rows, err := SettingsDB.Query(`SELECT id, msg, fire_at FROM scheduled_status`)
 	if err != nil {
 		return
 	}
@@ -175,7 +175,7 @@ func restoreScheduledStatus() {
 }
 
 func quotedStatusMessage(ctx *Context) *waProto.Message {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		return nil
 	}

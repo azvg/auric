@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 )
 
-var autoViewStatus atomic.Bool
+var AutoViewStatus atomic.Bool
 
-var statusViewEmojis = []string{"❤️", "🪻", "🤍", "🎐", "🌸", "💫"}
+var StatusViewEmojis = []string{"❤️", "🪻", "🤍", "🎐", "🌸", "💫"}
 
 type Mode string
 
@@ -126,14 +126,14 @@ func (t *txWrapper) Rollback() error {
 	return t.tx.Rollback()
 }
 
-var settingsDB *dbWrapper
+var SettingsDB *dbWrapper
 var settingsUser string
 
 var saveMu sync.Mutex
 
 func InitDB(db *sql.DB, dialect string) error {
-	settingsDB = &dbWrapper{db: db, dialect: dialect}
-	_, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS bot_settings (
+	SettingsDB = &dbWrapper{db: db, dialect: dialect}
+	_, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS bot_settings (
 		owner TEXT NOT NULL,
 		key   TEXT NOT NULL,
 		value TEXT NOT NULL,
@@ -166,7 +166,7 @@ func LoadSettings() error {
 	if settingsUser == "" {
 		return nil
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT key, value FROM bot_settings WHERE owner = ?`, settingsUser)
 	if err != nil {
 		return err
@@ -287,7 +287,7 @@ func SaveSettings() error {
 	upsert := `INSERT INTO bot_settings (owner, key, value) VALUES (?, ?, ?)
 		ON CONFLICT(owner, key) DO UPDATE SET value = excluded.value`
 
-	tx, err := settingsDB.Begin()
+	tx, err := SettingsDB.Begin()
 	if err != nil {
 		return err
 	}
@@ -555,7 +555,7 @@ func (s *Settings) SetAutoRead(v bool) {
 }
 
 func SetAutoViewStatus(v bool) {
-	autoViewStatus.Store(v)
+	AutoViewStatus.Store(v)
 }
 
 func SetCallReject(v bool) {
@@ -615,6 +615,6 @@ func ApplyEnvDefaults() {
 		for i, p := range parts {
 			parts[i] = strings.TrimSpace(p)
 		}
-		statusViewEmojis = parts
+		StatusViewEmojis = parts
 	}
 }

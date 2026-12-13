@@ -41,7 +41,7 @@ func init() {
 			phone, lid := ResolveTarget(ctx, arg)
 			if phone == "" && lid == "" {
 				if arg == "" {
-					ctx.Reply(menuHeader("promote") + T().PromoteUsage)
+					ctx.Reply(MenuHeader("promote") + T().PromoteUsage)
 				} else {
 					ctx.Reply(T().UserResolveFail)
 				}
@@ -86,7 +86,7 @@ func init() {
 			phone, lid := ResolveTarget(ctx, arg)
 			if phone == "" && lid == "" {
 				if arg == "" {
-					ctx.Reply(menuHeader("demote") + T().DemoteUsage)
+					ctx.Reply(MenuHeader("demote") + T().DemoteUsage)
 				} else {
 					ctx.Reply(T().UserResolveFail)
 				}
@@ -135,7 +135,7 @@ func init() {
 			phone, lid := ResolveTarget(ctx, arg)
 			if phone == "" && lid == "" {
 				if arg == "" {
-					ctx.Reply(menuHeader("kick") + T().KickUsage)
+					ctx.Reply(MenuHeader("kick") + T().KickUsage)
 				} else {
 					ctx.Reply(T().UserResolveFail)
 				}
@@ -253,7 +253,7 @@ func init() {
 		Pattern:  "messages",
 		Category: "group",
 		Func: func(ctx *Context) error {
-			rows, err := settingsDB.Query(
+			rows, err := SettingsDB.Query(
 				`SELECT chat_jid, COUNT(*) as cnt FROM message_secrets WHERE chat_jid != 'status@broadcast' GROUP BY chat_jid ORDER BY cnt DESC LIMIT 30`,
 			)
 			if err != nil {
@@ -283,14 +283,14 @@ func init() {
 					}
 				} else if strings.HasSuffix(jidStr, "@s.whatsapp.net") {
 					var pushName string
-					settingsDB.QueryRow(`SELECT push_name FROM contacts WHERE their_jid = ?`, jidStr).Scan(&pushName)
+					SettingsDB.QueryRow(`SELECT push_name FROM contacts WHERE their_jid = ?`, jidStr).Scan(&pushName)
 					if pushName != "" {
 						name = pushName
 					}
 				} else if strings.HasSuffix(jidStr, "@lid") {
 					userPart := strings.TrimSuffix(jidStr, "@lid")
 					var pushName string
-					settingsDB.QueryRow(
+					SettingsDB.QueryRow(
 						`SELECT c.push_name FROM lid_map l JOIN contacts c ON c.their_jid = l.pn || '@s.whatsapp.net' WHERE l.lid = ?`,
 						userPart,
 					).Scan(&pushName)
@@ -320,7 +320,7 @@ func init() {
 		Category: "group",
 		Func: func(ctx *Context) error {
 			chatJID := ctx.Event.Info.Chat.String()
-			rows, err := settingsDB.Query(
+			rows, err := SettingsDB.Query(
 				`SELECT sender_jid, COUNT(*) as cnt FROM message_secrets WHERE chat_jid = ? GROUP BY sender_jid ORDER BY cnt DESC LIMIT 20`,
 				chatJID,
 			)
@@ -352,7 +352,7 @@ func init() {
 				ctx.Reply(T().ActiveEmpty)
 				return nil
 			}
-			sendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
+			SendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
 			return nil
 		},
 	})
@@ -370,7 +370,7 @@ func init() {
 			}
 
 			chatJID := ctx.Event.Info.Chat.String()
-			rows, err := settingsDB.Query(
+			rows, err := SettingsDB.Query(
 				`SELECT sender_jid, COUNT(*) as cnt FROM message_secrets WHERE chat_jid = ? GROUP BY sender_jid`,
 				chatJID,
 			)
@@ -442,7 +442,7 @@ func init() {
 				sb.WriteString(fmt.Sprintf(T().MsgCountRowMention, i+1, displayUser, 0))
 				mentions = append(mentions, fullJID)
 			}
-			sendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
+			SendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
 			return nil
 		},
 	})

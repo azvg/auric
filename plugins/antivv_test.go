@@ -75,14 +75,14 @@ func TestExtractViewOnceMedia(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			media, ok := extractViewOnceMedia(tc.msg, tc.isVO)
+			media, ok := ExtractViewOnceMedia(tc.msg, tc.isVO)
 			got := ""
 			switch {
-			case media.img != nil:
+			case media.Img != nil:
 				got = "image"
-			case media.vid != nil:
+			case media.Vid != nil:
 				got = "video"
-			case media.aud != nil:
+			case media.Aud != nil:
 				got = "audio"
 			}
 			if tc.want == "" && ok {
@@ -127,11 +127,11 @@ func TestDetectLiveViewOnceMedia(t *testing.T) {
 			media, ok := detectLiveViewOnceMedia(tc.msg, tc.isVO)
 			got := ""
 			switch {
-			case media.img != nil:
+			case media.Img != nil:
 				got = "image"
-			case media.vid != nil:
+			case media.Vid != nil:
 				got = "video"
-			case media.aud != nil:
+			case media.Aud != nil:
 				got = "audio"
 			}
 			if tc.want == "" && ok {
@@ -197,23 +197,23 @@ func TestAntiVVStorage(t *testing.T) {
 	setupNotesTestDB(t)
 	chat := fakeChatJID().String()
 
-	if got := getAntiVV(chat); got != "" {
+	if got := GetAntiVV(chat); got != "" {
 		t.Fatalf("expected empty mode, got %q", got)
 	}
-	setAntiVV(chat, "g")
-	if got := getAntiVV(chat); got != "g" {
+	SetAntiVV(chat, "g")
+	if got := GetAntiVV(chat); got != "g" {
 		t.Fatalf("expected mode g, got %q", got)
 	}
-	setAntiVV(chat, "923001234567@s.whatsapp.net")
-	if got := getAntiVV(chat); got != "923001234567@s.whatsapp.net" {
+	SetAntiVV(chat, "923001234567@s.whatsapp.net")
+	if got := GetAntiVV(chat); got != "923001234567@s.whatsapp.net" {
 		t.Fatalf("expected JID mode, got %q", got)
 	}
-	setAntiVV(chat, "off")
-	if got := getAntiVV(chat); got != "off" {
+	SetAntiVV(chat, "off")
+	if got := GetAntiVV(chat); got != "off" {
 		t.Fatalf("expected mode off, got %q", got)
 	}
-	setAntiVV(chat, "")
-	if got := getAntiVV(chat); got != "" {
+	SetAntiVV(chat, "")
+	if got := GetAntiVV(chat); got != "" {
 		t.Fatalf("expected mode cleared, got %q", got)
 	}
 }
@@ -241,7 +241,7 @@ func TestRelayViewOnceMedia(t *testing.T) {
 		DirectPath: proto.String("/direct/path"),
 		MediaKey:   []byte{1, 2, 3},
 	}
-	relayed := relayViewOnceMedia(vvMedia{img: img})
+	relayed := relayViewOnceMedia(VVMedia{Img: img})
 	if relayed == nil || relayed.GetImageMessage() == nil {
 		t.Fatalf("expected a relayed image message")
 	}
@@ -260,18 +260,18 @@ func TestRelayViewOnceMedia(t *testing.T) {
 	}
 
 	vid := &waProto.VideoMessage{ViewOnce: proto.Bool(true), Mimetype: proto.String("video/mp4")}
-	relayed = relayViewOnceMedia(vvMedia{vid: vid})
+	relayed = relayViewOnceMedia(VVMedia{Vid: vid})
 	if relayed == nil || relayed.GetVideoMessage() == nil || relayed.GetVideoMessage().GetViewOnce() {
 		t.Fatalf("expected a relayed video with viewOnce stripped")
 	}
 
 	aud := &waProto.AudioMessage{ViewOnce: proto.Bool(true), Mimetype: proto.String("audio/ogg")}
-	relayed = relayViewOnceMedia(vvMedia{aud: aud})
+	relayed = relayViewOnceMedia(VVMedia{Aud: aud})
 	if relayed == nil || relayed.GetAudioMessage() == nil || relayed.GetAudioMessage().GetViewOnce() {
 		t.Fatalf("expected a relayed audio with viewOnce stripped")
 	}
 
-	if relayed := relayViewOnceMedia(vvMedia{}); relayed != nil {
+	if relayed := relayViewOnceMedia(VVMedia{}); relayed != nil {
 		t.Fatalf("expected nil for empty media, got %v", relayed)
 	}
 }
@@ -282,7 +282,7 @@ func TestDetectViewOnceFromEvent(t *testing.T) {
 		Message:    vvImageMsg(false),
 		RawMessage: wrapViewOnce(vvImageMsg(false)),
 	}
-	if _, ok := detectViewOnceFromEvent(evt); !ok {
+	if _, ok := DetectViewOnceFromEvent(evt); !ok {
 		t.Fatalf("expected detection via RawMessage wrapper")
 	}
 
@@ -291,14 +291,14 @@ func TestDetectViewOnceFromEvent(t *testing.T) {
 		RawMessage: vvImageMsg(false),
 		IsViewOnce: true,
 	}
-	if _, ok := detectViewOnceFromEvent(evt); !ok {
+	if _, ok := DetectViewOnceFromEvent(evt); !ok {
 		t.Fatalf("expected detection via evt.IsViewOnce")
 	}
 
 	evt = &events.Message{
 		Message: vvImageMsg(false),
 	}
-	if _, ok := detectViewOnceFromEvent(evt); ok {
+	if _, ok := DetectViewOnceFromEvent(evt); ok {
 		t.Fatalf("expected no detection for a plain image")
 	}
 }
@@ -308,26 +308,26 @@ func TestVVDownloadInfo(t *testing.T) {
 		DirectPath: proto.String("abc"),
 		MediaKey:   []byte{1, 2, 3},
 	}
-	if !vvMediaHasDownloadInfo(vvMedia{img: img}) {
+	if !VVMediaHasDownloadInfo(VVMedia{Img: img}) {
 		t.Fatalf("expected download info present")
 	}
 	img2 := &waProto.ImageMessage{}
-	if vvMediaHasDownloadInfo(vvMedia{img: img2}) {
+	if VVMediaHasDownloadInfo(VVMedia{Img: img2}) {
 		t.Fatalf("expected no download info for a media-less image")
 	}
-	if vvMediaHasDownloadInfo(vvMedia{}) {
+	if VVMediaHasDownloadInfo(VVMedia{}) {
 		t.Fatalf("expected no download info for empty media")
 	}
 }
 
 func TestOwnerLIDSudo(t *testing.T) {
-	oldOwner := ownerPhone
+	oldOwner := OwnerPhone
 	oldSudoers := BotSettings.Sudoers
 	defer func() {
-		ownerPhone = oldOwner
+		OwnerPhone = oldOwner
 		BotSettings.Sudoers = oldSudoers
 	}()
-	ownerPhone = "923001234567"
+	OwnerPhone = "923001234567"
 	BotSettings.Sudoers = []string{}
 
 	ownerEvt := &events.Message{}

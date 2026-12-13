@@ -17,7 +17,7 @@ func init() {
 			args := ctx.Args
 
 			if len(args) == 0 {
-				ctx.Reply(menuHeader("shh") + T().ShhUsage)
+				ctx.Reply(MenuHeader("shh") + T().ShhUsage)
 				return nil
 			}
 
@@ -47,13 +47,13 @@ func init() {
 					return nil
 				}
 				userID := p.JID.User
-				if !isShhed(chatJID, userID) {
+				if !IsShhed(chatJID, userID) {
 					ctx.Reply(T().ShhNotShhed)
 					return nil
 				}
-				setUnShh(chatJID, userID)
+				SetUnShh(chatJID, userID)
 				senderJIDStr := p.JID.ToNonAD().String()
-				sendMention(ctx, fmt.Sprintf(T().ShhOffOK, "@"+userID), []string{senderJIDStr})
+				SendMention(ctx, fmt.Sprintf(T().ShhOffOK, "@"+userID), []string{senderJIDStr})
 				return nil
 			}
 
@@ -82,13 +82,13 @@ func init() {
 				return nil
 			}
 			userID := p.JID.User
-			if isShhed(chatJID, userID) {
+			if IsShhed(chatJID, userID) {
 				ctx.Reply(T().ShhAlready)
 				return nil
 			}
-			setShh(chatJID, userID)
+			SetShh(chatJID, userID)
 			senderJIDStr := p.JID.ToNonAD().String()
-			sendMention(ctx, fmt.Sprintf(T().ShhOK, "@"+userID), []string{senderJIDStr})
+			SendMention(ctx, fmt.Sprintf(T().ShhOK, "@"+userID), []string{senderJIDStr})
 			return nil
 		},
 	})

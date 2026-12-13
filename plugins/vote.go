@@ -97,7 +97,7 @@ func handleVoteReply(client *whatsmeow.Client, evt *events.Message) {
 		voteMu.Unlock()
 		return
 	}
-	idx, valid := parseVoteNumber(extractText(evt), len(p.options))
+	idx, valid := parseVoteNumber(ExtractText(evt), len(p.options))
 	if !valid {
 		voteMu.Unlock()
 		return

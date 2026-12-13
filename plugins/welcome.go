@@ -155,7 +155,7 @@ func sendGreetMessage(client *whatsmeow.Client, chat types.JID, user types.JID, 
 
 	if !withPic {
 		id := client.GenerateMessageID()
-		enqueueSend(sendTask{
+		EnqueueSend(SendTask{
 			client: client,
 			to:     chat,
 			msg: &waProto.Message{
@@ -175,7 +175,7 @@ func sendGreetMessage(client *whatsmeow.Client, chat types.JID, user types.JID, 
 	picInfo, err := client.GetProfilePictureInfo(context.Background(), chat, &whatsmeow.GetProfilePictureParams{Preview: false})
 	if err != nil || picInfo == nil {
 		id := client.GenerateMessageID()
-		enqueueSend(sendTask{
+		EnqueueSend(SendTask{
 			client: client,
 			to:     chat,
 			msg: &waProto.Message{
@@ -202,7 +202,7 @@ func sendGreetMessage(client *whatsmeow.Client, chat types.JID, user types.JID, 
 	}
 
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: client,
 		to:     chat,
 		msg: &waProto.Message{

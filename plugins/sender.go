@@ -12,20 +12,20 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const sendTimeout = 20 * time.Second
+const SendTimeout = 20 * time.Second
 
 const enqueueTimeout = 5 * time.Second
 
-type sendTask struct {
+type SendTask struct {
 	client *whatsmeow.Client
 	to     types.JID
 	msg    *waProto.Message
 	id     types.MessageID
 }
 
-var sendQueue = make(chan sendTask, 512)
+var sendQueue = make(chan SendTask, 512)
 
-func enqueueSend(task sendTask) bool {
+func EnqueueSend(task SendTask) bool {
 	select {
 	case sendQueue <- task:
 		return true
@@ -47,7 +47,7 @@ func sendWorker() {
 			task.msg,
 			whatsmeow.SendRequestExtra{
 				ID:      task.id,
-				Timeout: sendTimeout,
+				Timeout: SendTimeout,
 			},
 		)
 		if err != nil {
@@ -56,7 +56,7 @@ func sendWorker() {
 	}
 }
 
-func sendMention(ctx *Context, text string, jids []string) {
+func SendMention(ctx *Context, text string, jids []string) {
 	msg := &waProto.Message{
 		ExtendedTextMessage: &waProto.ExtendedTextMessage{
 			Text: proto.String(text),
@@ -66,7 +66,7 @@ func sendMention(ctx *Context, text string, jids []string) {
 		},
 	}
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    msg,

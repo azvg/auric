@@ -7,7 +7,7 @@ import (
 
 func TestGameCommandsRegistered(t *testing.T) {
 	for _, name := range []string{"wcg", "wrg", "ttt", "tictactoe"} {
-		if findCommand(name) == nil {
+		if FindCommand(name) == nil {
 			t.Errorf("command %q not registered", name)
 		}
 	}

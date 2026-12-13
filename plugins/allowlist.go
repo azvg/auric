@@ -10,15 +10,15 @@ import (
 )
 
 func ensureAllowTables() error {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return errors.New("database not initialized")
 	}
-	if _, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS allowed_users (
+	if _, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS allowed_users (
 		phone TEXT PRIMARY KEY
 	)`); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS group_toggles (
+	_, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS group_toggles (
 		chat_jid TEXT NOT NULL,
 		command  TEXT NOT NULL,
 		PRIMARY KEY (chat_jid, command)
@@ -68,7 +68,7 @@ func loadAllowedSet() map[string]bool {
 	if err := ensureAllowTables(); err != nil {
 		return set
 	}
-	rows, err := settingsDB.Query(`SELECT phone FROM allowed_users`)
+	rows, err := SettingsDB.Query(`SELECT phone FROM allowed_users`)
 	if err != nil {
 		return set
 	}
@@ -116,7 +116,7 @@ func allowUser(phone string) error {
 	if err := ensureAllowTables(); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(
+	_, err := SettingsDB.Exec(
 		`INSERT INTO allowed_users (phone) VALUES (?)
 		 ON CONFLICT(phone) DO NOTHING`, phone)
 	if err != nil {
@@ -130,7 +130,7 @@ func disallowUser(phone string) (bool, error) {
 	if err := ensureAllowTables(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(`DELETE FROM allowed_users WHERE phone=?`, phone)
+	res, err := SettingsDB.Exec(`DELETE FROM allowed_users WHERE phone=?`, phone)
 	if err != nil {
 		return false, err
 	}
@@ -163,7 +163,7 @@ func loadToggleSet(chatJID string) map[string]bool {
 	if err := ensureAllowTables(); err != nil {
 		return set
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT command FROM group_toggles WHERE chat_jid=?`, chatJID)
 	if err != nil {
 		return set
@@ -214,14 +214,14 @@ func setGroupToggle(chatJID, command string, off bool) error {
 		return err
 	}
 	if off {
-		_, err := settingsDB.Exec(
+		_, err := SettingsDB.Exec(
 			`INSERT INTO group_toggles (chat_jid, command) VALUES (?, ?)
 			 ON CONFLICT(chat_jid, command) DO NOTHING`, chatJID, command)
 		if err != nil {
 			return err
 		}
 	} else {
-		if _, err := settingsDB.Exec(
+		if _, err := SettingsDB.Exec(
 			`DELETE FROM group_toggles WHERE chat_jid=? AND command=?`,
 			chatJID, command); err != nil {
 			return err
@@ -326,7 +326,7 @@ func init() {
 				return nil
 			}
 			name := strings.ToLower(ctx.Args[0])
-			cmd := findCommand(name)
+			cmd := FindCommand(name)
 			if cmd == nil {
 				ctx.Reply(fmt.Sprintf(T().TogUnknown, name))
 				return nil

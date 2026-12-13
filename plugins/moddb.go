@@ -80,15 +80,15 @@ func initModTables() error {
 		)`,
 	}
 	for _, q := range tables {
-		if _, err := settingsDB.Exec(q); err != nil {
+		if _, err := SettingsDB.Exec(q); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func addWarn(chatJID, userID string) int {
-	settingsDB.Exec(
+func AddWarn(chatJID, userID string) int {
+	SettingsDB.Exec(
 		`INSERT INTO warns (chat_jid, user_id, count) VALUES (?, ?, 1)
 		 ON CONFLICT(chat_jid, user_id) DO UPDATE SET count = count + 1`,
 		chatJID, userID,
@@ -96,41 +96,41 @@ func addWarn(chatJID, userID string) int {
 	return getWarnCount(chatJID, userID)
 }
 
-func resetWarns(chatJID, userID string) {
-	settingsDB.Exec(`DELETE FROM warns WHERE chat_jid = ? AND user_id = ?`, chatJID, userID)
+func ResetWarns(chatJID, userID string) {
+	SettingsDB.Exec(`DELETE FROM warns WHERE chat_jid = ? AND user_id = ?`, chatJID, userID)
 }
 
 func getWarnCount(chatJID, userID string) int {
 	var n int
-	settingsDB.QueryRow(
+	SettingsDB.QueryRow(
 		`SELECT count FROM warns WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
 	).Scan(&n)
 	return n
 }
 
-func isShhed(chatJID, userID string) bool {
+func IsShhed(chatJID, userID string) bool {
 	var dummy string
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT user_id FROM shh_users WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
 	).Scan(&dummy)
 	return err == nil
 }
 
-func setShh(chatJID, userID string) {
-	settingsDB.Exec(
+func SetShh(chatJID, userID string) {
+	SettingsDB.Exec(
 		`INSERT INTO shh_users (chat_jid, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING`, chatJID, userID,
 	)
 }
 
-func setUnShh(chatJID, userID string) {
-	settingsDB.Exec(
+func SetUnShh(chatJID, userID string) {
+	SettingsDB.Exec(
 		`DELETE FROM shh_users WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
 	)
 }
 
-func getAntilinkMode(chatJID string) string {
+func GetAntilinkMode(chatJID string) string {
 	var mode string
-	if err := settingsDB.QueryRow(
+	if err := SettingsDB.QueryRow(
 		`SELECT mode FROM antilink_settings WHERE chat_jid = ?`, chatJID,
 	).Scan(&mode); err != nil {
 		return "off"
@@ -138,16 +138,16 @@ func getAntilinkMode(chatJID string) string {
 	return mode
 }
 
-func setAntilinkMode(chatJID, mode string) {
-	settingsDB.Exec(
+func SetAntilinkMode(chatJID, mode string) {
+	SettingsDB.Exec(
 		`INSERT INTO antilink_settings (chat_jid, mode) VALUES (?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET mode = excluded.mode`,
 		chatJID, mode,
 	)
 }
 
-func getAntiwords(chatJID string) []string {
-	rows, err := settingsDB.Query(
+func GetAntiwords(chatJID string) []string {
+	rows, err := SettingsDB.Query(
 		`SELECT word FROM antiword_settings WHERE chat_jid = ?`, chatJID,
 	)
 	if err != nil {
@@ -164,21 +164,21 @@ func getAntiwords(chatJID string) []string {
 	return words
 }
 
-func addAntiword(chatJID, word string) {
-	settingsDB.Exec(
+func AddAntiword(chatJID, word string) {
+	SettingsDB.Exec(
 		`INSERT INTO antiword_settings (chat_jid, word) VALUES (?, ?) ON CONFLICT DO NOTHING`, chatJID, word,
 	)
 }
 
-func removeAntiword(chatJID, word string) {
-	settingsDB.Exec(
+func RemoveAntiword(chatJID, word string) {
+	SettingsDB.Exec(
 		`DELETE FROM antiword_settings WHERE chat_jid = ? AND word = ?`, chatJID, word,
 	)
 }
 
-func getAntispamMode(chatJID string) string {
+func GetAntispamMode(chatJID string) string {
 	var mode string
-	if err := settingsDB.QueryRow(
+	if err := SettingsDB.QueryRow(
 		`SELECT mode FROM antispam_settings WHERE chat_jid = ?`, chatJID,
 	).Scan(&mode); err != nil {
 		return "off"
@@ -186,8 +186,8 @@ func getAntispamMode(chatJID string) string {
 	return mode
 }
 
-func setAntispamMode(chatJID, mode string) {
-	settingsDB.Exec(
+func SetAntispamMode(chatJID, mode string) {
+	SettingsDB.Exec(
 		`INSERT INTO antispam_settings (chat_jid, mode) VALUES (?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET mode = excluded.mode`,
 		chatJID, mode,
@@ -196,19 +196,19 @@ func setAntispamMode(chatJID, mode string) {
 
 func isAntispamWhitelisted(chatJID, userID string) bool {
 	var dummy string
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT user_id FROM antispam_whitelist WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
 	).Scan(&dummy)
 	return err == nil
 }
 
-func setAntispamWhitelist(chatJID, userID string, allow bool) {
+func SetAntispamWhitelist(chatJID, userID string, allow bool) {
 	if allow {
-		settingsDB.Exec(
+		SettingsDB.Exec(
 			`INSERT INTO antispam_whitelist (chat_jid, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING`, chatJID, userID,
 		)
 	} else {
-		settingsDB.Exec(
+		SettingsDB.Exec(
 			`DELETE FROM antispam_whitelist WHERE chat_jid = ? AND user_id = ?`, chatJID, userID,
 		)
 	}
@@ -219,10 +219,10 @@ type AFKStatus struct {
 	SetAt   time.Time
 }
 
-func getAFK(userID string) *AFKStatus {
+func GetAFK(userID string) *AFKStatus {
 	var msg string
 	var setAt int64
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT message, set_at FROM afk_status WHERE user_id = ?`, userID,
 	).Scan(&msg, &setAt)
 	if err != nil {
@@ -231,20 +231,20 @@ func getAFK(userID string) *AFKStatus {
 	return &AFKStatus{Message: msg, SetAt: time.Unix(setAt, 0)}
 }
 
-func setAFK(userID, message string) {
-	settingsDB.Exec(
+func SetAFK(userID, message string) {
+	SettingsDB.Exec(
 		`INSERT INTO afk_status (user_id, message, set_at) VALUES (?, ?, ?)
 		 ON CONFLICT(user_id) DO UPDATE SET message = excluded.message, set_at = excluded.set_at`,
 		userID, message, time.Now().Unix(),
 	)
 }
 
-func clearAFK(userID string) {
-	settingsDB.Exec(`DELETE FROM afk_status WHERE user_id = ?`, userID)
+func ClearAFK(userID string) {
+	SettingsDB.Exec(`DELETE FROM afk_status WHERE user_id = ?`, userID)
 }
 
-func getFilters(scope, chatJID string) map[string]string {
-	rows, err := settingsDB.Query(
+func GetFilters(scope, chatJID string) map[string]string {
+	rows, err := SettingsDB.Query(
 		`SELECT keyword, response FROM filters WHERE scope = ? AND chat_jid = ?`, scope, chatJID,
 	)
 	if err != nil {
@@ -261,16 +261,16 @@ func getFilters(scope, chatJID string) map[string]string {
 	return m
 }
 
-func setFilter(scope, chatJID, keyword, response string) {
-	settingsDB.Exec(
+func SetFilter(scope, chatJID, keyword, response string) {
+	SettingsDB.Exec(
 		`INSERT INTO filters (scope, chat_jid, keyword, response) VALUES (?, ?, ?, ?)
 		 ON CONFLICT(scope, chat_jid, keyword) DO UPDATE SET response = excluded.response`,
 		scope, chatJID, keyword, response,
 	)
 }
 
-func delFilter(scope, chatJID, keyword string) bool {
-	res, err := settingsDB.Exec(
+func DelFilter(scope, chatJID, keyword string) bool {
+	res, err := SettingsDB.Exec(
 		`DELETE FROM filters WHERE scope = ? AND chat_jid = ? AND keyword = ?`, scope, chatJID, keyword,
 	)
 	if err != nil {
@@ -280,8 +280,8 @@ func delFilter(scope, chatJID, keyword string) bool {
 	return n > 0
 }
 
-func matchFilter(scope, chatJID, text string) (response string, found bool) {
-	rows, err := settingsDB.Query(
+func MatchFilter(scope, chatJID, text string) (response string, found bool) {
+	rows, err := SettingsDB.Query(
 		`SELECT keyword, response FROM filters WHERE scope = ? AND chat_jid = ?`, scope, chatJID,
 	)
 	if err != nil {
@@ -300,28 +300,28 @@ func matchFilter(scope, chatJID, text string) (response string, found bool) {
 	return "", false
 }
 
-type antifakeConfig struct {
+type AntifakeConfig struct {
 	enabled bool
 	code    string
 }
 
-func getAntifake(chatJID string) antifakeConfig {
+func GetAntifake(chatJID string) AntifakeConfig {
 	var enabled int
 	var code string
-	if err := settingsDB.QueryRow(
+	if err := SettingsDB.QueryRow(
 		`SELECT enabled, code FROM antifake_settings WHERE chat_jid = ?`, chatJID,
 	).Scan(&enabled, &code); err != nil {
-		return antifakeConfig{}
+		return AntifakeConfig{}
 	}
-	return antifakeConfig{enabled: enabled == 1, code: code}
+	return AntifakeConfig{enabled: enabled == 1, code: code}
 }
 
-func setAntifake(chatJID string, enabled bool, code string) {
+func SetAntifake(chatJID string, enabled bool, code string) {
 	v := 0
 	if enabled {
 		v = 1
 	}
-	settingsDB.Exec(
+	SettingsDB.Exec(
 		`INSERT INTO antifake_settings (chat_jid, enabled, code) VALUES (?, ?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, code = excluded.code`,
 		chatJID, v, code,
@@ -329,36 +329,36 @@ func setAntifake(chatJID string, enabled bool, code string) {
 }
 
 func setAntifakeEnabled(chatJID string, enabled bool) {
-	cfg := getAntifake(chatJID)
-	setAntifake(chatJID, enabled, cfg.code)
+	cfg := GetAntifake(chatJID)
+	SetAntifake(chatJID, enabled, cfg.code)
 }
 
 func setAntifakeCode(chatJID, code string) {
-	cfg := getAntifake(chatJID)
-	setAntifake(chatJID, cfg.enabled, code)
+	cfg := GetAntifake(chatJID)
+	SetAntifake(chatJID, cfg.enabled, code)
 }
 
-type antigmConfig struct {
+type AntigmConfig struct {
 	enabled bool
 	action  string
 	filter  string
 }
 
-func getAntigm(chatJID string) antigmConfig {
+func GetAntigm(chatJID string) AntigmConfig {
 	var enabled int
 	var action, filter string
-	if err := settingsDB.QueryRow(
+	if err := SettingsDB.QueryRow(
 		`SELECT enabled, action, filter FROM antigm_settings WHERE chat_jid = ?`, chatJID,
 	).Scan(&enabled, &action, &filter); err != nil {
-		return antigmConfig{action: "delete"}
+		return AntigmConfig{action: "delete"}
 	}
 	if action == "" {
 		action = "delete"
 	}
-	return antigmConfig{enabled: enabled == 1, action: action, filter: filter}
+	return AntigmConfig{enabled: enabled == 1, action: action, filter: filter}
 }
 
-func setAntigm(chatJID string, cfg antigmConfig) {
+func SetAntigm(chatJID string, cfg AntigmConfig) {
 	v := 0
 	if cfg.enabled {
 		v = 1
@@ -366,16 +366,16 @@ func setAntigm(chatJID string, cfg antigmConfig) {
 	if cfg.action == "" {
 		cfg.action = "delete"
 	}
-	settingsDB.Exec(
+	SettingsDB.Exec(
 		`INSERT INTO antigm_settings (chat_jid, enabled, action, filter) VALUES (?, ?, ?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, action = excluded.action, filter = excluded.filter`,
 		chatJID, v, cfg.action, cfg.filter,
 	)
 }
 
-func getAntiVV(chatJID string) string {
+func GetAntiVV(chatJID string) string {
 	var mode string
-	if err := settingsDB.QueryRow(
+	if err := SettingsDB.QueryRow(
 		`SELECT mode FROM antivv_settings WHERE chat_jid = ?`, chatJID,
 	).Scan(&mode); err != nil {
 		return ""
@@ -383,12 +383,12 @@ func getAntiVV(chatJID string) string {
 	return mode
 }
 
-func setAntiVV(chatJID, mode string) error {
+func SetAntiVV(chatJID, mode string) error {
 	if mode == "" {
-		_, err := settingsDB.Exec(`DELETE FROM antivv_settings WHERE chat_jid = ?`, chatJID)
+		_, err := SettingsDB.Exec(`DELETE FROM antivv_settings WHERE chat_jid = ?`, chatJID)
 		return err
 	}
-	_, err := settingsDB.Exec(
+	_, err := SettingsDB.Exec(
 		`INSERT INTO antivv_settings (chat_jid, mode) VALUES (?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET mode = excluded.mode`,
 		chatJID, mode,

@@ -81,7 +81,7 @@ func init() {
 		Pattern:  "trt",
 		Category: "utility",
 		Func: func(ctx *Context) error {
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			text := ""
 			if quoted != nil {
 				text = strings.TrimSpace(quoted.GetConversation())

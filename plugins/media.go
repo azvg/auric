@@ -31,7 +31,7 @@ func init() {
 }
 
 func mp3Cmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().MediaNoReply)
 		return nil
@@ -69,7 +69,7 @@ func mp3Cmd(ctx *Context) error {
 		return nil
 	}
 
-	if err = runFFmpeg("-y", "-i", inFile, "-vn", "-ar", "44100", "-ac", "2", "-b:a", "192k", outFile); err != nil {
+	if err = RunFFmpeg("-y", "-i", inFile, "-vn", "-ar", "44100", "-ac", "2", "-b:a", "192k", outFile); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -96,7 +96,7 @@ func mp3Cmd(ctx *Context) error {
 		FileLength:    proto.Uint64(resp.FileLength),
 	}
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    &waProto.Message{AudioMessage: audioMsg},
@@ -106,7 +106,7 @@ func mp3Cmd(ctx *Context) error {
 }
 
 func blackCmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil || quoted.GetAudioMessage() == nil {
 		ctx.Reply(T().MediaNoReply)
 		return nil
@@ -135,7 +135,7 @@ func blackCmd(ctx *Context) error {
 		return nil
 	}
 
-	if err = runFFmpeg(
+	if err = RunFFmpeg(
 		"-y",
 		"-f", "lavfi", "-i", "color=c=black:s=640x360:r=25",
 		"-i", inFile,
@@ -169,7 +169,7 @@ func blackCmd(ctx *Context) error {
 		FileLength:    proto.Uint64(resp.FileLength),
 	}
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    &waProto.Message{VideoMessage: videoMsg},
@@ -190,7 +190,7 @@ func trimCmd(ctx *Context) error {
 		end = ctx.Args[1]
 	}
 
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().MediaNoReply)
 		return nil
@@ -245,7 +245,7 @@ func trimCmd(ctx *Context) error {
 	}
 	ffArgs = append(ffArgs, "-i", inFile, "-c", "copy", outFile)
 
-	if err = runFFmpeg(ffArgs...); err != nil {
+	if err = RunFFmpeg(ffArgs...); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -304,7 +304,7 @@ func trimCmd(ctx *Context) error {
 		}
 	}
 
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    msg,

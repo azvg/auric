@@ -10,14 +10,14 @@ import (
 )
 
 func deleteChatMsgs(chatJID string) {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return
 	}
-	settingsDB.Exec(`DELETE FROM message_secrets WHERE chat_jid = ?`, chatJID)
+	SettingsDB.Exec(`DELETE FROM message_secrets WHERE chat_jid = ?`, chatJID)
 }
 
 func deleteUserMsgs(chatJID string, senderJIDs []string) int {
-	if settingsDB == nil || len(senderJIDs) == 0 {
+	if SettingsDB == nil || len(senderJIDs) == 0 {
 		return 0
 	}
 	placeholders := strings.Repeat("?,", len(senderJIDs))
@@ -27,7 +27,7 @@ func deleteUserMsgs(chatJID string, senderJIDs []string) int {
 	for _, jid := range senderJIDs {
 		args = append(args, jid)
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`DELETE FROM message_secrets WHERE chat_jid = ? AND sender_jid IN (`+placeholders+`)`, args...)
 	if err != nil {
 		return 0
@@ -69,7 +69,7 @@ func init() {
 			}
 			phone, lid := ResolveTarget(ctx, ctx.Text)
 			if phone == "" && lid == "" {
-				ctx.Reply(menuHeader("reset") + T().ResetUsage)
+				ctx.Reply(MenuHeader("reset") + T().ResetUsage)
 				return nil
 			}
 			var senderJIDs []string

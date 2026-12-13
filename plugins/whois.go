@@ -52,7 +52,7 @@ func whoisCmd(ctx *Context) error {
 	}
 
 	if targetJID.Server == types.GroupServer {
-		gi, err := getCachedGroupInfo(ctx.Client, targetJID)
+		gi, err := GetCachedGroupInfo(ctx.Client, targetJID)
 		if err != nil || gi == nil {
 			ctx.Reply(T().GroupInfoFailed)
 			return nil
@@ -126,7 +126,7 @@ func whoisCmd(ctx *Context) error {
 	_ = time.Now()
 
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg: &waProto.Message{

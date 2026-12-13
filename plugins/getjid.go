@@ -6,7 +6,7 @@ func init() {
 		IsSudo:   true,
 		Category: "owner",
 		Func: func(ctx *Context) error {
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			if quoted != nil {
 
 				phone := ctx.Event.Info.SenderAlt.User

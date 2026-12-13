@@ -109,7 +109,7 @@ func init() {
 					ctx.Reply(T().TagUsage)
 					return nil
 				}
-				sendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
+				SendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
 				return nil
 			}
 			allJIDs := make([]string, 0, len(group.Participants))
@@ -117,12 +117,12 @@ func init() {
 				allJIDs = append(allJIDs, p.JID.ToNonAD().String())
 			}
 			if ctx.Text != "" {
-				sendMention(ctx, ctx.Text, allJIDs)
+				SendMention(ctx, ctx.Text, allJIDs)
 				return nil
 			}
-			quoted := quotedMsg(ctx)
+			quoted := QuotedMsg(ctx)
 			if quoted == nil {
-				ctx.Reply(menuHeader("tag") + T().TagUsage)
+				ctx.Reply(MenuHeader("tag") + T().TagUsage)
 				return nil
 			}
 			quotedText := quoted.GetConversation()
@@ -136,11 +136,11 @@ func init() {
 				quotedText = quoted.GetVideoMessage().GetCaption()
 			}
 			if quotedText != "" {
-				sendMention(ctx, quotedText, allJIDs)
+				SendMention(ctx, quotedText, allJIDs)
 				return nil
 			}
 			id := ctx.Client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: ctx.Client,
 				to:     ctx.Event.Info.Chat,
 				msg:    withMentions(quoted, allJIDs),

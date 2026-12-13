@@ -218,7 +218,7 @@ func fancyRow(label, value string) string {
 	return "`" + label + "`" + strings.Repeat(" ", pad) + ": " + value
 }
 
-func sendStartMessage(client *whatsmeow.Client, ownerPhone string) {
+func sendStartMessage(client *whatsmeow.Client, OwnerPhone string) {
 	defer func() {
 		if r := recover(); r != nil {
 			fmt.Fprintf(os.Stderr, "[start] recovered panic sending start message: %v\n", r)
@@ -231,7 +231,7 @@ func sendStartMessage(client *whatsmeow.Client, ownerPhone string) {
 	if !client.IsConnected() {
 		return
 	}
-	jid, err := types.ParseJID(ownerPhone + "@s.whatsapp.net")
+	jid, err := types.ParseJID(OwnerPhone + "@s.whatsapp.net")
 	if err != nil {
 		return
 	}
@@ -399,9 +399,9 @@ func main() {
 }
 
 func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dialect, dbAddr string) {
-	ownerPhone := strings.SplitN(client.Store.ID.User, ".", 2)[0]
-	plugins.InitLIDStore(container.LIDMap, ownerPhone)
-	if err := plugins.InitSettings(ownerPhone); err != nil {
+	OwnerPhone := strings.SplitN(client.Store.ID.User, ".", 2)[0]
+	plugins.InitLIDStore(container.LIDMap, OwnerPhone)
+	if err := plugins.InitSettings(OwnerPhone); err != nil {
 		panic(fmt.Errorf("settings load: %w", err))
 	}
 	plugins.BootstrapOwnerSudoers()
@@ -423,8 +423,8 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 		plugins.SetAutoReadEnabled(true)
 	}
 
-	go sendStartMessage(client, ownerPhone)
-	printSessionSummary(ownerPhone, dialect, dbAddr)
+	go sendStartMessage(client, OwnerPhone)
+	printSessionSummary(OwnerPhone, dialect, dbAddr)
 }
 
 type connectionWatcher struct {

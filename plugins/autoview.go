@@ -38,7 +38,7 @@ func setStatusViewConfig(forwardJID string, noDL bool, exceptView, onlyView []st
 
 func statusHelp() string {
 	status := "off"
-	if autoViewStatus.Load() {
+	if AutoViewStatus.Load() {
 		status = "on"
 		forwardJID, noDL, _, _ := getStatusViewConfig()
 		if forwardJID != "" {
@@ -61,7 +61,7 @@ func init() {
 			lower := strings.ToLower(arg)
 
 			forwardJID, noDL, exceptView, onlyView := getStatusViewConfig()
-			enabled := autoViewStatus.Load()
+			enabled := AutoViewStatus.Load()
 
 			switch {
 			case lower == "on":
@@ -141,7 +141,7 @@ func init() {
 				ctx.Reply(statusHelp())
 				return nil
 			}
-			autoViewStatus.Store(enabled)
+			AutoViewStatus.Store(enabled)
 			setStatusViewConfig(forwardJID, noDL, exceptView, onlyView)
 			return nil
 		},
@@ -195,7 +195,7 @@ func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto
 }
 
 func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
-	if !autoViewStatus.Load() || evt.Info.IsFromMe {
+	if !AutoViewStatus.Load() || evt.Info.IsFromMe {
 		return
 	}
 
@@ -223,10 +223,10 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 
 	client.MarkRead(context.Background(), []types.MessageID{evt.Info.ID}, time.Now(), evt.Info.Chat, evt.Info.Sender, types.ReceiptTypeRead)
 
-	if len(statusViewEmojis) > 0 {
+	if len(StatusViewEmojis) > 0 {
 		poster := evt.Info.Sender
-		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
-		emoji := statusViewEmojis[emojiIdx]
+		emojiIdx := time.Now().UnixNano() % int64(len(StatusViewEmojis))
+		emoji := StatusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
 		if err := sendStatusReaction(client, poster, reactMsg); err != nil {
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
@@ -271,7 +271,7 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 			}
 			orig := m.GetImageMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{client: client, to: targetJID, msg: &waProto.Message{ImageMessage: &waProto.ImageMessage{
+			EnqueueSend(SendTask{client: client, to: targetJID, msg: &waProto.Message{ImageMessage: &waProto.ImageMessage{
 				URL: proto.String(uploaded.URL), DirectPath: proto.String(uploaded.DirectPath),
 				MediaKey: uploaded.MediaKey, FileEncSHA256: uploaded.FileEncSHA256,
 				FileSHA256: uploaded.FileSHA256, FileLength: orig.FileLength,
@@ -292,7 +292,7 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 			}
 			orig := m.GetVideoMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{client: client, to: targetJID, msg: &waProto.Message{VideoMessage: &waProto.VideoMessage{
+			EnqueueSend(SendTask{client: client, to: targetJID, msg: &waProto.Message{VideoMessage: &waProto.VideoMessage{
 				URL: proto.String(uploaded.URL), DirectPath: proto.String(uploaded.DirectPath),
 				MediaKey: uploaded.MediaKey, FileEncSHA256: uploaded.FileEncSHA256,
 				FileSHA256: uploaded.FileSHA256, FileLength: orig.FileLength,
@@ -302,10 +302,10 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 			return
 		}
 
-		text := extractText(evt)
+		text := ExtractText(evt)
 		if text != "" {
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{client: client, to: targetJID, msg: &waProto.Message{ExtendedTextMessage: &waProto.ExtendedTextMessage{
+			EnqueueSend(SendTask{client: client, to: targetJID, msg: &waProto.Message{ExtendedTextMessage: &waProto.ExtendedTextMessage{
 				Text:        proto.String(text),
 				ContextInfo: contextInfo,
 			}}, id: id})

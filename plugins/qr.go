@@ -25,17 +25,17 @@ func qrCmd(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().QrFailed, err.Error()))
 			return nil
 		}
-		if err := sendImageBytes(ctx, png, "image/png", ""); err != nil {
+		if err := SendImageBytes(ctx, png, "image/png", ""); err != nil {
 			ctx.Reply(fmt.Sprintf(T().QrFailed, err.Error()))
 		}
 		return nil
 	}
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().QrFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaImage {
+	if kind != QuotedMediaImage {
 		ctx.Reply(T().QrUsage)
 		return nil
 	}

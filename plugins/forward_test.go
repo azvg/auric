@@ -55,13 +55,13 @@ func TestUnwrapForwardable(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := unwrapForwardable(tc.msg)
+			got := UnwrapForwardable(tc.msg)
 			if got.GetImageMessage() == nil {
 				t.Fatal("expected image message after unwrap, got nil")
 			}
 		})
 	}
-	if got := unwrapForwardable(nil); got != nil {
+	if got := UnwrapForwardable(nil); got != nil {
 		t.Fatalf("expected nil for nil input, got %v", got)
 	}
 }

@@ -19,17 +19,17 @@ func init() {
 			args := ctx.Args
 
 			if len(args) == 0 {
-				mode := getAntilinkMode(chatJID)
-				ctx.Reply(menuHeader("antilink") + fmt.Sprintf(T().AntilinkStatus, mode))
+				mode := GetAntilinkMode(chatJID)
+				ctx.Reply(MenuHeader("antilink") + fmt.Sprintf(T().AntilinkStatus, mode))
 				return nil
 			}
 
 			switch strings.ToLower(args[0]) {
 			case "on":
-				setAntilinkMode(chatJID, "delete")
+				SetAntilinkMode(chatJID, "delete")
 				ctx.Reply(T().AntilinkOn)
 			case "off":
-				setAntilinkMode(chatJID, "off")
+				SetAntilinkMode(chatJID, "off")
 				ctx.Reply(T().AntilinkOff)
 			case "set":
 				if len(args) < 2 {
@@ -38,10 +38,10 @@ func init() {
 				}
 				switch strings.ToLower(args[1]) {
 				case "kick":
-					setAntilinkMode(chatJID, "kick")
+					SetAntilinkMode(chatJID, "kick")
 					ctx.Reply(fmt.Sprintf(T().AntilinkSet, "kick"))
 				case "null":
-					setAntilinkMode(chatJID, "null")
+					SetAntilinkMode(chatJID, "null")
 					ctx.Reply(T().AntilinkNullMode)
 				default:
 					ctx.Reply(T().AntilinkUnknownAct)

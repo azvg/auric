@@ -14,7 +14,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func isGroupStatusMsg(evt *events.Message) bool {
+func IsGroupStatusMsg(evt *events.Message) bool {
 	m := evt.Message
 	if m.GetGroupStatusMentionMessage() != nil {
 		return true
@@ -40,16 +40,16 @@ func isGroupStatusMsg(evt *events.Message) bool {
 	return false
 }
 
-func revokeMsg(client *whatsmeow.Client, chat, sender types.JID, msgID string) {
+func RevokeMsg(client *whatsmeow.Client, chat, sender types.JID, msgID string) {
 	revoke := client.BuildRevoke(chat, sender, types.MessageID(msgID))
 	client.SendMessage(context.Background(), chat, revoke)
 }
 
-func menuHeader(name string) string {
+func MenuHeader(name string) string {
 	return fmt.Sprintf("*.%s*\n-------------------\n", name)
 }
 
-func sendMentionToChat(client *whatsmeow.Client, chat types.JID, text string, jids []string) {
+func SendMentionToChat(client *whatsmeow.Client, chat types.JID, text string, jids []string) {
 	msg := &waProto.Message{
 		ExtendedTextMessage: &waProto.ExtendedTextMessage{
 			Text: proto.String(text),
@@ -166,11 +166,11 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 	}
 
 	if isFromMe {
-		if ownerPhone != "" {
-			text := extractMsgText(evt)
-			_, name, _, ok := parseCommand(text, BotSettings.GetPrefixes())
+		if OwnerPhone != "" {
+			text := ExtractMsgText(evt)
+			_, name, _, ok := ParseCommand(text, BotSettings.GetPrefixes())
 			if !ok || name != "afk" {
-				clearAFK(ownerPhone)
+				ClearAFK(OwnerPhone)
 			}
 		}
 		return
@@ -180,10 +180,10 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 	senderUser := evt.Info.Sender.User
 	senderAlt := evt.Info.SenderAlt.User
 	isGroup := evt.Info.Chat.Server == types.GroupServer
-	msgText := extractMsgText(evt)
+	msgText := ExtractMsgText(evt)
 
-	if ownerPhone != "" {
-		if status := getAFK(ownerPhone); status != nil {
+	if OwnerPhone != "" {
+		if status := GetAFK(OwnerPhone); status != nil {
 			shouldReply := false
 			if !isGroup {
 				shouldReply = true
@@ -192,13 +192,13 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 				mentionedJIDs := evt.Message.GetExtendedTextMessage().GetContextInfo().GetMentionedJID()
 				if participant != "" {
 					partUser := strings.Split(participant, "@")[0]
-					if partUser == ownerPhone || (myLID != "" && partUser == myLID) {
+					if partUser == OwnerPhone || (myLID != "" && partUser == myLID) {
 						shouldReply = true
 					}
 				}
 				if !shouldReply {
 					for _, jid := range mentionedJIDs {
-						if strings.HasPrefix(jid, ownerPhone+"@") || (myLID != "" && strings.HasPrefix(jid, myLID+"@")) {
+						if strings.HasPrefix(jid, OwnerPhone+"@") || (myLID != "" && strings.HasPrefix(jid, myLID+"@")) {
 							shouldReply = true
 							break
 						}
@@ -287,7 +287,7 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 	loadGroup := func() {
 		if !groupInfoLoaded {
 			groupInfoLoaded = true
-			if gi, err := getCachedGroupInfo(client, evt.Info.Chat); err == nil {
+			if gi, err := GetCachedGroupInfo(client, evt.Info.Chat); err == nil {
 				participants = gi.Participants
 			}
 		}
@@ -295,7 +295,7 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 
 	isBotAdmin := func() bool {
 		loadGroup()
-		return botIsAdmin(participants, ownerPhone, botJID.User)
+		return botIsAdmin(participants, OwnerPhone, botJID.User)
 	}
 
 	isSenderAdmin := func() bool {
@@ -314,19 +314,19 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 		return senderAlt != "" && BotSettings.IsSudo(senderAlt)
 	}
 
-	if isShhed(chatJID, senderUser) && isBotAdmin() {
-		revokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
+	if IsShhed(chatJID, senderUser) && isBotAdmin() {
+		RevokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
 		return
 	}
 
-	if mode := getAntilinkMode(chatJID); mode != "off" && msgText != "" {
+	if mode := GetAntilinkMode(chatJID); mode != "off" && msgText != "" {
 		if isBotAdmin() && !isSenderAdmin() {
 			if urlRegex.MatchString(msgText) {
-				revokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
+				RevokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
 				if mode != "null" {
 					senderJIDStr := evt.Info.Sender.ToNonAD().String()
 					notify := fmt.Sprintf(T().AntilinkNotify, senderUser)
-					sendMentionToChat(client, evt.Info.Chat, notify, []string{senderJIDStr})
+					SendMentionToChat(client, evt.Info.Chat, notify, []string{senderJIDStr})
 				}
 				if mode == "kick" {
 					client.UpdateGroupParticipants(context.Background(), evt.Info.Chat,
@@ -337,19 +337,19 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 		}
 	}
 
-	if words := getAntiwords(chatJID); len(words) > 0 && msgText != "" {
+	if words := GetAntiwords(chatJID); len(words) > 0 && msgText != "" {
 		if isBotAdmin() && !isSenderAdmin() {
 			lower := strings.ToLower(msgText)
 			for _, w := range words {
 				if strings.Contains(lower, strings.ToLower(w)) {
-					revokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
+					RevokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
 					return
 				}
 			}
 		}
 	}
 
-	if getAntispamMode(chatJID) != "off" {
+	if GetAntispamMode(chatJID) != "off" {
 
 		if time.Since(evt.Info.Timestamp) <= 30*time.Second && !isAntispamWhitelisted(chatJID, senderUser) {
 			spamKey := chatJID + ":" + senderUser
@@ -374,7 +374,7 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 
 			if count > 3 && isBotAdmin() && !isSenderAdmin() && !isSenderSudo() {
 				for _, msgID := range allIDs {
-					revokeMsg(client, evt.Info.Chat, evt.Info.Sender, msgID)
+					RevokeMsg(client, evt.Info.Chat, evt.Info.Sender, msgID)
 				}
 				client.UpdateGroupParticipants(context.Background(), evt.Info.Chat,
 					[]types.JID{evt.Info.Sender.ToNonAD()}, whatsmeow.ParticipantChangeRemove)

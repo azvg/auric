@@ -84,7 +84,7 @@ func HandleAntifakeJoin(client *whatsmeow.Client, evt *events.GroupInfo) {
 		return
 	}
 	chatJID := evt.JID.String()
-	cfg := getAntifake(chatJID)
+	cfg := GetAntifake(chatJID)
 	if !cfg.enabled {
 		return
 	}
@@ -92,11 +92,11 @@ func HandleAntifakeJoin(client *whatsmeow.Client, evt *events.GroupInfo) {
 		return
 	}
 	botUser := client.Store.ID.User
-	group, err := getCachedGroupInfo(client, evt.JID)
+	group, err := GetCachedGroupInfo(client, evt.JID)
 	if err != nil {
 		return
 	}
-	if !botIsAdmin(group.Participants, ownerPhone, botUser) {
+	if !botIsAdmin(group.Participants, OwnerPhone, botUser) {
 		return
 	}
 	for _, joined := range evt.Join {
@@ -122,7 +122,7 @@ func init() {
 		Category: "group",
 		Func: func(ctx *Context) error {
 			chatJID := ctx.Event.Info.Chat.String()
-			cfg := getAntifake(chatJID)
+			cfg := GetAntifake(chatJID)
 			status := "off"
 			if cfg.enabled {
 				status = "on"
@@ -143,7 +143,7 @@ func init() {
 				if enabled && code == "" {
 					code = antifakeDefaultCodes
 				}
-				setAntifake(chatJID, enabled, code)
+				SetAntifake(chatJID, enabled, code)
 				onOff := "off"
 				if enabled {
 					onOff = "on"
@@ -212,7 +212,7 @@ func init() {
 						added = append(added, strings.TrimPrefix(c, "!"))
 					}
 				}
-				setAntifake(chatJID, true, buildFakePattern(merged))
+				SetAntifake(chatJID, true, buildFakePattern(merged))
 				if cmd == "allow" {
 					ctx.Reply(fmt.Sprintf(T().AntifakeWhitelistOK, strings.Join(added, ", ")))
 				} else {
@@ -246,11 +246,11 @@ func init() {
 				if len(kept) > 0 {
 					pattern = buildFakePattern(kept)
 				}
-				setAntifake(chatJID, cfg.enabled, pattern)
+				SetAntifake(chatJID, cfg.enabled, pattern)
 				ctx.Reply(fmt.Sprintf(T().AntifakeRemoved, args))
 				return nil
 			case "clear":
-				setAntifake(chatJID, false, "")
+				SetAntifake(chatJID, false, "")
 				ctx.Reply(T().AntifakeCleared)
 				return nil
 			default:

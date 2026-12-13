@@ -102,7 +102,7 @@ func instaCmd(ctx *Context) error {
 	}
 
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    msg,

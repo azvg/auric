@@ -40,12 +40,12 @@ func rotateCmd(ctx *Context) error {
 		ctx.Reply(T().RotateUsage)
 		return nil
 	}
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaVideo {
+	if kind != QuotedMediaVideo {
 		ctx.Reply(T().MediaNoReply)
 		return nil
 	}
@@ -62,7 +62,7 @@ func rotateCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := ffmpegFilterFile(inFile, outFile, filter, "-c:a", "copy"); err != nil {
+	if err := FfmpegFilterFile(inFile, outFile, filter, "-c:a", "copy"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -71,19 +71,19 @@ func rotateCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendVideoBytes(ctx, out, "video/mp4"); err != nil {
+	if err := SendVideoBytes(ctx, out, "video/mp4"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
 }
 
 func photoCmd(ctx *Context) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaSticker || quotedIsAnimatedSticker(ctx) {
+	if kind != QuotedMediaSticker || QuotedIsAnimatedSticker(ctx) {
 		ctx.Reply(T().PhotoUsage)
 		return nil
 	}
@@ -99,7 +99,7 @@ func photoCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := ffmpegConvert(inFile, outFile); err != nil {
+	if err := FfmpegConvert(inFile, outFile); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -108,19 +108,19 @@ func photoCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendImageBytes(ctx, out, "image/png", ""); err != nil {
+	if err := SendImageBytes(ctx, out, "image/png", ""); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
 }
 
 func reverseCmd(ctx *Context) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaVideo && kind != quotedMediaAudio {
+	if kind != QuotedMediaVideo && kind != QuotedMediaAudio {
 		ctx.Reply(T().ReverseUsage)
 		return nil
 	}
@@ -136,9 +136,9 @@ func reverseCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind == quotedMediaVideo {
+	if kind == QuotedMediaVideo {
 		outFile := filepath.Join(tmp, "reversed.mp4")
-		if err := runFFmpeg("-y", "-i", inFile, "-vf", "reverse", "-af", "areverse", outFile); err != nil {
+		if err := RunFFmpeg("-y", "-i", inFile, "-vf", "reverse", "-af", "areverse", outFile); err != nil {
 			ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 			return nil
 		}
@@ -147,13 +147,13 @@ func reverseCmd(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 			return nil
 		}
-		if err := sendVideoBytes(ctx, out, "video/mp4"); err != nil {
+		if err := SendVideoBytes(ctx, out, "video/mp4"); err != nil {
 			ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		}
 		return nil
 	}
 	outFile := filepath.Join(tmp, "reversed.mp3")
-	if err := ffmpegAudioFilterFile(inFile, outFile, "areverse", "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
+	if err := FfmpegAudioFilterFile(inFile, outFile, "areverse", "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -162,7 +162,7 @@ func reverseCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
+	if err := SendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
@@ -193,12 +193,12 @@ func cutCmd(ctx *Context) error {
 		ctx.Reply(T().CutUsage)
 		return nil
 	}
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaVideo && kind != quotedMediaAudio {
+	if kind != QuotedMediaVideo && kind != QuotedMediaAudio {
 		ctx.Reply(T().MediaNoReply)
 		return nil
 	}
@@ -214,7 +214,7 @@ func cutCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := runFFmpeg("-y", "-ss", start, "-t", duration, "-i", inFile, "-c:a", "libmp3lame", "-q:a", "2", outFile); err != nil {
+	if err := RunFFmpeg("-y", "-ss", start, "-t", duration, "-i", inFile, "-c:a", "libmp3lame", "-q:a", "2", outFile); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -223,7 +223,7 @@ func cutCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
+	if err := SendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
@@ -239,21 +239,21 @@ func pageCmd(ctx *Context) error {
 		ctx.Reply(T().PageUsage)
 		return nil
 	}
-	data, kind, mimetype, err := downloadQuotedMedia(ctx)
+	data, kind, mimetype, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaImage {
+	if kind != QuotedMediaImage {
 		ctx.Reply(T().PageUsage)
 		return nil
 	}
-	dir := chatStateDir("auric-pdf", ctx.Event.Info.Chat.String())
+	dir := ChatStateDir("auric-pdf", ctx.Event.Info.Chat.String())
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := os.WriteFile(filepath.Join(dir, num+extForMimetype(mimetype, ".jpg")), data, 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, num+ExtForMimetype(mimetype, ".jpg")), data, 0600); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -267,7 +267,7 @@ func pdfCmd(ctx *Context) error {
 		ctx.Reply(T().PdfUsage)
 		return nil
 	}
-	dir := chatStateDir("auric-pdf", ctx.Event.Info.Chat.String())
+	dir := ChatStateDir("auric-pdf", ctx.Event.Info.Chat.String())
 	entries, err := os.ReadDir(dir)
 	if err != nil || len(entries) == 0 {
 		ctx.Reply(T().PdfEmpty)
@@ -284,7 +284,7 @@ func pdfCmd(ctx *Context) error {
 		return nil
 	}
 	ctx.Reply(T().MediaProcessing)
-	pdfBytes, err := pdfFromImages(paths)
+	pdfBytes, err := PdfFromImages(paths)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
@@ -292,7 +292,7 @@ func pdfCmd(ctx *Context) error {
 	if !strings.HasSuffix(strings.ToLower(name), ".pdf") {
 		name += ".pdf"
 	}
-	if err := sendDocumentBytes(ctx, pdfBytes, "application/pdf", name); err != nil {
+	if err := SendDocumentBytes(ctx, pdfBytes, "application/pdf", name); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -301,19 +301,19 @@ func pdfCmd(ctx *Context) error {
 }
 
 func mergeCmd(ctx *Context) error {
-	dir := chatStateDir("auric-merge", ctx.Event.Info.Chat.String())
+	dir := ChatStateDir("auric-merge", ctx.Event.Info.Chat.String())
 	num := strings.TrimSpace(ctx.Text)
 	if num != "" {
 		if _, err := strconv.Atoi(num); err != nil {
 			ctx.Reply(T().MergeUsage)
 			return nil
 		}
-		data, kind, _, err := downloadQuotedMedia(ctx)
+		data, kind, _, err := DownloadQuotedMedia(ctx)
 		if err != nil {
 			ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 			return nil
 		}
-		if kind != quotedMediaVideo {
+		if kind != QuotedMediaVideo {
 			ctx.Reply(T().MergeUsage)
 			return nil
 		}
@@ -343,14 +343,14 @@ func mergeCmd(ctx *Context) error {
 		ctx.Reply(T().MergeEmpty)
 		return nil
 	}
-	sort.Slice(files, func(i, j int) bool { return pageNumLess(files[i], files[j]) })
+	sort.Slice(files, func(i, j int) bool { return PageNumLess(files[i], files[j]) })
 	ctx.Reply(fmt.Sprintf(T().MergeMerging, len(files)))
 	merged, err := mergeVideos(files, dir)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendVideoBytes(ctx, merged, "video/mp4"); err != nil {
+	if err := SendVideoBytes(ctx, merged, "video/mp4"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -367,7 +367,7 @@ func mergeVideos(files []string, dir string) ([]byte, error) {
 	maxW, maxH := 0, 0
 	maxFPS := 0.0
 	for i, f := range files {
-		w, h, fps, err := probeVideoDimensions(f)
+		w, h, fps, err := ProbeVideoDimensions(f)
 		if err != nil {
 			return nil, err
 		}
@@ -388,14 +388,14 @@ func mergeVideos(files []string, dir string) ([]byte, error) {
 		norm := filepath.Join(dir, fmt.Sprintf("norm_%d.mp4", i))
 		args := []string{"-y", "-i", src}
 		audioMap := "0:a:0"
-		if !hasAudioStream(src) {
+		if !HasAudioStream(src) {
 			args = append(args, "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000")
 			audioMap = "1:a:0"
 		}
 		args = append(args, "-vf", filter, "-map", "0:v:0", "-map", audioMap,
 			"-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
 			"-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k", "-shortest", norm)
-		if err := runFFmpeg(args...); err != nil {
+		if err := RunFFmpeg(args...); err != nil {
 			return nil, err
 		}
 		normFiles = append(normFiles, norm)
@@ -409,7 +409,7 @@ func mergeVideos(files []string, dir string) ([]byte, error) {
 		return nil, err
 	}
 	outFile := filepath.Join(dir, "merged.mp4")
-	if err := runFFmpeg("-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", outFile); err != nil {
+	if err := RunFFmpeg("-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", outFile); err != nil {
 		return nil, err
 	}
 	return os.ReadFile(outFile)
@@ -446,12 +446,12 @@ func trebleCmd(ctx *Context) error {
 }
 
 func audioFilterCmd(ctx *Context, filter, outName string) error {
-	data, kind, _, err := downloadQuotedMedia(ctx)
+	data, kind, _, err := DownloadQuotedMedia(ctx)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if kind != quotedMediaVideo && kind != quotedMediaAudio {
+	if kind != QuotedMediaVideo && kind != QuotedMediaAudio {
 		ctx.Reply(T().MediaNoReply)
 		return nil
 	}
@@ -467,7 +467,7 @@ func audioFilterCmd(ctx *Context, filter, outName string) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := ffmpegAudioFilterFile(inFile, outFile, filter, "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
+	if err := FfmpegAudioFilterFile(inFile, outFile, filter, "-c:a", "libmp3lame", "-q:a", "2"); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
@@ -476,7 +476,7 @@ func audioFilterCmd(ctx *Context, filter, outName string) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
+	if err := SendAudioBytes(ctx, out, "audio/mpeg", false); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil

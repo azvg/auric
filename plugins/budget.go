@@ -16,11 +16,11 @@ var budgetTableErr error
 
 func ensureBudgetTable() error {
 	budgetTableOnce.Do(func() {
-		if settingsDB == nil {
+		if SettingsDB == nil {
 			budgetTableErr = errors.New("database not initialized")
 			return
 		}
-		_, budgetTableErr = settingsDB.Exec(`CREATE TABLE IF NOT EXISTS budget_entries (
+		_, budgetTableErr = SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS budget_entries (
 			chat_jid    TEXT,
 			seq         INTEGER,
 			kind        TEXT,
@@ -81,7 +81,7 @@ func addBudgetEntry(chatJID, kind string, cents int64, note string) (int64, erro
 	budgetMu.Lock()
 	defer budgetMu.Unlock()
 	var maxSeq sql.NullInt64
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT MAX(seq) FROM budget_entries WHERE chat_jid=?`, chatJID,
 	).Scan(&maxSeq)
 	if err != nil {
@@ -92,7 +92,7 @@ func addBudgetEntry(chatJID, kind string, cents int64, note string) (int64, erro
 		seq = maxSeq.Int64 + 1
 	}
 	now := time.Now()
-	_, err = settingsDB.Exec(
+	_, err = SettingsDB.Exec(
 		`INSERT INTO budget_entries (chat_jid, seq, kind, amount_cents, note, month, created)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		chatJID, seq, kind, cents, note, budgetMonthKey(now), now.Unix(),
@@ -116,7 +116,7 @@ func getBudgetSummary(chatJID, month string) (budgetSummary, error) {
 	if err := ensureBudgetTable(); err != nil {
 		return out, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT kind, SUM(amount_cents), COUNT(*) FROM budget_entries
 		 WHERE chat_jid=? AND month=? GROUP BY kind`,
 		chatJID, month,
@@ -147,7 +147,7 @@ func deleteBudgetEntry(chatJID string, seq int64) (bool, error) {
 	if err := ensureBudgetTable(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`DELETE FROM budget_entries WHERE chat_jid=? AND seq=?`, chatJID, seq,
 	)
 	if err != nil {

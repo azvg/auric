@@ -71,7 +71,7 @@ func sendGroupInfoWithPicture(ctx *Context, gi *types.GroupInfo) {
 		return
 	}
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg: &waProto.Message{
@@ -183,14 +183,14 @@ func init() {
 			if strings.TrimSpace(ctx.Text) == "" {
 				phone, lid := ResolveTarget(ctx, "")
 				if phone == "" && lid == "" {
-					ctx.Reply(menuHeader("add") + T().AddUsage)
+					ctx.Reply(MenuHeader("add") + T().AddUsage)
 					return nil
 				}
 				targets = append(targets, targetJID(phone, lid))
 				display = append(display, displayUser(phone, lid))
 			} else {
 				for _, token := range strings.FieldsFunc(ctx.Text, func(r rune) bool { return r == ',' || r == ' ' }) {
-					phone, lid := resolveJIDString(strings.TrimPrefix(token, "@"))
+					phone, lid := ResolveJIDString(strings.TrimPrefix(token, "@"))
 					if phone == "" && lid == "" {
 						continue
 					}
@@ -199,7 +199,7 @@ func init() {
 				}
 			}
 			if len(targets) == 0 {
-				ctx.Reply(menuHeader("add") + T().AddUsage)
+				ctx.Reply(MenuHeader("add") + T().AddUsage)
 				return nil
 			}
 			ctx.Reply(T().AddWarn)
@@ -210,7 +210,7 @@ func init() {
 				if err != nil {
 					if link != "" {
 						id := ctx.Client.GenerateMessageID()
-						enqueueSend(sendTask{
+						EnqueueSend(SendTask{
 							client: ctx.Client,
 							to:     target,
 							msg:    &waProto.Message{Conversation: proto.String("https://chat.whatsapp.com/" + link)},
@@ -247,7 +247,7 @@ func init() {
 			arg := strings.TrimSpace(ctx.Text)
 			if arg == "" {
 				if ctx.Event.Info.Chat.Server != types.GroupServer {
-					ctx.Reply(menuHeader("ginfo") + T().GinfoUsage)
+					ctx.Reply(MenuHeader("ginfo") + T().GinfoUsage)
 					return nil
 				}
 				gi, err := ctx.Client.GetGroupInfo(context.Background(), ctx.Event.Info.Chat)
@@ -314,7 +314,7 @@ func init() {
 			}
 			addGroup(ctx.Event.Info.Chat)
 			if len(groupJIDs) < 2 {
-				ctx.Reply(menuHeader("common") + T().CommonUsage)
+				ctx.Reply(MenuHeader("common") + T().CommonUsage)
 				return nil
 			}
 			var lists [][]types.JID
@@ -326,7 +326,7 @@ func init() {
 				lists = append(lists, nonAdminMembers(gi))
 			}
 			if len(lists) < 2 {
-				ctx.Reply(menuHeader("common") + T().CommonUsage)
+				ctx.Reply(MenuHeader("common") + T().CommonUsage)
 				return nil
 			}
 			var common []types.JID
@@ -397,7 +397,7 @@ func init() {
 				fmt.Fprintf(&sb, "%d. @%s\n", i+1, member.User)
 				mentions = append(mentions, member.String())
 			}
-			sendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
+			SendMention(ctx, strings.TrimRight(sb.String(), "\n"), mentions)
 			return nil
 		},
 	})

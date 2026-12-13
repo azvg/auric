@@ -64,7 +64,7 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().UploadFailed, err.Error()))
 					return nil
 				}
-				enqueueSend(sendTask{
+				EnqueueSend(SendTask{
 					client: ctx.Client,
 					to:     ctx.Event.Info.Chat,
 					msg: &waProto.Message{
@@ -87,7 +87,7 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().UploadFailed, err.Error()))
 					return nil
 				}
-				enqueueSend(sendTask{
+				EnqueueSend(SendTask{
 					client: ctx.Client,
 					to:     ctx.Event.Info.Chat,
 					msg: &waProto.Message{
@@ -99,7 +99,7 @@ func init() {
 							FileEncSHA256: uploaded.FileEncSHA256,
 							FileSHA256:    uploaded.FileSHA256,
 							FileLength:    proto.Uint64(uploaded.FileLength),
-							JPEGThumbnail: defaultThumbnail(),
+							JPEGThumbnail: DefaultThumbnail(),
 						},
 					},
 					id: id,
@@ -111,7 +111,7 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().UploadFailed, err.Error()))
 					return nil
 				}
-				enqueueSend(sendTask{
+				EnqueueSend(SendTask{
 					client: ctx.Client,
 					to:     ctx.Event.Info.Chat,
 					msg: &waProto.Message{
@@ -134,7 +134,7 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().UploadFailed, err.Error()))
 					return nil
 				}
-				enqueueSend(sendTask{
+				EnqueueSend(SendTask{
 					client: ctx.Client,
 					to:     ctx.Event.Info.Chat,
 					msg: &waProto.Message{

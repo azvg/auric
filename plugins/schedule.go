@@ -18,10 +18,10 @@ import (
 )
 
 func ensureSchedulerTables() error {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return errors.New("database not initialized")
 	}
-	if _, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS scheduled_msgs (
+	if _, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS scheduled_msgs (
 		id      INTEGER PRIMARY KEY AUTOINCREMENT,
 		chat_jid TEXT NOT NULL,
 		sender  TEXT NOT NULL,
@@ -30,7 +30,7 @@ func ensureSchedulerTables() error {
 	)`); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(`CREATE TABLE IF NOT EXISTS mute_schedules (
+	_, err := SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS mute_schedules (
 		chat_jid TEXT NOT NULL,
 		action   TEXT NOT NULL,
 		hhmm     TEXT NOT NULL,
@@ -178,7 +178,7 @@ func saveScheduledMessage(chat types.JID, sender, text string, fireAt time.Time)
 	if err := ensureSchedulerTables(); err != nil {
 		return 0, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`INSERT INTO scheduled_msgs (chat_jid, sender, text, fire_at) VALUES (?, ?, ?, ?)`,
 		chat.String(), sender, text, fireAt.Unix())
 	if err != nil {
@@ -191,7 +191,7 @@ func deleteScheduledMessage(id int64) (bool, error) {
 	if err := ensureSchedulerTables(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(`DELETE FROM scheduled_msgs WHERE id=?`, id)
+	res, err := SettingsDB.Exec(`DELETE FROM scheduled_msgs WHERE id=?`, id)
 	if err != nil {
 		return false, err
 	}
@@ -206,7 +206,7 @@ func listScheduledMessages(chatJID string) ([]schedMsg, error) {
 	if err := ensureSchedulerTables(); err != nil {
 		return nil, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT id, chat_jid, sender, text, fire_at FROM scheduled_msgs
 		 WHERE chat_jid=? ORDER BY fire_at`, chatJID)
 	if err != nil {
@@ -279,7 +279,7 @@ func saveMuteSchedule(chatJID, action, hhmm string) error {
 	if err := ensureSchedulerTables(); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(
+	_, err := SettingsDB.Exec(
 		`INSERT INTO mute_schedules (chat_jid, action, hhmm) VALUES (?, ?, ?)
 		 ON CONFLICT(chat_jid, action) DO UPDATE SET hhmm=excluded.hhmm`,
 		chatJID, action, hhmm)
@@ -290,7 +290,7 @@ func deleteMuteSchedule(chatJID, action string) (bool, error) {
 	if err := ensureSchedulerTables(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`DELETE FROM mute_schedules WHERE chat_jid=? AND action=?`, chatJID, action)
 	if err != nil {
 		return false, err
@@ -306,7 +306,7 @@ func getMuteSchedules(chatJID string) (map[string]string, error) {
 	if err := ensureSchedulerTables(); err != nil {
 		return nil, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT action, hhmm FROM mute_schedules WHERE chat_jid=?`, chatJID)
 	if err != nil {
 		return nil, err
@@ -377,7 +377,7 @@ func fireMuteSchedule(chat types.JID, action, hhmm string) {
 }
 
 func StartSchedulers() {
-	if settingsDB == nil {
+	if SettingsDB == nil {
 		return
 	}
 	if err := ensureSchedulerTables(); err != nil {
@@ -386,7 +386,7 @@ func StartSchedulers() {
 	}
 	now := time.Now()
 
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT id, chat_jid, text, fire_at FROM scheduled_msgs`)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "[schedule] cannot load scheduled messages: %v\n", err)
@@ -412,7 +412,7 @@ func StartSchedulers() {
 		rows.Close()
 	}
 
-	mrows, err := settingsDB.Query(`SELECT chat_jid, action, hhmm FROM mute_schedules`)
+	mrows, err := SettingsDB.Query(`SELECT chat_jid, action, hhmm FROM mute_schedules`)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "[schedule] cannot load mute schedules: %v\n", err)
 		return

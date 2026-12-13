@@ -16,13 +16,13 @@ func init() {
 			args := ctx.Args
 
 			if len(args) == 0 {
-				ctx.Reply(menuHeader("antiword") + T().AntiwordUsage)
+				ctx.Reply(MenuHeader("antiword") + T().AntiwordUsage)
 				return nil
 			}
 
 			switch strings.ToLower(args[0]) {
 			case "list":
-				words := getAntiwords(chatJID)
+				words := GetAntiwords(chatJID)
 				if len(words) == 0 {
 					ctx.Reply(T().AntiwordEmpty)
 					return nil
@@ -34,7 +34,7 @@ func init() {
 					return nil
 				}
 				word := strings.ToLower(args[1])
-				addAntiword(chatJID, word)
+				AddAntiword(chatJID, word)
 				ctx.Reply(fmt.Sprintf(T().AntiwordAdded, word))
 			case "remove":
 				if len(args) < 2 {
@@ -42,7 +42,7 @@ func init() {
 					return nil
 				}
 				word := strings.ToLower(args[1])
-				removeAntiword(chatJID, word)
+				RemoveAntiword(chatJID, word)
 				ctx.Reply(fmt.Sprintf(T().AntiwordRemoved, word))
 			default:
 				ctx.Reply(T().AntiwordUsage)

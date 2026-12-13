@@ -18,7 +18,7 @@ func T() *Strings {
 
 var LangNames = lang.Names
 
-func langList() string {
+func LangList() string {
 	codes := make([]string, 0, len(lang.Names))
 	for code := range lang.Names {
 		codes = append(codes, code)

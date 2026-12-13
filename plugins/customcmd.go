@@ -22,11 +22,11 @@ var customCmdTableErr error
 
 func ensureCustomCmdTable() error {
 	customCmdTableOnce.Do(func() {
-		if settingsDB == nil {
+		if SettingsDB == nil {
 			customCmdTableErr = errors.New("database not initialized")
 			return
 		}
-		_, customCmdTableErr = settingsDB.Exec(`CREATE TABLE IF NOT EXISTS custom_commands (
+		_, customCmdTableErr = SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS custom_commands (
 			chat_jid TEXT,
 			name     TEXT,
 			text     TEXT,
@@ -44,7 +44,7 @@ func validCustomCmdName(name string) bool {
 }
 
 func customCmdShadowed(name string) bool {
-	if findCommand(strings.ToLower(name)) != nil {
+	if FindCommand(strings.ToLower(name)) != nil {
 		return true
 	}
 	return CategoryMenu(strings.ToLower(name)) != ""
@@ -54,7 +54,7 @@ func saveCustomCmd(chatJID, name, text string) error {
 	if err := ensureCustomCmdTable(); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(
+	_, err := SettingsDB.Exec(
 		`INSERT INTO custom_commands (chat_jid, name, text, updated) VALUES (?, ?, ?, ?)
 		 ON CONFLICT(chat_jid, name) DO UPDATE SET text=excluded.text, updated=excluded.updated`,
 		chatJID, strings.ToLower(name), text, time.Now().Unix(),
@@ -67,7 +67,7 @@ func getCustomCmd(chatJID, name string) (string, bool, error) {
 		return "", false, err
 	}
 	var text string
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT text FROM custom_commands WHERE chat_jid=? AND name=?`,
 		chatJID, strings.ToLower(name),
 	).Scan(&text)
@@ -84,7 +84,7 @@ func listCustomCmds(chatJID string) ([]string, error) {
 	if err := ensureCustomCmdTable(); err != nil {
 		return nil, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT name FROM custom_commands WHERE chat_jid=? ORDER BY name`, chatJID,
 	)
 	if err != nil {
@@ -106,7 +106,7 @@ func deleteCustomCmd(chatJID, name string) (bool, error) {
 	if err := ensureCustomCmdTable(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`DELETE FROM custom_commands WHERE chat_jid=? AND name=?`,
 		chatJID, strings.ToLower(name),
 	)
@@ -138,15 +138,15 @@ func handleCustomCmd(client *whatsmeow.Client, evt *events.Message) {
 	if BotSettings.GetMode() == ModePrivate && !BotSettings.IsSudo(evt.Info.Sender.User) {
 		return
 	}
-	text := extractText(evt)
+	text := ExtractText(evt)
 	if text == "" {
 		return
 	}
-	_, name, _, ok := parseCommand(text, BotSettings.GetPrefixes())
+	_, name, _, ok := ParseCommand(text, BotSettings.GetPrefixes())
 	if !ok || name == "" {
 		return
 	}
-	if findCommand(name) != nil || CategoryMenu(name) != "" {
+	if FindCommand(name) != nil || CategoryMenu(name) != "" {
 		return
 	}
 	reply, found, err := getCustomCmd(evt.Info.Chat.String(), name)

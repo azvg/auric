@@ -79,23 +79,23 @@ func TestAvailableLangs_IsSorted(t *testing.T) {
 }
 
 func TestLangList_Format(t *testing.T) {
-	result := langList()
+	result := LangList()
 	if !strings.Contains(result, " - ") {
-		t.Fatalf("langList should contain ' - ' separator, got: %s", result)
+		t.Fatalf("LangList should contain ' - ' separator, got: %s", result)
 	}
 }
 
 func TestLangList_ContainsEnglish(t *testing.T) {
-	result := langList()
+	result := LangList()
 	if !strings.Contains(result, "English - en") {
-		t.Fatalf("langList should contain 'English - en', got: %s", result)
+		t.Fatalf("LangList should contain 'English - en', got: %s", result)
 	}
 }
 
 func TestLangList_NoTrailingNewline(t *testing.T) {
-	result := langList()
+	result := LangList()
 	if strings.HasSuffix(result, "\n") {
-		t.Fatal("langList should not end with a newline")
+		t.Fatal("LangList should not end with a newline")
 	}
 }
 

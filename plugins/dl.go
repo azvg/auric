@@ -69,7 +69,7 @@ func dlCmd(ctx *Context) error {
 		return nil
 	}
 
-	cookieFile := dlCookieFile
+	cookieFile := DLCookieFile
 	if cookieFile == "" {
 		if _, err := os.Stat("cookies.txt"); err == nil {
 			abs, _ := filepath.Abs("cookies.txt")
@@ -190,7 +190,7 @@ func dlCmd(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().DlDocUploadFailed, err.Error()))
 			return nil
 		}
-		enqueueSend(sendTask{
+		EnqueueSend(SendTask{
 			client: ctx.Client,
 			to:     ctx.Event.Info.Chat,
 			msg: &waProto.Message{
@@ -215,7 +215,7 @@ func dlCmd(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().DlAudioUploadFailed, err.Error()))
 			return nil
 		}
-		enqueueSend(sendTask{
+		EnqueueSend(SendTask{
 			client: ctx.Client,
 			to:     ctx.Event.Info.Chat,
 			msg: &waProto.Message{
@@ -239,7 +239,7 @@ func dlCmd(ctx *Context) error {
 			ctx.Reply(fmt.Sprintf(T().DlVideoUploadFailed, err.Error()))
 			return nil
 		}
-		enqueueSend(sendTask{
+		EnqueueSend(SendTask{
 			client: ctx.Client,
 			to:     ctx.Event.Info.Chat,
 			msg: &waProto.Message{
@@ -251,7 +251,7 @@ func dlCmd(ctx *Context) error {
 					FileSHA256:    uploaded.FileSHA256,
 					FileLength:    proto.Uint64(uploaded.FileLength),
 					Mimetype:      proto.String("video/mp4"),
-					JPEGThumbnail: defaultThumbnail(),
+					JPEGThumbnail: DefaultThumbnail(),
 					ContextInfo:   contextInfo,
 				},
 			},

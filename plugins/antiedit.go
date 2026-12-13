@@ -121,8 +121,8 @@ func resolveAntiEditDest(client *whatsmeow.Client, dest, chatJID string) (types.
 		}
 		return jid, true
 	case "p", "on":
-		if ownerPhone != "" {
-			return types.NewJID(ownerPhone, types.DefaultUserServer), true
+		if OwnerPhone != "" {
+			return types.NewJID(OwnerPhone, types.DefaultUserServer), true
 		}
 		if client.Store != nil && client.Store.ID != nil {
 			return client.Store.ID.ToNonAD(), true
@@ -235,7 +235,7 @@ func handleMessageEdit(client *whatsmeow.Client, evt *events.Message, p *waProto
 		msg.GetExtendedTextMessage().ContextInfo.QuotedMessage = cached.msg.Message
 	}
 	id := client.GenerateMessageID()
-	enqueueSend(sendTask{client: client, to: targetJID, msg: msg, id: id})
+	EnqueueSend(SendTask{client: client, to: targetJID, msg: msg, id: id})
 }
 
 func init() {
@@ -248,12 +248,12 @@ func init() {
 		Func: func(ctx *Context) error {
 			raw := strings.TrimSpace(ctx.Text)
 			if raw == "" {
-				ctx.Reply(menuHeader("antiedit") + T().AntieditUsage)
+				ctx.Reply(MenuHeader("antiedit") + T().AntieditUsage)
 				return nil
 			}
 			dest, scope, ok := parseAntiEditConfig(raw)
 			if !ok {
-				ctx.Reply(menuHeader("antiedit") + T().AntieditUsage)
+				ctx.Reply(MenuHeader("antiedit") + T().AntieditUsage)
 				return nil
 			}
 			if strings.Contains(dest, "@") {

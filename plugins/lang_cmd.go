@@ -13,7 +13,7 @@ func init() {
 		Func: func(ctx *Context) error {
 			if ctx.Text == "" {
 				name := LangNames[BotSettings.GetLanguage()]
-				ctx.Reply(fmt.Sprintf(T().LangCurrent, name) + "\n\n" + langList())
+				ctx.Reply(fmt.Sprintf(T().LangCurrent, name) + "\n\n" + LangList())
 				return nil
 			}
 
@@ -24,7 +24,7 @@ func init() {
 
 			code := strings.ToLower(strings.TrimSpace(ctx.Text))
 			if _, ok := lang.All[code]; !ok {
-				ctx.Reply(fmt.Sprintf(T().LangUnknown, code, langList()))
+				ctx.Reply(fmt.Sprintf(T().LangUnknown, code, LangList()))
 				return nil
 			}
 

@@ -15,11 +15,11 @@ var notesTableErr error
 
 func ensureNotesTable() error {
 	notesTableOnce.Do(func() {
-		if settingsDB == nil {
+		if SettingsDB == nil {
 			notesTableErr = errors.New("database not initialized")
 			return
 		}
-		_, notesTableErr = settingsDB.Exec(`CREATE TABLE IF NOT EXISTS notes (
+		_, notesTableErr = SettingsDB.Exec(`CREATE TABLE IF NOT EXISTS notes (
 			chat_jid TEXT,
 			name     TEXT,
 			text     TEXT,
@@ -46,7 +46,7 @@ func saveNote(chatJID, name, text string) error {
 	if err := ensureNotesTable(); err != nil {
 		return err
 	}
-	_, err := settingsDB.Exec(
+	_, err := SettingsDB.Exec(
 		`INSERT INTO notes (chat_jid, name, text, updated) VALUES (?, ?, ?, ?)
 		 ON CONFLICT(chat_jid, name) DO UPDATE SET text=excluded.text, updated=excluded.updated`,
 		chatJID, strings.ToLower(name), text, time.Now().Unix(),
@@ -59,7 +59,7 @@ func getNote(chatJID, name string) (string, bool, error) {
 		return "", false, err
 	}
 	var text string
-	err := settingsDB.QueryRow(
+	err := SettingsDB.QueryRow(
 		`SELECT text FROM notes WHERE chat_jid=? AND name=?`,
 		chatJID, strings.ToLower(name),
 	).Scan(&text)
@@ -76,7 +76,7 @@ func listNotes(chatJID string) ([]noteEntry, error) {
 	if err := ensureNotesTable(); err != nil {
 		return nil, err
 	}
-	rows, err := settingsDB.Query(
+	rows, err := SettingsDB.Query(
 		`SELECT name, text, updated FROM notes WHERE chat_jid=? ORDER BY name`,
 		chatJID,
 	)
@@ -101,7 +101,7 @@ func deleteNote(chatJID, name string) (bool, error) {
 	if err := ensureNotesTable(); err != nil {
 		return false, err
 	}
-	res, err := settingsDB.Exec(
+	res, err := SettingsDB.Exec(
 		`DELETE FROM notes WHERE chat_jid=? AND name=?`,
 		chatJID, strings.ToLower(name),
 	)

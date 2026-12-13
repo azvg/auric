@@ -169,11 +169,11 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 	ctxInfo := makeContextInfo(cached)
 
 	go func() {
-		text := extractText(cached.msg)
+		text := ExtractText(cached.msg)
 		if text != "" {
 			fullText := header + "\n\n" + text
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -206,7 +206,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 			}
 			orig := m.GetImageMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -238,7 +238,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 			}
 			orig := m.GetVideoMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -269,7 +269,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 				return
 			}
 			hid := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -282,7 +282,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 			})
 			orig := m.GetAudioMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -311,7 +311,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 				return
 			}
 			hid := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{
@@ -324,7 +324,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 			})
 			orig := m.GetStickerMessage()
 			id := client.GenerateMessageID()
-			enqueueSend(sendTask{
+			EnqueueSend(SendTask{
 				client: client,
 				to:     targetJID,
 				msg: &waProto.Message{

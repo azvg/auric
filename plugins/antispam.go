@@ -16,17 +16,17 @@ func init() {
 			args := ctx.Args
 
 			if len(args) == 0 {
-				mode := getAntispamMode(chatJID)
-				ctx.Reply(menuHeader("antispam") + fmt.Sprintf(T().AntispamStatus, mode))
+				mode := GetAntispamMode(chatJID)
+				ctx.Reply(MenuHeader("antispam") + fmt.Sprintf(T().AntispamStatus, mode))
 				return nil
 			}
 
 			switch strings.ToLower(args[0]) {
 			case "on":
-				setAntispamMode(chatJID, "on")
+				SetAntispamMode(chatJID, "on")
 				ctx.Reply(T().AntispamOn)
 			case "off":
-				setAntispamMode(chatJID, "off")
+				SetAntispamMode(chatJID, "off")
 				ctx.Reply(T().AntispamOff)
 			case "allow":
 				arg := ""
@@ -42,7 +42,7 @@ func init() {
 				if userID == "" {
 					userID = lid
 				}
-				setAntispamWhitelist(chatJID, userID, true)
+				SetAntispamWhitelist(chatJID, userID, true)
 				ctx.Reply(T().AntispamAllowed)
 			default:
 				ctx.Reply(T().AntispamUsage)

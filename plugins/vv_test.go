@@ -34,16 +34,16 @@ func TestVVVariableSaveAndGet(t *testing.T) {
 	if !ok {
 		t.Fatal("expected view-once media in the test event")
 	}
-	saveVV(evt.Info.ID, evt.Message, media)
+	SaveVV(evt.Info.ID, evt.Message, media)
 
-	msg, got, ok := getVV("TESTVVVAR1")
-	if !ok || msg == nil || got.img == nil {
+	msg, got, ok := GetVV("TESTVVVAR1")
+	if !ok || msg == nil || got.Img == nil {
 		t.Fatal("expected the saved view-once to be in VV")
 	}
-	if got.img.GetDirectPath() != "test-direct-path" {
-		t.Fatalf("expected saved direct path, got %q", got.img.GetDirectPath())
+	if got.Img.GetDirectPath() != "test-direct-path" {
+		t.Fatalf("expected saved direct path, got %q", got.Img.GetDirectPath())
 	}
-	if _, _, ok := getVV("TESTVVVARMISSING"); ok {
+	if _, _, ok := GetVV("TESTVVVARMISSING"); ok {
 		t.Fatal("expected no VV entry for a missing id")
 	}
 
@@ -52,7 +52,7 @@ func TestVVVariableSaveAndGet(t *testing.T) {
 	}
 	plain.Info.ID = "TESTVVVARPLAIN"
 	saveIncomingVV(plain)
-	if _, _, ok := getVV("TESTVVVARPLAIN"); ok {
+	if _, _, ok := GetVV("TESTVVVARPLAIN"); ok {
 		t.Fatal("expected a plain message not to be saved in VV")
 	}
 }
@@ -68,7 +68,7 @@ func TestResolveVVDownload(t *testing.T) {
 		},
 	}
 	media, ok := resolveVVDownload(withKey, "TESTVVDOWNMISSING")
-	if !ok || media.img == nil || !bytes.Equal(media.img.GetMediaKey(), []byte("quoted-media-key-1234567890")) {
+	if !ok || media.Img == nil || !bytes.Equal(media.Img.GetMediaKey(), []byte("quoted-media-key-1234567890")) {
 		t.Fatal("expected the quoted media with a key to be used directly")
 	}
 
@@ -81,7 +81,7 @@ func TestResolveVVDownload(t *testing.T) {
 		},
 	}
 	media, ok = resolveVVDownload(hollow, "TESTVVDOWN1")
-	if !ok || media.img == nil || media.img.GetDirectPath() != "test-direct-path" {
+	if !ok || media.Img == nil || media.Img.GetDirectPath() != "test-direct-path" {
 		t.Fatal("expected the saved copy to be used for a hollow quote")
 	}
 
@@ -102,10 +102,10 @@ func TestResolveRevealMediaWithKey(t *testing.T) {
 		},
 	}
 	media, ok := resolveRevealMediaWithKey(hollow, "TESTVVKEY1")
-	if !ok || media.img == nil {
+	if !ok || media.Img == nil {
 		t.Fatal("expected stored media fallback, got none")
 	}
-	if !vvMediaHasMediaKey(media) {
+	if !VVMediaHasMediaKey(media) {
 		t.Fatal("expected the resolved media to carry a media key")
 	}
 
@@ -121,11 +121,11 @@ func TestResolveRevealMediaWithKey(t *testing.T) {
 		},
 	}
 	media, ok = resolveRevealMediaWithKey(withKey, "TESTVVKEYMISSING")
-	if !ok || media.img == nil || !vvMediaHasMediaKey(media) {
+	if !ok || media.Img == nil || !VVMediaHasMediaKey(media) {
 		t.Fatal("expected the quoted media with a key to be usable")
 	}
 
-	if vvMediaHasMediaKey(vvMedia{}) {
+	if VVMediaHasMediaKey(VVMedia{}) {
 		t.Fatal("expected no media key for empty media")
 	}
 }
@@ -192,15 +192,15 @@ func TestResolveRevealMedia(t *testing.T) {
 		},
 	}
 	media, ok := resolveRevealMedia(strippedQuote, "TESTVVRESOLVE1")
-	if !ok || media.img == nil {
+	if !ok || media.Img == nil {
 		t.Fatal("expected cached media, got none")
 	}
-	if media.img.GetURL() != "https://example.invalid/media" {
-		t.Fatalf("expected cached URL, got %q", media.img.GetURL())
+	if media.Img.GetURL() != "https://example.invalid/media" {
+		t.Fatalf("expected cached URL, got %q", media.Img.GetURL())
 	}
 
 	media, ok = resolveRevealMedia(wrapViewOnce(vvImageMsg(true)), "TESTVVRESOLVEMISSING")
-	if !ok || media.img == nil {
+	if !ok || media.Img == nil {
 		t.Fatal("expected media from wrapped quote, got none")
 	}
 

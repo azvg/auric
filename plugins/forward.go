@@ -92,12 +92,12 @@ func markForwarded(msg *waProto.Message) *waProto.Message {
 }
 
 func forwardMessageTo(ctx *Context, msg *waProto.Message, to types.JID) error {
-	_, err := ctx.Client.SendMessage(context.Background(), to, msg, whatsmeow.SendRequestExtra{Timeout: sendTimeout})
+	_, err := ctx.Client.SendMessage(context.Background(), to, msg, whatsmeow.SendRequestExtra{Timeout: SendTimeout})
 	return err
 }
 
 func forwardCmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().ForwardUsage)
 		return nil
@@ -107,7 +107,7 @@ func forwardCmd(ctx *Context) error {
 		ctx.Reply(T().ForwardNoTarget)
 		return nil
 	}
-	fwd := markForwarded(unwrapForwardable(quoted))
+	fwd := markForwarded(UnwrapForwardable(quoted))
 	done := 0
 	for _, to := range targets {
 		if err := forwardMessageTo(ctx, fwd, to); err == nil {
@@ -124,12 +124,12 @@ func forwardCmd(ctx *Context) error {
 }
 
 func saveCmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().ForwardUsage)
 		return nil
 	}
-	fwd := markForwarded(unwrapForwardable(quoted))
+	fwd := markForwarded(UnwrapForwardable(quoted))
 	if err := forwardMessageTo(ctx, fwd, ctx.Event.Info.Sender); err != nil {
 		ctx.Reply(fmt.Sprintf(T().SaveMsgFailed, err.Error()))
 		return nil

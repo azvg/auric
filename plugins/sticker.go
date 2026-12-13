@@ -20,7 +20,7 @@ func init() {
 }
 
 func stickerCmd(ctx *Context) error {
-	quoted := quotedMsg(ctx)
+	quoted := QuotedMsg(ctx)
 	if quoted == nil {
 		ctx.Reply(T().StickerNoReply)
 		return nil
@@ -110,7 +110,7 @@ func stickerCmd(ctx *Context) error {
 	}
 
 	id := ctx.Client.GenerateMessageID()
-	enqueueSend(sendTask{
+	EnqueueSend(SendTask{
 		client: ctx.Client,
 		to:     ctx.Event.Info.Chat,
 		msg:    msg,

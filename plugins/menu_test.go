@@ -80,7 +80,7 @@ func TestCategoryMenu_GamesListsGamesNotAlias(t *testing.T) {
 	if strings.Contains(result, "ᴛɪᴄᴛᴀᴄᴛᴏᴇ") {
 		t.Fatalf("tictactoe alias should be hidden from the menu, got: %s", result)
 	}
-	if findCommand("tictactoe") == nil {
+	if FindCommand("tictactoe") == nil {
 		t.Fatal("tictactoe command should still be registered")
 	}
 }

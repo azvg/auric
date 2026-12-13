@@ -15,11 +15,11 @@ type LIDResolver interface {
 }
 
 var lidResolver LIDResolver
-var ownerPhone string
+var OwnerPhone string
 
 func InitLIDStore(ls LIDResolver, ownerPN string) {
 	lidResolver = ls
-	ownerPhone = ownerPN
+	OwnerPhone = ownerPN
 }
 
 func GetAltID(id string) string {
@@ -73,9 +73,9 @@ func SaveUser(evt *events.Message) {
 	if evt.Info.SenderAlt.User != "" && evt.Info.SenderAlt.Server == types.DefaultUserServer {
 		pnJID := types.NewJID(evt.Info.SenderAlt.User, types.DefaultUserServer)
 		_ = lidResolver.PutLIDMapping(ctx, senderLID, pnJID)
-	} else if evt.Info.IsFromMe && ownerPhone != "" {
+	} else if evt.Info.IsFromMe && OwnerPhone != "" {
 
-		pnJID := types.NewJID(ownerPhone, types.DefaultUserServer)
+		pnJID := types.NewJID(OwnerPhone, types.DefaultUserServer)
 		_ = lidResolver.PutLIDMapping(ctx, senderLID, pnJID)
 	}
 
@@ -89,17 +89,17 @@ func SaveUser(evt *events.Message) {
 }
 
 func BootstrapOwnerSudoers() {
-	if ownerPhone == "" {
+	if OwnerPhone == "" {
 		return
 	}
 	changed := false
 
-	if !BotSettings.IsSudo(ownerPhone) {
-		BotSettings.AddSudo(ownerPhone)
+	if !BotSettings.IsSudo(OwnerPhone) {
+		BotSettings.AddSudo(OwnerPhone)
 		changed = true
 	}
 
-	if lid := GetAltID(ownerPhone); lid != "" && !BotSettings.IsSudo(lid) {
+	if lid := GetAltID(OwnerPhone); lid != "" && !BotSettings.IsSudo(lid) {
 		BotSettings.AddSudo(lid)
 		changed = true
 	}
@@ -137,7 +137,7 @@ func isSenderSudoOrOwner(evt *events.Message) (isSudo, isOwner bool) {
 		if BotSettings.IsSudo(id) {
 			isSudo = true
 		}
-		if ownerPhone != "" && id == ownerPhone {
+		if OwnerPhone != "" && id == OwnerPhone {
 			isOwner = true
 		}
 	}
@@ -182,7 +182,7 @@ func ResolveTarget(ctx *Context, arg string) (phone, lid string) {
 			}
 		}
 		if participant != "" {
-			return resolveJIDString(participant)
+			return ResolveJIDString(participant)
 		}
 		if arg != "" {
 			return "", ""
@@ -191,10 +191,10 @@ func ResolveTarget(ctx *Context, arg string) (phone, lid string) {
 
 	arg = strings.TrimPrefix(arg, "@")
 
-	return resolveJIDString(arg)
+	return ResolveJIDString(arg)
 }
 
-func resolveJIDString(s string) (phone, lid string) {
+func ResolveJIDString(s string) (phone, lid string) {
 	if s == "" {
 		return "", ""
 	}
@@ -225,7 +225,7 @@ func resolveJIDString(s string) (phone, lid string) {
 	return
 }
 
-func senderKey(evt *events.Message) string {
+func SenderKey(evt *events.Message) string {
 	if alt := evt.Info.SenderAlt; alt.Server == types.DefaultUserServer && alt.User != "" {
 		return alt.String()
 	}

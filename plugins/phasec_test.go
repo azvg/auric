@@ -18,16 +18,16 @@ func TestStylizeText(t *testing.T) {
 }
 
 func TestFancyFontOrder(t *testing.T) {
-	if len(fancyFontOrder) != 47 {
-		t.Fatalf("fancyFontOrder has %d entries, want 47", len(fancyFontOrder))
+	if len(FancyFontOrder) != 47 {
+		t.Fatalf("FancyFontOrder has %d entries, want 47", len(FancyFontOrder))
 	}
-	if len(fancyFonts) != 47 {
-		t.Fatalf("fancyFonts has %d entries, want 47", len(fancyFonts))
+	if len(FancyFonts) != 47 {
+		t.Fatalf("FancyFonts has %d entries, want 47", len(FancyFonts))
 	}
-	for _, name := range fancyFontOrder {
-		font, ok := fancyFonts[name]
+	for _, name := range FancyFontOrder {
+		font, ok := FancyFonts[name]
 		if !ok {
-			t.Errorf("font %q missing from fancyFonts", name)
+			t.Errorf("font %q missing from FancyFonts", name)
 			continue
 		}
 		if len(font) < 10 {

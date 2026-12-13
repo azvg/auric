@@ -35,24 +35,24 @@ func TestStoreGetViewOnceMedia(t *testing.T) {
 	evt := testViewOnceEvent("TESTVVSTORE1")
 	storeViewOnceMedia(evt)
 
-	media, ok := getStoredViewOnceMedia("TESTVVSTORE1")
-	if !ok || media.img == nil {
+	media, ok := GetStoredViewOnceMedia("TESTVVSTORE1")
+	if !ok || media.Img == nil {
 		t.Fatal("expected stored image media, got none")
 	}
-	if media.img.GetDirectPath() != "test-direct-path" {
-		t.Fatalf("expected stored direct path, got %q", media.img.GetDirectPath())
+	if media.Img.GetDirectPath() != "test-direct-path" {
+		t.Fatalf("expected stored direct path, got %q", media.Img.GetDirectPath())
 	}
-	if !bytes.Equal(media.img.GetMediaKey(), []byte("test-media-key-12345678901234")) {
+	if !bytes.Equal(media.Img.GetMediaKey(), []byte("test-media-key-12345678901234")) {
 		t.Fatal("expected stored media key to match")
 	}
-	if media.img.GetCaption() != "hello" {
-		t.Fatalf("expected stored caption, got %q", media.img.GetCaption())
+	if media.Img.GetCaption() != "hello" {
+		t.Fatalf("expected stored caption, got %q", media.Img.GetCaption())
 	}
-	if media.img.GetFileLength() != 12345 {
-		t.Fatalf("expected stored file length, got %d", media.img.GetFileLength())
+	if media.Img.GetFileLength() != 12345 {
+		t.Fatalf("expected stored file length, got %d", media.Img.GetFileLength())
 	}
 
-	if _, ok := getStoredViewOnceMedia("TESTVVSTOREMISSING"); ok {
+	if _, ok := GetStoredViewOnceMedia("TESTVVSTOREMISSING"); ok {
 		t.Fatal("expected no media for missing id")
 	}
 
@@ -61,7 +61,7 @@ func TestStoreGetViewOnceMedia(t *testing.T) {
 	}
 	plain.Info.ID = "TESTVVSTOREPLAIN"
 	storeViewOnceMedia(plain)
-	if _, ok := getStoredViewOnceMedia("TESTVVSTOREPLAIN"); ok {
+	if _, ok := GetStoredViewOnceMedia("TESTVVSTOREPLAIN"); ok {
 		t.Fatal("expected plain text not to be stored")
 	}
 }
@@ -79,10 +79,10 @@ func TestResolveRevealMediaStoredFallback(t *testing.T) {
 		},
 	}
 	media, ok := resolveRevealMedia(strippedQuote, "TESTVVRESOLVE2")
-	if !ok || media.img == nil {
+	if !ok || media.Img == nil {
 		t.Fatal("expected stored media fallback, got none")
 	}
-	if media.img.GetDirectPath() != "test-direct-path" {
-		t.Fatalf("expected stored direct path, got %q", media.img.GetDirectPath())
+	if media.Img.GetDirectPath() != "test-direct-path" {
+		t.Fatalf("expected stored direct path, got %q", media.Img.GetDirectPath())
 	}
 }

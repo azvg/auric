@@ -9,7 +9,7 @@ import (
 )
 
 func TestAstickerRegistered(t *testing.T) {
-	cmd := findCommand("asticker")
+	cmd := FindCommand("asticker")
 	if cmd == nil {
 		t.Fatal("expected asticker command to be registered")
 	}

@@ -149,7 +149,7 @@ func init() {
 				ctx.Reply(T().EnableCmdUsage)
 				return nil
 			}
-			if findCommand(name) == nil {
+			if FindCommand(name) == nil {
 				ctx.Reply(fmt.Sprintf(T().CmdNotFound, name))
 				return nil
 			}
@@ -170,7 +170,7 @@ func init() {
 				ctx.Reply(T().DisableCmdUsage)
 				return nil
 			}
-			if findCommand(name) == nil {
+			if FindCommand(name) == nil {
 				ctx.Reply(fmt.Sprintf(T().CmdNotFound, name))
 				return nil
 			}
@@ -306,7 +306,7 @@ func init() {
 
 func isProtectedBanTarget(phone, lid string) bool {
 	if phone != "" {
-		if phone == ownerPhone || BotSettings.IsSudo(phone) {
+		if phone == OwnerPhone || BotSettings.IsSudo(phone) {
 			return true
 		}
 		if lid == "" {
@@ -314,7 +314,7 @@ func isProtectedBanTarget(phone, lid string) bool {
 		}
 	}
 	if lid != "" {
-		if pn := GetAltID(lid + "@lid"); pn != "" && (pn == ownerPhone || BotSettings.IsSudo(pn)) {
+		if pn := GetAltID(lid + "@lid"); pn != "" && (pn == OwnerPhone || BotSettings.IsSudo(pn)) {
 			return true
 		}
 	}
@@ -327,7 +327,7 @@ func resolveSudoTarget(ctx *Context, arg string) (phone, lid string) {
 	if arg == "" && !ctx.Event.Info.IsGroup {
 		chat := ctx.Event.Info.Chat
 		if chat.Server == types.HiddenUserServer {
-			phone, lid = resolveJIDString(chat.String())
+			phone, lid = ResolveJIDString(chat.String())
 			if phone == "" && lid == "" {
 
 				lid = chat.User
