@@ -42,47 +42,6 @@ func TestEvalCalc(t *testing.T) {
 	}
 }
 
-func TestParseDiceArg(t *testing.T) {
-	cases := []struct {
-		in           string
-		count, sides int
-		ok           bool
-	}{
-		{"", 1, 6, true},
-		{"20", 1, 20, true},
-		{"2d6", 2, 6, true},
-		{"1d20", 1, 20, true},
-		{"0d6", 0, 0, false},
-		{"21d6", 0, 0, false},
-		{"2d1", 0, 0, false},
-		{"abc", 0, 0, false},
-		{"d6", 0, 0, false},
-		{"2d", 0, 0, false},
-	}
-	for _, c := range cases {
-		count, sides, err := parseDiceArg(c.in)
-		if c.ok && err != nil {
-			t.Errorf("parseDiceArg(%q): unexpected error: %v", c.in, err)
-		}
-		if !c.ok && err == nil {
-			t.Errorf("parseDiceArg(%q): expected error", c.in)
-		}
-		if c.ok && (count != c.count || sides != c.sides) {
-			t.Errorf("parseDiceArg(%q): got %dd%d, want %dd%d", c.in, count, sides, c.count, c.sides)
-		}
-	}
-}
-
-func TestRollDiceRange(t *testing.T) {
-	for i := 0; i < 100; i++ {
-		for _, r := range rollDice(3, 6) {
-			if r < 1 || r > 6 {
-				t.Fatalf("roll out of range: %d", r)
-			}
-		}
-	}
-}
-
 func TestConvertCurrencyHTTptest(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("from") != "USD" || r.URL.Query().Get("to") != "EUR" {

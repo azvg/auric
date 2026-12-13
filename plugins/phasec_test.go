@@ -107,25 +107,3 @@ func TestParseTranslateResponse(t *testing.T) {
 		t.Error("invalid json should fail")
 	}
 }
-
-func TestRandomChainLetter(t *testing.T) {
-	for i := 0; i < 50; i++ {
-		l := randomChainLetter()
-		if len(l) != 1 || l < "a" || l > "z" {
-			t.Fatalf("randomChainLetter: got %q", l)
-		}
-	}
-}
-
-func TestValidWordChainLetter(t *testing.T) {
-	used := map[string]bool{"apple": true}
-	if !validWordChainLetter("ant", "a", used) {
-		t.Error("ant starting with a should be valid")
-	}
-	if validWordChainLetter("apple", "a", used) {
-		t.Error("apple already used")
-	}
-	if validWordChainLetter("bear", "a", used) {
-		t.Error("bear does not start with a")
-	}
-}

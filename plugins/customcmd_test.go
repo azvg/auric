@@ -20,7 +20,7 @@ func TestValidCustomCmdName(t *testing.T) {
 }
 
 func TestCustomCmdShadow(t *testing.T) {
-	for _, name := range []string{"ping", "menu", "trivia", "note", "sticker"} {
+	for _, name := range []string{"ping", "menu", "weather", "note", "sticker"} {
 		if !customCmdShadowed(name) {
 			t.Errorf("customCmdShadowed(%q) = false, want true (built-in)", name)
 		}

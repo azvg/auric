@@ -507,42 +507,26 @@ type Strings struct {
 	NoteSaveUsage string
 	NoteBadName   string
 
-	TriviaUsage          string
-	TriviaAlreadyRunning string
-	TriviaQuestion       string
-	TriviaCorrect        string
-	TriviaTimeout        string
-	TriviaScoreEmpty     string
-	TriviaScoreList      string
-	ScoreRow             string
+	TriviaUsage string
 
 	WeatherUsage    string
 	WeatherNotFound string
 	WeatherFailed   string
 	WeatherResult   string
 
-	CalcUsage       string
-	CalcResult      string
-	CalcError       string
-	CoinResult      string
-	DiceUsage       string
-	DiceResult      string
-	DiceMulti       string
-	CoinHeads       string
-	CoinTails       string
-	EightBallResult string
-	TruthResult     string
-	DareResult      string
-	CurrencyUsage   string
-	CurrencyResult  string
-	CurrencyFailed  string
-	DefineUsage     string
-	DefineNotFound  string
-	DefineFailed    string
-	DefineResult    string
-	ShortUsage      string
-	ShortFailed     string
-	ShortResult     string
+	CalcUsage      string
+	CalcResult     string
+	CalcError      string
+	CurrencyUsage  string
+	CurrencyResult string
+	CurrencyFailed string
+	DefineUsage    string
+	DefineNotFound string
+	DefineFailed   string
+	DefineResult   string
+	ShortUsage     string
+	ShortFailed    string
+	ShortResult    string
 
 	BudgetUsage        string
 	BudgetBadAmount    string
@@ -564,29 +548,6 @@ type Strings struct {
 	CustomCmdDeleted   string
 	CustomCmdListEmpty string
 	CustomCmdList      string
-
-	WCGUsage          string
-	WCGAlreadyRunning string
-	WCGStarted        string
-	WCGNoGame         string
-	WCGInvalid        string
-	WCGStopped        string
-	WCGScoreEmpty     string
-	WCGScoreList      string
-
-	TTTUsage          string
-	TTTNoMention      string
-	TTTSelfChallenge  string
-	TTTBotChallenge   string
-	TTTAlreadyRunning string
-	TTTStarted        string
-	TTTNotYourTurn    string
-	TTTInvalidMove    string
-	TTTBoard          string
-	TTTWin            string
-	TTTDraw           string
-	TTTStopped        string
-	TTTNoGame         string
 
 	VoteUsage          string
 	VoteTooFew         string
@@ -645,10 +606,6 @@ type Strings struct {
 	RebootUnavailable  string
 	AllVarEmpty        string
 	WhoisGroupCaption  string
-	WRGStarted         string
-	WRGNext            string
-	WRGInvalid         string
-	WRGUsage           string
 	TTSUsage           string
 	TTSFailed          string
 	TrtUsage           string

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/rand"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -192,100 +191,6 @@ func (p *calcParser) parsePrimary() (float64, error) {
 	return strconv.ParseFloat(p.input[start:p.pos], 64)
 }
 
-func parseDiceArg(arg string) (count, sides int, err error) {
-	arg = strings.TrimSpace(strings.ToLower(arg))
-	if arg == "" {
-		return 1, 6, nil
-	}
-	if strings.Contains(arg, "d") {
-		parts := strings.SplitN(arg, "d", 2)
-		if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-			return 0, 0, errors.New("bad dice format")
-		}
-		count, err = strconv.Atoi(parts[0])
-		if err != nil {
-			return 0, 0, errors.New("bad dice format")
-		}
-		sides, err = strconv.Atoi(parts[1])
-		if err != nil {
-			return 0, 0, errors.New("bad dice format")
-		}
-	} else {
-		sides, err = strconv.Atoi(arg)
-		if err != nil {
-			return 0, 0, errors.New("bad dice format")
-		}
-		count = 1
-	}
-	if count < 1 || count > 20 || sides < 2 || sides > 1000 {
-		return 0, 0, errors.New("dice out of range (1-20 dice, 2-1000 sides)")
-	}
-	return count, sides, nil
-}
-
-func rollDice(count, sides int) []int {
-	out := make([]int, count)
-	for i := range out {
-		out[i] = rand.Intn(sides) + 1
-	}
-	return out
-}
-
-var eightBallAnswers = []string{
-	"It is certain.", "Without a doubt.", "Yes, definitely.", "Most likely.",
-	"Ask again later.", "Cannot predict now.", "Don't count on it.",
-	"My reply is no.", "Outlook not so good.", "Signs point to yes.",
-	"Yes.", "No.", "Maybe.", "Definitely not.", "It is decidedly so.",
-	"Very doubtful.", "You may rely on it.", "Concentrate and ask again.",
-	"Better not tell you now.", "As I see it, yes.",
-}
-
-var truthQuestions = []string{
-	"What is the most embarrassing thing you have ever done?",
-	"What is your biggest fear?",
-	"Have you ever lied to your best friend? What about?",
-	"What is the strangest dream you have ever had?",
-	"What is one thing you would change about yourself?",
-	"Who was your first crush?",
-	"What is the silliest thing you are afraid of?",
-	"Have you ever pretended to be sick to skip something?",
-	"What is your most used emoji and why?",
-	"What is the weirdest food combination you enjoy?",
-	"Have you ever talked to yourself in the mirror?",
-	"What is the funniest thing that has happened to you this year?",
-	"If you could have any superpower, what would it be?",
-	"What is your guilty pleasure TV show or song?",
-	"Have you ever been caught singing in the shower?",
-	"What is the most childish thing you still do?",
-	"Who in this group would you trust with your phone for a day?",
-	"What is the biggest lie you told as a kid?",
-	"If you could switch lives with anyone for a day, who would it be?",
-	"What is something you have never told anyone?",
-}
-
-var dareChallenges = []string{
-	"Send a voice note singing your favourite song.",
-	"Do 10 push-ups right now.",
-	"Text the 3rd person in your contacts 'I owe you lunch'.",
-	"Speak in rhymes for the next 5 minutes.",
-	"Take a selfie making your funniest face and send it here.",
-	"Do your best impression of a celebrity.",
-	"Say the alphabet backwards as fast as you can.",
-	"Let the group choose a new display picture for you for a day.",
-	"Talk in a robot voice for your next 3 messages.",
-	"Do 20 jumping jacks and send a video.",
-	"Type your next 3 messages with your eyes closed.",
-	"Pretend to be a news reporter and report on what is happening around you.",
-	"Send a voice note in a movie-trailer voice.",
-	"Balance a book on your head for 30 seconds.",
-	"Name 5 countries in 10 seconds.",
-	"Do your best animal impression.",
-	"Send the last photo in your gallery to the group.",
-	"Talk like a pirate for the next 5 minutes.",
-	"Draw a cat with your non-dominant hand and share it.",
-	"Give a compliment to every person in this group.",
-}
-
 type currencyResponse struct {
 	Result float64 `json:"result"`
 }
@@ -388,73 +293,6 @@ func init() {
 				return nil
 			}
 			ctx.Reply(fmt.Sprintf(T().CalcResult, expr, strconv.FormatFloat(v, 'f', -1, 64)))
-			return nil
-		},
-	})
-
-	Register(&Command{
-		Pattern:  "coin",
-		Category: "utility",
-		Func: func(ctx *Context) error {
-			if rand.Intn(2) == 0 {
-				ctx.Reply(fmt.Sprintf(T().CoinResult, T().CoinHeads))
-			} else {
-				ctx.Reply(fmt.Sprintf(T().CoinResult, T().CoinTails))
-			}
-			return nil
-		},
-	})
-
-	Register(&Command{
-		Pattern:  "dice",
-		Category: "utility",
-		Func: func(ctx *Context) error {
-			count, sides, err := parseDiceArg(ctx.Text)
-			if err != nil {
-				ctx.Reply(T().DiceUsage)
-				return nil
-			}
-			rolls := rollDice(count, sides)
-			total := 0
-			parts := make([]string, len(rolls))
-			for i, r := range rolls {
-				total += r
-				parts[i] = strconv.Itoa(r)
-			}
-			if count == 1 {
-				ctx.Reply(fmt.Sprintf(T().DiceResult, total))
-			} else {
-				ctx.Reply(fmt.Sprintf(T().DiceMulti, strings.Join(parts, " + "), total))
-			}
-			return nil
-		},
-	})
-
-	Register(&Command{
-		Pattern:  "8ball",
-		Category: "utility",
-		Func: func(ctx *Context) error {
-			ctx.Reply(fmt.Sprintf(T().EightBallResult, eightBallAnswers[rand.Intn(len(eightBallAnswers))]))
-			return nil
-		},
-	})
-
-	Register(&Command{
-		Pattern:  "truth",
-		Category: "group",
-		IsGroup:  true,
-		Func: func(ctx *Context) error {
-			ctx.Reply(fmt.Sprintf(T().TruthResult, truthQuestions[rand.Intn(len(truthQuestions))]))
-			return nil
-		},
-	})
-
-	Register(&Command{
-		Pattern:  "dare",
-		Category: "group",
-		IsGroup:  true,
-		Func: func(ctx *Context) error {
-			ctx.Reply(fmt.Sprintf(T().DareResult, dareChallenges[rand.Intn(len(dareChallenges))]))
 			return nil
 		},
 	})
