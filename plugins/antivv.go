@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
@@ -346,13 +348,32 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 	}
 	fmt.Fprintf(os.Stderr, "[AntiVV] view-once arrived as <unavailable> in %s, requesting it from the phone\n", chat)
 	if shouldRequestViewOnce(evt.Info.ID) {
+		// 1. Ask our own phone to resend it from its message store
+		// (the peer-data request Baileys also uses).
 		client.DangerousInternals().ImmediateRequestMessageFromPhone(context.Background(), &evt.Info)
+		// 2. Send a retry receipt to the sender, the other half of
+		// what Baileys does: the sender's phone re-encrypts and
+		// re-sends the message to this device. whatsmeow never sends
+		// this for <unavailable> nodes, so build the node from the
+		// event info — buildBaseReceipt only needs from/participant.
+		node := &waBinary.Node{
+			Tag: "message",
+			Attrs: waBinary.Attrs{
+				"id":   evt.Info.ID,
+				"from": evt.Info.Chat.String(),
+				"t":    strconv.FormatInt(evt.Info.Timestamp.Unix(), 10),
+			},
+		}
+		if evt.Info.IsGroup {
+			node.Attrs["participant"] = evt.Info.Sender.String()
+		}
+		client.DangerousInternals().SendRetryReceipt(context.Background(), node, &evt.Info, false)
 	}
 	id := client.GenerateMessageID()
 	enqueueSend(sendTask{
 		client: client,
 		to:     chat,
-		msg: &waProto.Message{Conversation: proto.String("AntiVV: that view-once wasn't delivered to this device — asking your phone to resend it, like Baileys does. If nothing arrives, your phone didn't resend it.")},
+		msg: &waProto.Message{Conversation: proto.String("AntiVV: that view-once wasn't delivered to this device — asking for it to be resent, like Baileys does. If nothing arrives, it couldn't be resent.")},
 		id:     id,
 	})
 }
