@@ -71,7 +71,7 @@ func delCmd(ctx *Context) error {
 		botAdmin := false
 		if ctx.Client.Store.ID != nil {
 			if gi, err := GetCachedGroupInfo(ctx.Client, chat); err == nil {
-				botAdmin = botIsAdmin(gi.Participants, OwnerPhone, ctx.Client.Store.ID.ToNonAD().User)
+				botAdmin = BotIsAdmin(gi.Participants, OwnerPhone, ctx.Client.Store.ID.ToNonAD().User)
 			}
 		}
 		if botAdmin {

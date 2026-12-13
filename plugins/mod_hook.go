@@ -3,6 +3,7 @@ package plugins
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -295,14 +296,14 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 
 	isBotAdmin := func() bool {
 		loadGroup()
-		return botIsAdmin(participants, OwnerPhone, botJID.User)
+		return BotIsAdmin(participants, OwnerPhone, botJID.User)
 	}
 
 	isSenderAdmin := func() bool {
 		loadGroup()
-		p := findParticipant(participants, senderUser, "")
+		p := FindParticipant(participants, senderUser, "")
 		if p == nil && senderAlt != "" {
-			p = findParticipant(participants, senderAlt, "")
+			p = FindParticipant(participants, senderAlt, "")
 		}
 		return p != nil && (p.IsAdmin || p.IsSuperAdmin)
 	}
@@ -321,7 +322,7 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 
 	if mode := GetAntilinkMode(chatJID); mode != "off" && msgText != "" {
 		if isBotAdmin() && !isSenderAdmin() {
-			if urlRegex.MatchString(msgText) {
+			if URLRegex.MatchString(msgText) {
 				RevokeMsg(client, evt.Info.Chat, evt.Info.Sender, string(evt.Info.ID))
 				if mode != "null" {
 					senderJIDStr := evt.Info.Sender.ToNonAD().String()
@@ -382,3 +383,5 @@ func moderationHook(client *whatsmeow.Client, evt *events.Message) {
 		}
 	}
 }
+
+var URLRegex = regexp.MustCompile(`(?i)https?://[^\s]+|www\.[^\s]+`)

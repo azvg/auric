@@ -231,3 +231,24 @@ func SenderKey(evt *events.Message) string {
 	}
 	return evt.Info.Sender.String()
 }
+
+func FindParticipant(participants []types.GroupParticipant, phone, lid string) *types.GroupParticipant {
+	for i := range participants {
+		p := &participants[i]
+		if phone != "" && (p.JID.User == phone || p.PhoneNumber.User == phone) {
+			return p
+		}
+		if lid != "" && (p.JID.User == lid || p.LID.User == lid) {
+			return p
+		}
+	}
+	return nil
+}
+
+func BotIsAdmin(participants []types.GroupParticipant, phone, user string) bool {
+	p := FindParticipant(participants, phone, user)
+	if p == nil {
+		return false
+	}
+	return p.IsAdmin || p.IsSuperAdmin
+}

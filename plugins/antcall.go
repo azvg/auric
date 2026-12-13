@@ -4,17 +4,14 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"sync/atomic"
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types/events"
 )
 
-var autoRejectCalls atomic.Bool
-
 func init() {
 	RegisterCallHook(func(client *whatsmeow.Client, evt *events.CallOffer) {
-		if !autoRejectCalls.Load() {
+		if !AutoRejectCalls.Load() {
 			return
 		}
 		err := client.RejectCall(context.Background(), evt.From, evt.CallID)
@@ -31,26 +28,26 @@ func init() {
 			arg := strings.ToLower(strings.TrimSpace(ctx.Text))
 			switch arg {
 			case "on":
-				if autoRejectCalls.Load() {
+				if AutoRejectCalls.Load() {
 					ctx.Reply(T().AntcallAlreadyOn)
 					return nil
 				}
-				autoRejectCalls.Store(true)
+				AutoRejectCalls.Store(true)
 				BotSettings.SetCallReject(true)
 				SaveSettings()
 				ctx.Reply(T().AntcallOn)
 			case "off":
-				if !autoRejectCalls.Load() {
+				if !AutoRejectCalls.Load() {
 					ctx.Reply(T().AntcallAlreadyOff)
 					return nil
 				}
-				autoRejectCalls.Store(false)
+				AutoRejectCalls.Store(false)
 				BotSettings.SetCallReject(false)
 				SaveSettings()
 				ctx.Reply(T().AntcallOff)
 			default:
 				status := "off"
-				if autoRejectCalls.Load() {
+				if AutoRejectCalls.Load() {
 					status = "on"
 				}
 				ctx.Reply(fmt.Sprintf(T().AntcallStatus, status))

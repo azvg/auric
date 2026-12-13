@@ -33,11 +33,11 @@ func handleAntigmHook(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	botUser := client.Store.ID.User
-	if !botIsAdmin(group.Participants, OwnerPhone, botUser) {
+	if !BotIsAdmin(group.Participants, OwnerPhone, botUser) {
 		return
 	}
 	sender := evt.Info.Sender
-	if p := findParticipant(group.Participants, sender.User, evt.Info.SenderAlt.User); p != nil && (p.IsAdmin || p.IsSuperAdmin) {
+	if p := FindParticipant(group.Participants, sender.User, evt.Info.SenderAlt.User); p != nil && (p.IsAdmin || p.IsSuperAdmin) {
 		return
 	}
 	for _, ignored := range strings.Split(cfg.filter, ",") {

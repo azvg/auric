@@ -2,11 +2,8 @@ package plugins
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 )
-
-var urlRegex = regexp.MustCompile(`(?i)https?://[^\s]+|www\.[^\s]+`)
 
 func init() {
 	Register(&Command{

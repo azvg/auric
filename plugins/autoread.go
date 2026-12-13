@@ -4,15 +4,12 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 )
-
-var autoReadMessages atomic.Bool
 
 func init() {
 	Register(&Command{
@@ -23,26 +20,26 @@ func init() {
 			arg := strings.ToLower(strings.TrimSpace(ctx.Text))
 			switch arg {
 			case "on":
-				if autoReadMessages.Load() {
+				if AutoReadMessages.Load() {
 					ctx.Reply(T().ReadAlreadyOn)
 					return nil
 				}
-				autoReadMessages.Store(true)
+				AutoReadMessages.Store(true)
 				BotSettings.SetAutoRead(true)
 				SaveSettings()
 				ctx.Reply(T().ReadOn)
 			case "off":
-				if !autoReadMessages.Load() {
+				if !AutoReadMessages.Load() {
 					ctx.Reply(T().ReadAlreadyOff)
 					return nil
 				}
-				autoReadMessages.Store(false)
+				AutoReadMessages.Store(false)
 				BotSettings.SetAutoRead(false)
 				SaveSettings()
 				ctx.Reply(T().ReadOff)
 			default:
 				status := "off"
-				if autoReadMessages.Load() {
+				if AutoReadMessages.Load() {
 					status = "on"
 				}
 				ctx.Reply(fmt.Sprintf(T().ReadStatus, status))
@@ -53,7 +50,7 @@ func init() {
 }
 
 func HandleAutoRead(client *whatsmeow.Client, evt *events.Message) {
-	if !autoReadMessages.Load() {
+	if !AutoReadMessages.Load() {
 		return
 	}
 	if evt.Info.Chat == types.StatusBroadcastJID {
@@ -61,10 +58,6 @@ func HandleAutoRead(client *whatsmeow.Client, evt *events.Message) {
 	}
 	client.MarkRead(context.Background(), []types.MessageID{evt.Info.ID}, time.Now(), evt.Info.Chat, evt.Info.Sender)
 }
-
-func GetAutoReadEnabled() bool { return autoReadMessages.Load() }
-
-func SetAutoReadEnabled(v bool) { autoReadMessages.Store(v) }
 
 func init() {
 	RegisterMessageHook(HandleAutoRead)

@@ -263,12 +263,12 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 		botJID := client.Store.ID.ToNonAD()
 		group, err := GetCachedGroupInfo(client, evt.Info.Chat)
 		if err == nil {
-			if !botIsAdmin(group.Participants, OwnerPhone, botJID.User) {
+			if !BotIsAdmin(group.Participants, OwnerPhone, botJID.User) {
 				ctx.Reply(T().BotNotAdmin)
 				return
 			}
 			if !isSudo {
-				p := findParticipant(group.Participants, evt.Info.Sender.User, evt.Info.SenderAlt.User)
+				p := FindParticipant(group.Participants, evt.Info.Sender.User, evt.Info.SenderAlt.User)
 				if p == nil || (!p.IsAdmin && !p.IsSuperAdmin) {
 					ctx.Reply(T().SenderNotAdmin)
 					return

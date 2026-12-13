@@ -96,7 +96,7 @@ func HandleAntifakeJoin(client *whatsmeow.Client, evt *events.GroupInfo) {
 	if err != nil {
 		return
 	}
-	if !botIsAdmin(group.Participants, OwnerPhone, botUser) {
+	if !BotIsAdmin(group.Participants, OwnerPhone, botUser) {
 		return
 	}
 	for _, joined := range evt.Join {

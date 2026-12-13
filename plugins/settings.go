@@ -153,11 +153,9 @@ func InitSettings(user string) error {
 
 	if BotSettings.GetAntiDelete() {
 		if jid := BotSettings.GetAntiDeleteJID(); jid != "" {
-			setAntiDeleteState(true, jid)
+			SetAntiDeleteState(true, jid)
 		}
 	}
-
-	StartSchedulers()
 
 	return SaveSettings()
 }
@@ -559,7 +557,7 @@ func SetAutoViewStatus(v bool) {
 }
 
 func SetCallReject(v bool) {
-	autoRejectCalls.Store(v)
+	AutoRejectCalls.Store(v)
 }
 
 func ApplyEnvDefaults() {
@@ -618,3 +616,29 @@ func ApplyEnvDefaults() {
 		StatusViewEmojis = parts
 	}
 }
+
+var antiDeleteState struct {
+	sync.RWMutex
+	enabled bool
+	jid     string
+}
+
+func GetAntiDeleteState() (bool, string) {
+	antiDeleteState.RLock()
+	defer antiDeleteState.RUnlock()
+	return antiDeleteState.enabled, antiDeleteState.jid
+}
+
+func SetAntiDeleteState(enabled bool, jid string) {
+	antiDeleteState.Lock()
+	defer antiDeleteState.Unlock()
+	antiDeleteState.enabled, antiDeleteState.jid = enabled, jid
+}
+
+var AutoRejectCalls atomic.Bool
+
+var AutoReadMessages atomic.Bool
+
+func GetAutoReadEnabled() bool { return AutoReadMessages.Load() }
+
+func SetAutoReadEnabled(v bool) { AutoReadMessages.Store(v) }

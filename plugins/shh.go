@@ -41,7 +41,7 @@ func init() {
 					ctx.Reply(fmt.Sprintf(T().GroupInfoFailed, err.Error()))
 					return nil
 				}
-				p := findParticipant(group.Participants, phone, lid)
+				p := FindParticipant(group.Participants, phone, lid)
 				if p == nil {
 					ctx.Reply(T().UserNotFound)
 					return nil
@@ -76,7 +76,7 @@ func init() {
 				ctx.Reply(fmt.Sprintf(T().GroupInfoFailed, err.Error()))
 				return nil
 			}
-			p := findParticipant(group.Participants, phone, lid)
+			p := FindParticipant(group.Participants, phone, lid)
 			if p == nil {
 				ctx.Reply(T().UserNotFound)
 				return nil

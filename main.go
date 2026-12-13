@@ -404,6 +404,7 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 	if err := plugins.InitSettings(OwnerPhone); err != nil {
 		panic(fmt.Errorf("settings load: %w", err))
 	}
+	plugins.StartSchedulers()
 	plugins.BootstrapOwnerSudoers()
 	plugins.ApplyEnvDefaults()
 

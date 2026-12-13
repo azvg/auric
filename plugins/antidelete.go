@@ -14,24 +14,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-var antiDeleteState struct {
-	sync.RWMutex
-	enabled bool
-	jid     string
-}
-
-func getAntiDeleteState() (bool, string) {
-	antiDeleteState.RLock()
-	defer antiDeleteState.RUnlock()
-	return antiDeleteState.enabled, antiDeleteState.jid
-}
-
-func setAntiDeleteState(enabled bool, jid string) {
-	antiDeleteState.Lock()
-	defer antiDeleteState.Unlock()
-	antiDeleteState.enabled, antiDeleteState.jid = enabled, jid
-}
-
 type cachedMsg struct {
 	msg       *events.Message
 	expiresAt time.Time
@@ -75,7 +57,7 @@ func init() {
 func antidelCmd(ctx *Context) error {
 	arg := strings.TrimSpace(ctx.Text)
 	if arg == "off" {
-		setAntiDeleteState(false, "")
+		SetAntiDeleteState(false, "")
 		BotSettings.SetAntiDelete(false)
 		BotSettings.SetAntiDeleteJID("")
 		SaveSettings()
@@ -84,18 +66,18 @@ func antidelCmd(ctx *Context) error {
 	}
 	if arg == "" {
 		status := "off"
-		if enabled, _ := getAntiDeleteState(); enabled {
+		if enabled, _ := GetAntiDeleteState(); enabled {
 			status = "on"
 		}
 		ctx.Reply(fmt.Sprintf(T().AntiDelStatus, status))
 		return nil
 	}
 	if arg == "p" {
-		setAntiDeleteState(true, ctx.Event.Info.Chat.String())
+		SetAntiDeleteState(true, ctx.Event.Info.Chat.String())
 	} else {
-		setAntiDeleteState(true, arg)
+		SetAntiDeleteState(true, arg)
 	}
-	_, jid := getAntiDeleteState()
+	_, jid := GetAntiDeleteState()
 	BotSettings.SetAntiDelete(true)
 	BotSettings.SetAntiDeleteJID(jid)
 	SaveSettings()
@@ -143,7 +125,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 	if p.GetType() != waProto.ProtocolMessage_REVOKE {
 		return
 	}
-	enabled, antiDeleteJID := getAntiDeleteState()
+	enabled, antiDeleteJID := GetAntiDeleteState()
 	if !enabled || antiDeleteJID == "" {
 		return
 	}
@@ -345,7 +327,7 @@ func HandleAntiDelete(client *whatsmeow.Client, evt *events.Message) {
 }
 
 func GetAntiDeleteEnabled() bool {
-	enabled, _ := getAntiDeleteState()
+	enabled, _ := GetAntiDeleteState()
 	return enabled
 }
 

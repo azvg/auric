@@ -9,27 +9,6 @@ import (
 	"go.mau.fi/whatsmeow/types"
 )
 
-func findParticipant(participants []types.GroupParticipant, phone, lid string) *types.GroupParticipant {
-	for i := range participants {
-		p := &participants[i]
-		if phone != "" && (p.JID.User == phone || p.PhoneNumber.User == phone) {
-			return p
-		}
-		if lid != "" && (p.JID.User == lid || p.LID.User == lid) {
-			return p
-		}
-	}
-	return nil
-}
-
-func botIsAdmin(participants []types.GroupParticipant, phone, user string) bool {
-	p := findParticipant(participants, phone, user)
-	if p == nil {
-		return false
-	}
-	return p.IsAdmin || p.IsSuperAdmin
-}
-
 func init() {
 	Register(&Command{
 		Pattern:  "promote",
@@ -52,7 +31,7 @@ func init() {
 				ctx.Reply(fmt.Sprintf(T().GroupInfoFailed, err.Error()))
 				return nil
 			}
-			p := findParticipant(group.Participants, phone, lid)
+			p := FindParticipant(group.Participants, phone, lid)
 			if p == nil {
 				ctx.Reply(T().UserNotFound)
 				return nil
@@ -97,7 +76,7 @@ func init() {
 				ctx.Reply(fmt.Sprintf(T().GroupInfoFailed, err.Error()))
 				return nil
 			}
-			p := findParticipant(group.Participants, phone, lid)
+			p := FindParticipant(group.Participants, phone, lid)
 			if p == nil {
 				ctx.Reply(T().UserNotFound)
 				return nil
@@ -146,7 +125,7 @@ func init() {
 				ctx.Reply(fmt.Sprintf(T().GroupInfoFailed, err.Error()))
 				return nil
 			}
-			p := findParticipant(group.Participants, phone, lid)
+			p := FindParticipant(group.Participants, phone, lid)
 			if p == nil {
 				ctx.Reply(T().UserNotFound)
 				return nil
