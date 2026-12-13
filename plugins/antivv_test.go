@@ -9,42 +9,40 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestAntiVVHeader(t *testing.T) {
-	evt := &events.Message{}
-	evt.Info.PushName = "zaelix"
+func TestQuoteOriginalContext(t *testing.T) {
+	evt := &events.Message{
+		Message: &waProto.Message{
+			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
+		},
+	}
+	evt.Info.ID = "TESTVVQ1"
 	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
-	if got := antiVVHeader(evt); got != "*View-once*\n👤 @~zaelix" {
-		t.Fatalf("expected push-name header, got %q", got)
+	evt.Info.PushName = "Ayaz"
+
+	ci := quoteOriginalContext(evt)
+	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
+		t.Fatalf("expected the original sender as quoted participant, got %q", ci.GetParticipant())
+	}
+	if ci.GetStanzaID() != "TESTVVQ1" {
+		t.Fatalf("expected the original message id as quoted stanza, got %q", ci.GetStanzaID())
+	}
+	if ci.GetQuotedMessage() == nil {
+		t.Fatal("expected the original message quoted")
+	}
+	if ci.GetQuotedMessage().GetImageMessage().GetViewOnce() {
+		t.Fatal("expected viewOnce stripped from the quoted copy so its thumbnail is kept")
+	}
+	if ci.GetIsForwarded() || ci.GetForwardingScore() != 0 {
+		t.Fatal("expected no forward marking on the quote — the revealed media is a normal message")
 	}
 
-	evt.Info.PushName = ""
-	if got := antiVVHeader(evt); got != "*View-once*\n👤 @923001234567" {
-		t.Fatalf("expected number header, got %q", got)
+	msg := &waProto.Message{ImageMessage: &waProto.ImageMessage{Caption: proto.String("hello")}}
+	setMediaContextInfo(msg, ci)
+	if msg.GetImageMessage().GetContextInfo() != ci {
+		t.Fatal("expected the quote set on the media message")
 	}
-}
-
-func TestSetAntiVVCaption(t *testing.T) {
-	header := "*View-once*\n👤 @~zaelix"
-
-	img := &waProto.Message{ImageMessage: &waProto.ImageMessage{Caption: proto.String("hello")}}
-	setAntiVVCaption(img, header)
-	if img.GetImageMessage().GetCaption() != header+"\nhello" {
-		t.Fatalf("expected header above the original caption, got %q", img.GetImageMessage().GetCaption())
-	}
-
-	vid := &waProto.Message{VideoMessage: &waProto.VideoMessage{}}
-	setAntiVVCaption(vid, header)
-	if vid.GetVideoMessage().GetCaption() != header {
-		t.Fatalf("expected header as the caption, got %q", vid.GetVideoMessage().GetCaption())
-	}
-
-	aud := &waProto.Message{AudioMessage: &waProto.AudioMessage{}}
-	setAntiVVCaption(aud, header)
-	if aud.GetAudioMessage() == nil {
-		t.Fatal("expected audio message untouched")
-	}
-	if aud.GetAudioMessage().ContextInfo != nil {
-		t.Fatal("expected no forward marking on the audio message")
+	if msg.GetImageMessage().GetCaption() != "hello" {
+		t.Fatalf("expected only the original caption, got %q", msg.GetImageMessage().GetCaption())
 	}
 }
 
