@@ -278,6 +278,17 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 // (name / number) above it — "Ayaz • TESTING / Photo" — like a normal
 // quoted photo. No "Forwarded" label, no caption header: just the
 // quote and the photo, the way the user asked.
+// quoteParticipant returns the identity WhatsApp should show for the
+// original sender in the quote: the phone-number JID when the sender
+// arrived as a LID (SenderAlt), otherwise the sender JID itself. A LID
+// participant renders as "@<push name>" instead of the contact name.
+func quoteParticipant(evt *events.Message) string {
+	if alt := evt.Info.SenderAlt; alt.User != "" && alt.Server == types.DefaultUserServer {
+		return alt.String()
+	}
+	return evt.Info.Sender.String()
+}
+
 func quoteOriginalContext(evt *events.Message) *waProto.ContextInfo {
 	// Quote the unwrapped original (like Baileys' normalizeMessageContent),
 	// with viewOnce stripped from the quoted copy — otherwise WhatsApp
@@ -299,7 +310,7 @@ func quoteOriginalContext(evt *events.Message) *waProto.ContextInfo {
 	}
 	return &waProto.ContextInfo{
 		QuotedMessage: quoted,
-		Participant:   proto.String(evt.Info.Sender.String()),
+		Participant:   proto.String(quoteParticipant(evt)),
 		StanzaID:      proto.String(evt.Info.ID),
 	}
 }

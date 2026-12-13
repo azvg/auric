@@ -23,6 +23,15 @@ func TestQuoteOriginalContext(t *testing.T) {
 	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
 		t.Fatalf("expected the original sender as quoted participant, got %q", ci.GetParticipant())
 	}
+
+	// Sender arrived as a LID: the quote must use the phone number so
+	// WhatsApp shows the contact name, not "@<push name>".
+	evt.Info.Sender = types.NewJID("123456789012345", types.HiddenUserServer)
+	evt.Info.SenderAlt = types.NewJID("923001234567", types.DefaultUserServer)
+	ci = quoteOriginalContext(evt)
+	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
+		t.Fatalf("expected the phone number as quoted participant for a LID sender, got %q", ci.GetParticipant())
+	}
 	if ci.GetStanzaID() != "TESTVVQ1" {
 		t.Fatalf("expected the original message id as quoted stanza, got %q", ci.GetStanzaID())
 	}
