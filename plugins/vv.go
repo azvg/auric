@@ -46,10 +46,6 @@ func extractViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool)
 	return vvMedia{}, false
 }
 
-// isViewOnceWrapper reports whether msg itself is wrapped as a
-// view-once message — ViewOnceMessage, ViewOnceMessageV2, or
-// ViewOnceMessageV2Extension — possibly inside an ephemeral /
-// document-with-caption wrapper.
 func isViewOnceWrapper(msg *waProto.Message) bool {
 	if msg == nil {
 		return false
@@ -83,10 +79,6 @@ func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bo
 	return vvMedia{}, false
 }
 
-// detectViewOnceFromEvent detects view-once media on a live event,
-// checking both the unwrapped message (with evt.IsViewOnce) and the
-// raw message (with its wrapper), in case the library flag is ever
-// unset for a new wrapper shape.
 func detectViewOnceFromEvent(evt *events.Message) (vvMedia, bool) {
 	if media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce); ok {
 		return media, true
@@ -112,8 +104,6 @@ func vvMediaKind(media vvMedia) string {
 	}
 }
 
-// vvMediaHasDownloadInfo reports whether the media carries the fields
-// whatsmeow needs to download it.
 func vvMediaHasDownloadInfo(media vvMedia) bool {
 	switch {
 	case media.img != nil:
@@ -222,7 +212,7 @@ func lookupCachedMessage(id string) *waProto.Message {
 }
 
 func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
-	// VV first: the full data saved the moment the view-once arrived.
+
 	if _, media, ok := getVV(stanzaID); ok {
 		return media, true
 	}
@@ -237,11 +227,6 @@ func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool
 	return extractViewOnceMedia(quoted, false)
 }
 
-// vvMediaHasMediaKey reports whether the media carries a media key.
-// A quoted view-once often arrives hollow — {imageMessage:
-// {viewOnce: true}} with no key, direct path or hashes — because
-// WhatsApp strips the media from quotes of a view-once. Such a copy
-// can never be downloaded, so it must not be treated as a usable copy.
 func vvMediaHasMediaKey(media vvMedia) bool {
 	switch {
 	case media.img != nil:
@@ -255,12 +240,6 @@ func vvMediaHasMediaKey(media vvMedia) bool {
 	}
 }
 
-// resolveVVDownload is the reference bot's .vv method, in Go:
-// download straight from the quoted message first — when you reply
-// to a view-once, the quote can carry the full media (media key,
-// direct path), and Baileys downloads from it directly. Only if that
-// copy is hollow (no media key) fall back to the copy saved when the
-// view-once arrived (VV, cache, vv_media).
 func resolveVVDownload(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
 	if media, ok := extractViewOnceMedia(quoted, false); ok && vvMediaHasMediaKey(media) {
 		return media, true
@@ -268,11 +247,6 @@ func resolveVVDownload(quoted *waProto.Message, stanzaID string) (vvMedia, bool)
 	return resolveRevealMediaWithKey(quoted, stanzaID)
 }
 
-// resolveRevealMediaWithKey is the reference bot's .rvv method, in Go:
-// unwrap the quoted view-once, and if that copy has no media key, fall
-// back to the full message saved on receipt (in-memory cache, then the
-// vv_media table) — the equivalent of its getTMessage() fallback. A
-// hollow quoted copy on its own is not a saved copy.
 func resolveRevealMediaWithKey(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
 	if media, ok := resolveRevealMedia(quoted, stanzaID); ok && vvMediaHasMediaKey(media) {
 		return media, true
@@ -283,10 +257,6 @@ func resolveRevealMediaWithKey(quoted *waProto.Message, stanzaID string) (vvMedi
 	return vvMedia{}, false
 }
 
-// rebuildViewOnceWithFallback downloads and re-uploads the media, and
-// if that fails, retries once with the copy saved on receipt — the
-// reference bot's second download attempt (downloadMediaMessage, then
-// downloadContentFromMessage).
 func rebuildViewOnceWithFallback(client *whatsmeow.Client, media vvMedia, stanzaID string) (*waProto.Message, string, error) {
 	msg, stage, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
 	if err == nil && msg != nil {
@@ -305,8 +275,6 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	// Reference .vv: download from the quoted message first, fall
-	// back to the copy saved on arrival (VV).
 	media, ok := resolveVVDownload(ci.GetQuotedMessage(), ci.GetStanzaID())
 	if !ok {
 		ctx.Reply(T().VVUnsupported)
@@ -327,7 +295,6 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	// Send it in the same chat where the command was written.
 	to := ctx.Event.Info.Chat
 	id := ctx.Client.GenerateMessageID()
 	enqueueSend(sendTask{

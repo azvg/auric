@@ -180,6 +180,7 @@ type Strings struct {
 	FilterDelUsage string
 	FilterDeleted  string
 	FilterNotFound string
+	FilterResponse string
 
 	AddUsage                  string
 	AddWarn                   string
@@ -295,17 +296,16 @@ type Strings struct {
 	VVUnsupported    string
 	VvDownloadFailed string
 
-	SetVVUsage    string
-	SetVVUpdated  string
-	SetVVDisabled string
-	SetVVInvalid  string
-	GetVVValue    string
-	GetVVNotSet   string
-	SetVVNotSetHint string
-	RvvUsage      string
-	RvvNoCopy     string
-	RvvFailed     string
-	RvvCaption    string
+	SetVVUsage           string
+	SetVVUpdated         string
+	SetVVDisabled        string
+	SetVVInvalid         string
+	GetVVValue           string
+	GetVVNotSet          string
+	SetVVNotSetHint      string
+	AntiVVSaveFailed     string
+	AntiVVUnavailable    string
+	AntiVVDownloadFailed string
 
 	WhoisNotFound      string
 	WhoisFailed        string

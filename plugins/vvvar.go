@@ -9,11 +9,6 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 )
 
-// VV is one simple variable that keeps every new view-once that
-// arrives. The moment a view-once comes in, its full data is saved
-// here first, and only then is it sent on. .vv and .rvv read from
-// here too, so a view-once that was saved on arrival can still be
-// opened later, even if the send failed.
 type vvEntry struct {
 	msg   *waProto.Message
 	media vvMedia
@@ -54,8 +49,6 @@ func getVV(id string) (*waProto.Message, vvMedia, bool) {
 	return e.msg, e.media, true
 }
 
-// saveIncomingVV saves a newly arrived view-once into VV. Called for
-// every incoming message; does nothing for normal messages.
 func saveIncomingVV(evt *events.Message) {
 	media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce)
 	if !ok {

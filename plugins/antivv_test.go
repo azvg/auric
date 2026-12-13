@@ -39,8 +39,6 @@ func TestAntiVVContextInfo(t *testing.T) {
 		t.Fatal("expected no forward marking — the revealed media is a reply, not a forward")
 	}
 
-	// Sender arrived as a LID: the quote must use the phone number so
-	// WhatsApp shows the contact name, not "@<push name>".
 	evt.Info.Sender = types.NewJID("123456789012345", types.HiddenUserServer)
 	evt.Info.SenderAlt = types.NewJID("923001234567", types.DefaultUserServer)
 	ci = antiVVContextInfo(evt)
@@ -256,7 +254,7 @@ func TestRelayViewOnceMedia(t *testing.T) {
 	if got := relayed.GetImageMessage().GetDirectPath(); got != "/direct/path" {
 		t.Fatalf("expected direct path preserved, got %q", got)
 	}
-	// The original must not be mutated.
+
 	if !img.GetViewOnce() {
 		t.Fatalf("expected the original image to still be view-once")
 	}
@@ -279,8 +277,7 @@ func TestRelayViewOnceMedia(t *testing.T) {
 }
 
 func TestDetectViewOnceFromEvent(t *testing.T) {
-	// Live events arrive already unwrapped by whatsmeow: Message is the
-	// inner image, RawMessage still holds the wrapper.
+
 	evt := &events.Message{
 		Message:    vvImageMsg(false),
 		RawMessage: wrapViewOnce(vvImageMsg(false)),
@@ -323,10 +320,6 @@ func TestVVDownloadInfo(t *testing.T) {
 	}
 }
 
-// TestOwnerLIDSudo is the regression test for .setvv not working: the
-// owner sends commands from a LID (@lid), not their phone number, and
-// their LID was never added to the sudo list. They must still be treated
-// as sudo/owner.
 func TestOwnerLIDSudo(t *testing.T) {
 	oldOwner := ownerPhone
 	oldSudoers := BotSettings.Sudoers

@@ -135,7 +135,7 @@ func handleFilterCmd(ctx *Context, scope, chatJID string) error {
 		keyword := strings.TrimSpace(rest)
 		filters := getFilters(scope, chatJID)
 		if resp, ok := filters[keyword]; ok {
-			ctx.Reply(fmt.Sprintf("*%s* → %s", keyword, resp))
+			ctx.Reply(fmt.Sprintf(T().FilterResponse, keyword, resp))
 		} else {
 			ctx.Reply(fmt.Sprintf(T().FilterNotFound, keyword))
 		}

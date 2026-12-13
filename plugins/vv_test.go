@@ -47,7 +47,6 @@ func TestVVVariableSaveAndGet(t *testing.T) {
 		t.Fatal("expected no VV entry for a missing id")
 	}
 
-	// saveIncomingVV only saves real view-once messages.
 	plain := &events.Message{
 		Message: &waProto.Message{Conversation: proto.String("hello")},
 	}
@@ -61,7 +60,6 @@ func TestVVVariableSaveAndGet(t *testing.T) {
 func TestResolveVVDownload(t *testing.T) {
 	setupNotesTestDB(t)
 
-	// Quoted copy with a key is used directly, like the reference .vv.
 	withKey := &waProto.Message{
 		ImageMessage: &waProto.ImageMessage{
 			Mimetype: proto.String("image/jpeg"),
@@ -74,7 +72,6 @@ func TestResolveVVDownload(t *testing.T) {
 		t.Fatal("expected the quoted media with a key to be used directly")
 	}
 
-	// Hollow quote falls back to the copy saved on arrival (VV).
 	evt := testViewOnceEvent("TESTVVDOWN1")
 	storeViewOnceMedia(evt)
 	hollow := &waProto.Message{
@@ -88,7 +85,6 @@ func TestResolveVVDownload(t *testing.T) {
 		t.Fatal("expected the saved copy to be used for a hollow quote")
 	}
 
-	// Hollow quote and nothing saved: no copy at all.
 	if _, ok := resolveVVDownload(hollow, "TESTVVDOWNMISSING"); ok {
 		t.Fatal("expected no media for a hollow quote with no saved copy")
 	}
@@ -97,7 +93,6 @@ func TestResolveVVDownload(t *testing.T) {
 func TestResolveRevealMediaWithKey(t *testing.T) {
 	setupNotesTestDB(t)
 
-	// Stored copy exists: a hollow quoted message must fall back to it.
 	evt := testViewOnceEvent("TESTVVKEY1")
 	storeViewOnceMedia(evt)
 	hollow := &waProto.Message{
@@ -114,12 +109,10 @@ func TestResolveRevealMediaWithKey(t *testing.T) {
 		t.Fatal("expected the resolved media to carry a media key")
 	}
 
-	// No stored copy and a hollow quote: not a usable copy.
 	if _, ok := resolveRevealMediaWithKey(hollow, "TESTVVKEYMISSING"); ok {
 		t.Fatal("expected no media for a hollow quote with no stored copy")
 	}
 
-	// A quoted copy that already carries a key is usable on its own.
 	withKey := &waProto.Message{
 		ImageMessage: &waProto.ImageMessage{
 			Mimetype: proto.String("image/jpeg"),
