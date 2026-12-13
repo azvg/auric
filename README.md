@@ -2,30 +2,36 @@
 [![whatsmeow](https://img.shields.io/badge/whatsmeow-Dec_2026-25D366?logo=whatsapp&logoColor=white)](https://github.com/tulir/whatsmeow)
 [![Database](https://img.shields.io/badge/DB-SQLite_%2F_PostgreSQL-003B57)](https://github.com/azvg/auric)
 [![Languages](https://img.shields.io/badge/i18n-11_languages-blue)](lang/)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 
-**Auric** is a feature-rich, multi-device WhatsApp bot written in Go on top of
+# Auric
+
+**Auric** is a fast, multi-device WhatsApp bot written in Go on top of
 [whatsmeow](https://github.com/tulir/whatsmeow). It runs as a single binary,
-stores its data in SQLite (or PostgreSQL), and answers to **85 commands** in
-8 categories, in 11 languages.
+stores its data in SQLite (or PostgreSQL), and answers to **160 commands** in
+11 languages — group management, protection, stickers, downloads, games and
+more.
 
 ## Features
 
-- **Group management** — promote, demote, kick, mute, warnings, welcome messages,
-  group creation, invite links, member info and group settings.
-- **Group protection** — anti-link, anti-word, anti-spam, anti-status, anti-call,
-  anti-porn, anti-delete, anti-mod (demote/promote guard) and auto-read.
-- **Media & downloads** — stickers (including Telegram sticker packs), image/video
-  download, Instagram download, compression, thumbnails and media tools.
-- **Utility** — AFK status, filters (auto-replies), notes via message dump, ping,
-  user lookup, JID tools, URL tools and chat commands.
-- **Owner tools** — sudo management, mode switching, command enable/disable,
-  broadcast/send, settings, self-update and external plugins.
-- **Multi-language** — full interface in Arabic, German, English, Spanish, French,
-  Hindi, Italian, Portuguese, Russian, Swahili and Turkish (`.lang`).
-- **Multi-session** — pair and manage several linked devices from one install
-  (`--list-sessions`, `--delete-session`, `--reset-session`).
-- **Always-on options** — stay online, auto-view statuses (with custom reaction
-  emoji), auto-reject calls and auto-read messages.
+- **Group management** — promote, demote, kick, add, mute, warnings, welcome
+  and goodbye messages, invite links, tagging and member tools.
+- **Group protection** — anti-link, anti-spam, anti-word, anti-fake,
+  anti-delete, anti-view-once, anti-call and admin guards.
+- **Stickers** — create stickers from images and videos, import Telegram
+  sticker packs, circle stickers, and your own pack name
+  (`STICKER_PACKNAME`).
+- **Downloads** — songs and videos, Instagram reels and Android APKs.
+- **Games** — word chain (`.wcg`), random word (`.wrg`) and tic-tac-toe
+  (`.ttt`), Levanter-style.
+- **AI** — ask Meta AI anything with `.meta`.
+- **Owner tools** — sudo management, private/public mode, custom prefix,
+  live settings and variables (`.setvar`), full-size profile picture
+  (`.fullpp`) and self-update (`.update now`).
+- **11 languages** — Arabic, German, English, Spanish, French, Hindi,
+  Italian, Portuguese, Russian, Swahili and Turkish (`.lang`).
+- **Multi-session** — pair and manage several linked devices from one
+  install.
 
 ## Quick start
 
@@ -33,40 +39,85 @@ Requirements: **Go 1.26+** and Git.
 
 ```bash
 git clone https://github.com/azvg/auric.git
-cd whatsapp-bot
+cd auric
 cp .env.example .env   # edit it: set BOT_NUMBER, SUDO, BOT_MODE …
 go build -o auric .
 ./auric --phone-number 923001234567
 ```
 
-If the `whatsapp-bot` folder already exists, don't clone again — `cd whatsapp-bot && git pull` instead.
+If the `auric` folder already exists, don't clone again — `cd auric && git pull` instead.
 
 Then link the device on your phone: **WhatsApp → Settings → Linked devices →
 Link a device → Link with phone number instead**, and enter the code printed
 by the bot. Afterwards just run `./auric` to start it.
 
-> **Automated install (Linux):** `bash scripts/install.sh` builds the binary and
-> sets up a `auric` systemd service. See `docs/deployment.md` for the full
-> guide.
+> **Automated install (Linux):** `bash scripts/install.sh` builds the binary
+> and sets up an `auric` systemd service. See
+> [`docs/deployment.md`](docs/deployment.md) for the full guide, including
+> Termux, VPS, Docker, Heroku, Railway and Render.
 
-## Deployment
+## Popular commands
 
-Auric runs anywhere Go runs. Detailed guides for **Termux, VPS, Docker,
-Heroku, Railway and Render** live in [`docs/deployment.md`](docs/deployment.md).
+Send `.menu` in any chat for the full list. The prefix is whatever
+`BOT_PREFIX` is set to (`.` by default).
+
+| Command | What it does |
+| --- | --- |
+| `.menu` | Show all commands |
+| `.ping` | Check the bot's response time |
+| `.alive` | Bot status, uptime and command count |
+| `.sticker` | Turn an image or video into a sticker (reply to it) |
+| `.take` | Copy a sticker with your own pack name |
+| `.vv` | Reveal a view-once photo or video (reply to it) |
+| `.setvv` | Auto-reveal view-once messages |
+| `.fullpp` | Set a full-size profile picture (reply to an image) |
+| `.antilink on` | Delete group invite links automatically |
+| `.promote @user` | Make a member a group admin |
+| `.kick @user` | Remove a member from the group |
+| `.tag all` | Mention everyone in the group |
+| `.welcome` | Set the welcome message for new members |
+| `.dl <name or url>` | Download a song or video |
+| `.ig <url>` | Download an Instagram reel |
+| `.apk <app>` | Download an Android app |
+| `.tg <url>` | Import a Telegram sticker pack |
+| `.wcg start` | Start a word chain game |
+| `.ttt @user` | Start a tic-tac-toe game |
+| `.meta <question>` | Ask Meta AI |
+| `.trt <language>` | Translate a message (reply to it) |
+| `.weather <city>` | Weather forecast |
+| `.afk <reason>` | Set your AFK status |
+| `.lang <code>` | Change the bot language |
+| `.update now` | Update the bot to the latest version |
+
+## All categories
+
+| Category | Commands | What it covers |
+| --- | --- | --- |
+| `owner` | 49 | Sudo, settings, anti-view-once, variables, update |
+| `utility` | 42 | Menu, ping, AFK, filters, notes, weather, translate |
+| `group` | 36 | Group admin, protection, welcome, warnings |
+| `media` | 18 | Stickers, audio/video tools, compression |
+| `games` | 3 | Word chain, random word, tic-tac-toe |
+| `sticker` | 3 | Circle sticker, take, sticker to video |
+| `download` | 3 | Song/video, Instagram, APK |
+| `misc` | 3 | Forward, QR code, save |
+| `search` | 2 | Image and news search |
+| `ai` | 1 | Meta AI |
 
 ## Configuration
 
 Copy `.env.example` to `.env`. Settings in `.env` are applied on first run;
-most can also be changed live with bot commands (see `.menu` → settings).
+most can also be changed live with `.setvar KEY=value`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | `database.db` | SQLite file, or a `postgres://…` URL for PostgreSQL |
 | `BOT_NUMBER` | — | Bot phone number (country code, no `+`); used for pairing and owner detection |
-| `BOT_PREFIX` | `.` | Command prefix (`.` in the examples below) |
+| `BOT_PREFIX` | `.` | Command prefix (`.` in the examples above) |
 | `SUDO` | — | Comma-separated owner/sudo numbers |
-| `BOT_MODE` | `private` | `private` (sudo only) or `public` (everyone); code default without config is `public` |
+| `BOT_MODE` | `public` | `private` (sudo only) or `public` (everyone); `.env.example` sets `private` |
 | `BOT_LANG` | `en` | Interface language: `ar de en es fr hi it pt ru sw tr` |
+| `STICKER_PACKNAME` | `Auric,Auric` | Sticker pack name and author, as `PackName,Author` (`false` to disable) |
 | `ALWAYS_ONLINE` | `false` | Keep the bot shown as online |
 | `AUTO_STATUS_VIEW` | `false` | Automatically view contacts' statuses |
 | `STATUS_VIEW_EMOJI` | `❤️,🪻,🤍,🎐,🌸,💫` | Emoji reactions used when viewing statuses |
@@ -75,36 +126,15 @@ most can also be changed live with bot commands (see `.menu` → settings).
 | `ANTI_DELETE` | `false` | Resend messages deleted by others (anti-delete) |
 | `YT_COOKIE` | — | YouTube cookie for downloads that need sign-in |
 | `TG_TOKEN` | — | Telegram bot token, needed for the Telegram sticker import |
-| `SIGHTENGINE_USER` / `SIGHTENGINE_SECRET` | — | Sightengine credentials, needed for the anti-porn filter |
 | `TZ` | `Asia/Karachi` | Timezone used for time display |
-
-## Commands
-
-Send `.menu` in any chat for the full list, or `.group`, `.utility`, … to see
-one category. The prefix is whatever `BOT_PREFIX` is set to (`.` by default).
-
-| Category | Commands | What it covers |
-| --- | --- | --- |
-| `group` | 25 | Group admin, warnings, welcome, member tools |
-| `utility` | 20 | Menu, ping, AFK, filters, pins, stars, info tools |
-| `settings` | 18 | Prefix, sudo, mode, language, bans, toggles |
-| `media` | 9 | Stickers, downloads, compression, media tools |
-| `owner` | 8 | Broadcast, send, update, plugin and env management |
-| `tools` | 2 | Extra helper commands |
-| `download` | 2 | Media downloaders |
-| `ai` | 1 | AI-powered command |
-
-A few examples: `.ping`, `.menu`, `.lang`, `.sticker` (reply to an image),
-`.promote @user`, `.antilink on`, `.afk busy`, `.tr` (translate, reply to a
-message).
 
 ## How it works
 
 - `main.go` — CLI entry point: flags, pairing, session handling, self-update.
 - `plugins/` — one file per feature; each command registers with `Register()`
   (pattern, category, permission flags) and is dispatched by prefix.
-- `lang/` — one file per language plus a registry; every user-facing string is
-  translated.
+- `lang/` — one file per language plus a registry; every user-facing string
+  is translated.
 - `store/` — whatsmeow session storage (SQLite via `modernc.org/sqlite`, or
   PostgreSQL), with versioned SQL migrations in `store/sqlstore/upgrades/`.
 - `scripts/install.sh` — automated Linux install with a systemd service.
@@ -133,5 +163,5 @@ Contributions are welcome. Please:
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0** — see the
-[`LICENSE`](LICENSE) file for the full text.
+This project is licensed under the **GNU General Public License v3.0** — see
+the [`LICENSE`](LICENSE) file for the full text.
