@@ -9,49 +9,17 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestQuoteOriginalContext(t *testing.T) {
-	evt := &events.Message{
-		Message: &waProto.Message{
-			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
-		},
-	}
-	evt.Info.ID = "TESTVVQ1"
+func TestAntiVVHeader(t *testing.T) {
+	evt := &events.Message{}
+	evt.Info.PushName = "zaelix"
 	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
-	evt.Info.PushName = "Ayaz"
-
-	ci := quoteOriginalContext(evt)
-	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
-		t.Fatalf("expected the original sender as quoted participant, got %q", ci.GetParticipant())
+	if got := antiVVHeader(evt); got != "*View-once*\n👤 @~zaelix" {
+		t.Fatalf("expected push-name header, got %q", got)
 	}
 
-	// Sender arrived as a LID: the quote must use the phone number so
-	// WhatsApp shows the contact name, not "@<push name>".
-	evt.Info.Sender = types.NewJID("123456789012345", types.HiddenUserServer)
-	evt.Info.SenderAlt = types.NewJID("923001234567", types.DefaultUserServer)
-	ci = quoteOriginalContext(evt)
-	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
-		t.Fatalf("expected the phone number as quoted participant for a LID sender, got %q", ci.GetParticipant())
-	}
-	if ci.GetStanzaID() != "TESTVVQ1" {
-		t.Fatalf("expected the original message id as quoted stanza, got %q", ci.GetStanzaID())
-	}
-	if ci.GetQuotedMessage() == nil {
-		t.Fatal("expected the original message quoted")
-	}
-	if ci.GetQuotedMessage().GetImageMessage().GetViewOnce() {
-		t.Fatal("expected viewOnce stripped from the quoted copy so its thumbnail is kept")
-	}
-	if ci.GetIsForwarded() || ci.GetForwardingScore() != 0 {
-		t.Fatal("expected no forward marking on the quote — the revealed media is a normal message")
-	}
-
-	msg := &waProto.Message{ImageMessage: &waProto.ImageMessage{Caption: proto.String("hello")}}
-	setMediaContextInfo(msg, ci)
-	if msg.GetImageMessage().GetContextInfo() != ci {
-		t.Fatal("expected the quote set on the media message")
-	}
-	if msg.GetImageMessage().GetCaption() != "hello" {
-		t.Fatalf("expected only the original caption, got %q", msg.GetImageMessage().GetCaption())
+	evt.Info.PushName = ""
+	if got := antiVVHeader(evt); got != "*View-once*\n👤 @923001234567" {
+		t.Fatalf("expected number header, got %q", got)
 	}
 }
 
