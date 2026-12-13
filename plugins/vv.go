@@ -327,11 +327,8 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	// Reference .vv sends the media back to the sender, not the group.
-	to := ctx.Event.Info.Sender
-	if to.User == "" {
-		to = ctx.Event.Info.Chat
-	}
+	// Send it in the same chat where the command was written.
+	to := ctx.Event.Info.Chat
 	id := ctx.Client.GenerateMessageID()
 	enqueueSend(sendTask{
 		client: ctx.Client,
