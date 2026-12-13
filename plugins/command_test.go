@@ -75,7 +75,7 @@ func TestFindCommand_RemovedAliasesDoNotResolve(t *testing.T) {
 }
 
 func TestFindCommand_RemovedCommandsDoNotResolve(t *testing.T) {
-	for _, name := range []string{"zushi", "yami", "ope", "remind", "reminders", "delremind", "stop", "gstop", "pstop"} {
+	for _, name := range []string{"zushi", "yami", "ope", "remind", "reminders", "delremind", "antistatus", "stop", "gstop", "pstop"} {
 		if cmd := findCommand(name); cmd != nil {
 			t.Errorf("expected %q to no longer resolve, got pattern %q", name, cmd.Pattern)
 		}

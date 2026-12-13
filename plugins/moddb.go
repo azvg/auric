@@ -59,10 +59,6 @@ func initModTables() error {
 			action   TEXT DEFAULT 'delete',
 			filter   TEXT DEFAULT ''
 		)`,
-		`CREATE TABLE IF NOT EXISTS antistatus_settings (
-			chat_jid TEXT PRIMARY KEY,
-			enabled  INTEGER DEFAULT 0
-		)`,
 		`CREATE TABLE IF NOT EXISTS antivv_settings (
 			chat_jid TEXT PRIMARY KEY,
 			mode     TEXT DEFAULT ''
@@ -374,28 +370,6 @@ func setAntigm(chatJID string, cfg antigmConfig) {
 		`INSERT INTO antigm_settings (chat_jid, enabled, action, filter) VALUES (?, ?, ?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, action = excluded.action, filter = excluded.filter`,
 		chatJID, v, cfg.action, cfg.filter,
-	)
-}
-
-func getAntistatus(chatJID string) bool {
-	var enabled int
-	if err := settingsDB.QueryRow(
-		`SELECT enabled FROM antistatus_settings WHERE chat_jid = ?`, chatJID,
-	).Scan(&enabled); err != nil {
-		return false
-	}
-	return enabled == 1
-}
-
-func setAntistatus(chatJID string, enabled bool) {
-	v := 0
-	if enabled {
-		v = 1
-	}
-	settingsDB.Exec(
-		`INSERT INTO antistatus_settings (chat_jid, enabled) VALUES (?, ?)
-		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled`,
-		chatJID, v,
 	)
 }
 
