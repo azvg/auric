@@ -60,28 +60,6 @@ func isAllDigits(s string) bool {
 	return true
 }
 
-func unwrapForwardable(msg *waProto.Message) *waProto.Message {
-	if msg == nil {
-		return nil
-	}
-	if m := msg.GetEphemeralMessage(); m != nil {
-		return unwrapForwardable(m.GetMessage())
-	}
-	if m := msg.GetViewOnceMessage(); m != nil {
-		return unwrapForwardable(m.GetMessage())
-	}
-	if m := msg.GetViewOnceMessageV2(); m != nil {
-		return unwrapForwardable(m.GetMessage())
-	}
-	if m := msg.GetViewOnceMessageV2Extension(); m != nil {
-		return unwrapForwardable(m.GetMessage())
-	}
-	if m := msg.GetDocumentWithCaptionMessage(); m != nil {
-		return unwrapForwardable(m.GetMessage())
-	}
-	return msg
-}
-
 func markForwarded(msg *waProto.Message) *waProto.Message {
 	if msg == nil {
 		return nil
