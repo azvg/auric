@@ -1,0 +1,238 @@
+package plugins
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"go.mau.fi/whatsmeow"
+	waProto "go.mau.fi/whatsmeow/proto/waE2E"
+	"google.golang.org/protobuf/proto"
+)
+
+const astickerSeconds = 15
+
+var (
+	savedAudioMu sync.Mutex
+	savedAudio   = map[string]*waProto.AudioMessage{}
+)
+
+func init() {
+	Register(&Command{
+		Pattern:  "asticker",
+		Category: "sticker",
+		Func:     astickerCmd,
+	})
+}
+
+func astickerFail(ctx *Context, err error) {
+	msg := err.Error()
+	if i := strings.IndexByte(msg, '\n'); i >= 0 {
+		msg = msg[:i]
+	}
+	ctx.Reply(fmt.Sprintf(T().AstickerFailed, msg))
+}
+
+func uploadOpusAudio(ctx *Context, inFile string, seconds int) (*waProto.AudioMessage, error) {
+	outFile := inFile + ".ogg"
+	args := []string{"-y", "-i", inFile, "-vn", "-map_metadata", "-1",
+		"-c:a", "libopus", "-ac", "1", "-ar", "48000", "-b:a", "64k"}
+	if seconds > 0 {
+		args = append(args, "-t", fmt.Sprint(seconds))
+	}
+	args = append(args, "-f", "ogg", outFile)
+	if err := runFFmpeg(args...); err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(outFile)
+	if err != nil {
+		return nil, err
+	}
+	uploaded, err := ctx.Client.Upload(context.Background(), data, whatsmeow.MediaAudio)
+	if err != nil {
+		return nil, err
+	}
+	return &waProto.AudioMessage{
+		URL:           proto.String(uploaded.URL),
+		DirectPath:    proto.String(uploaded.DirectPath),
+		MediaKey:      uploaded.MediaKey,
+		FileEncSHA256: uploaded.FileEncSHA256,
+		FileSHA256:    uploaded.FileSHA256,
+		FileLength:    proto.Uint64(uint64(len(data))),
+		Mimetype:      proto.String("audio/ogg; codecs=opus"),
+		PTT:           proto.Bool(true),
+	}, nil
+}
+
+func setStickerAudio(sticker *waProto.StickerMessage, audio *waProto.AudioMessage) error {
+	audioBytes, err := proto.Marshal(audio)
+	if err != nil {
+		return err
+	}
+	var buf [binary.MaxVarintLen64]byte
+	var unknown []byte
+	n := binary.PutUvarint(buf[:], 26<<3|2)
+	unknown = append(unknown, buf[:n]...)
+	n = binary.PutUvarint(buf[:], uint64(len(audioBytes)))
+	unknown = append(unknown, buf[:n]...)
+	unknown = append(unknown, audioBytes...)
+	sticker.ProtoReflect().SetUnknown(unknown)
+	return nil
+}
+
+func sendAudioSticker(ctx *Context, sticker *waProto.StickerMessage) {
+	secret := make([]byte, 32)
+	rand.Read(secret)
+	msg := &waProto.Message{
+		MessageContextInfo: &waProto.MessageContextInfo{MessageSecret: secret},
+		AudioStickerMessage: &waProto.FutureProofMessage{
+			Message: &waProto.Message{StickerMessage: sticker},
+		},
+	}
+	enqueueSend(sendTask{
+		client: ctx.Client,
+		to:     ctx.Event.Info.Chat,
+		msg:    msg,
+		id:     ctx.Client.GenerateMessageID(),
+	})
+}
+
+func astickerCmd(ctx *Context) error {
+	quoted := quotedMsg(ctx)
+	if quoted == nil {
+		ctx.Reply(T().AstickerUsage)
+		return nil
+	}
+	sender := gameSenderJID(ctx.Event)
+
+	if quoted.GetStickerMessage() != nil {
+		savedAudioMu.Lock()
+		audio := savedAudio[sender]
+		savedAudioMu.Unlock()
+		if audio == nil {
+			ctx.Reply(T().AstickerNoAudio)
+			return nil
+		}
+		sticker := proto.Clone(quoted.GetStickerMessage()).(*waProto.StickerMessage)
+		sticker.ContextInfo = nil
+		if err := setStickerAudio(sticker, audio); err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		sendAudioSticker(ctx, sticker)
+		return nil
+	}
+
+	if quoted.GetAudioMessage() != nil {
+		audio := quoted.GetAudioMessage()
+		if audio.GetPTT() {
+			saved := proto.Clone(audio).(*waProto.AudioMessage)
+			saved.ContextInfo = nil
+			savedAudioMu.Lock()
+			savedAudio[sender] = saved
+			savedAudioMu.Unlock()
+			ctx.Reply(T().AstickerSaved)
+			return nil
+		}
+		data, err := ctx.Client.Download(context.Background(), audio)
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		tmpDir, _ := os.MkdirTemp("", "asticker-*")
+		defer os.RemoveAll(tmpDir)
+		inFile := filepath.Join(tmpDir, "input")
+		if err := os.WriteFile(inFile, data, 0644); err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		saved, err := uploadOpusAudio(ctx, inFile, 0)
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		savedAudioMu.Lock()
+		savedAudio[sender] = saved
+		savedAudioMu.Unlock()
+		ctx.Reply(T().AstickerSaved)
+		return nil
+	}
+
+	if quoted.GetVideoMessage() != nil {
+		data, err := ctx.Client.Download(context.Background(), quoted.GetVideoMessage())
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		tmpDir, _ := os.MkdirTemp("", "asticker-*")
+		defer os.RemoveAll(tmpDir)
+		inFile := filepath.Join(tmpDir, "input")
+		if err := os.WriteFile(inFile, data, 0644); err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		probe, err := exec.Command("ffprobe", "-v", "error", "-select_streams", "a",
+			"-show_entries", "stream=codec_type", "-of", "csv=p=0", inFile).Output()
+		if err != nil || !strings.Contains(string(probe), "audio") {
+			ctx.Reply(T().AstickerNoVideoAudio)
+			return nil
+		}
+		audio, err := uploadOpusAudio(ctx, inFile, astickerSeconds)
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		outFile := filepath.Join(tmpDir, "output.webp")
+		if err := runFFmpeg("-y", "-i", inFile,
+			"-t", fmt.Sprint(astickerSeconds),
+			"-vf", "scale=512:512:force_original_aspect_ratio=decrease,fps=15",
+			"-vcodec", "libwebp",
+			"-lossless", "0",
+			"-compression_level", "6",
+			"-quality", "80",
+			"-loop", "0",
+			"-preset", "default",
+			"-an", "-vsync", "0",
+			outFile,
+		); err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		webpData, err := os.ReadFile(outFile)
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		webpData = applyStickerPackName(webpData)
+		uploaded, err := ctx.Client.Upload(context.Background(), webpData, whatsmeow.MediaImage)
+		if err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		sticker := &waProto.StickerMessage{
+			URL:           proto.String(uploaded.URL),
+			DirectPath:    proto.String(uploaded.DirectPath),
+			MediaKey:      uploaded.MediaKey,
+			FileEncSHA256: uploaded.FileEncSHA256,
+			FileSHA256:    uploaded.FileSHA256,
+			FileLength:    proto.Uint64(uint64(len(webpData))),
+			Mimetype:      proto.String("image/webp"),
+			IsAnimated:    proto.Bool(true),
+		}
+		if err := setStickerAudio(sticker, audio); err != nil {
+			astickerFail(ctx, err)
+			return nil
+		}
+		sendAudioSticker(ctx, sticker)
+		return nil
+	}
+
+	ctx.Reply(T().AstickerUsage)
+	return nil
+}

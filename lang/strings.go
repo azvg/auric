@@ -279,8 +279,13 @@ type Strings struct {
 	AntiDelStatus    string
 	AntiDelHeader    string
 
-	StickerNoReply string
-	StickerFailed  string
+	StickerNoReply       string
+	StickerFailed        string
+	AstickerUsage        string
+	AstickerNoAudio      string
+	AstickerSaved        string
+	AstickerNoVideoAudio string
+	AstickerFailed       string
 
 	SetVarUsage        string
 	SetVarInvalid      string
