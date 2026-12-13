@@ -200,19 +200,14 @@ func injectWebPExif(webp []byte, pack, author string) ([]byte, error) {
 	exif := append(append([]byte{}, header...), jsonBuf...)
 	binary.LittleEndian.PutUint32(exif[14:18], uint32(len(jsonBuf)))
 
-	exifChunk := bytes.NewBuffer(nil)
-	exifChunk.WriteString("EXIF")
-	sizeBuf := make([]byte, 4)
-	binary.LittleEndian.PutUint32(sizeBuf, uint32(len(exif)))
-	exifChunk.Write(sizeBuf)
-	exifChunk.Write(exif)
-	if len(exif)%2 == 1 {
-		exifChunk.WriteByte(0)
+	type webpChunk struct {
+		tag  string
+		data []byte
 	}
-
-	var out bytes.Buffer
-	out.Write(webp[:12])
-	out.Write(exifChunk.Bytes())
+	var chunks []webpChunk
+	hasVP8X := false
+	width, height := 0, 0
+	alpha := false
 	off := 12
 	for off+8 <= len(webp) {
 		tag := string(webp[off : off+4])
@@ -224,10 +219,70 @@ func injectWebPExif(webp []byte, pack, author string) ([]byte, error) {
 		if end > len(webp) {
 			break
 		}
+		payload := webp[off+8 : off+8+size]
+		switch tag {
+		case "VP8X":
+			hasVP8X = true
+		case "VP8 ":
+			if len(payload) >= 10 && payload[3] == 0x9d && payload[4] == 0x01 && payload[5] == 0x2a {
+				width = int(binary.LittleEndian.Uint16(payload[6:8]) & 0x3fff)
+				height = int(binary.LittleEndian.Uint16(payload[8:10]) & 0x3fff)
+			}
+		case "VP8L":
+			if len(payload) >= 5 && payload[0] == 0x2f {
+				v := binary.LittleEndian.Uint32(payload[1:5])
+				width = int(v&0x3fff) + 1
+				height = int((v>>14)&0x3fff) + 1
+				alpha = (v>>28)&1 == 1
+			}
+		case "ALPH":
+			alpha = true
+		}
 		if tag != "EXIF" {
-			out.Write(webp[off:end])
+			chunks = append(chunks, webpChunk{tag, webp[off:end]})
 		}
 		off = end
+	}
+
+	var out bytes.Buffer
+	out.Write(webp[:12])
+	if !hasVP8X {
+		if width == 0 || height == 0 {
+			return nil, fmt.Errorf("cannot read webp dimensions")
+		}
+		flags := byte(0x08)
+		if alpha {
+			flags |= 0x10
+		}
+		vp8x := make([]byte, 18)
+		copy(vp8x[0:4], "VP8X")
+		binary.LittleEndian.PutUint32(vp8x[4:8], 10)
+		vp8x[8] = flags
+		w := width - 1
+		h := height - 1
+		vp8x[12] = byte(w)
+		vp8x[13] = byte(w >> 8)
+		vp8x[14] = byte(w >> 16)
+		vp8x[15] = byte(h)
+		vp8x[16] = byte(h >> 8)
+		vp8x[17] = byte(h >> 16)
+		out.Write(vp8x)
+	}
+	for _, c := range chunks {
+		data := c.data
+		if c.tag == "VP8X" && len(data) >= 9 {
+			data = append([]byte{}, data...)
+			data[8] |= 0x08
+		}
+		out.Write(data)
+	}
+	out.WriteString("EXIF")
+	sizeBuf := make([]byte, 4)
+	binary.LittleEndian.PutUint32(sizeBuf, uint32(len(exif)))
+	out.Write(sizeBuf)
+	out.Write(exif)
+	if len(exif)%2 == 1 {
+		out.WriteByte(0)
 	}
 	result := out.Bytes()
 	binary.LittleEndian.PutUint32(result[4:8], uint32(len(result)-8))

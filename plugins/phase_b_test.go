@@ -168,6 +168,30 @@ func TestInjectWebPExif(t *testing.T) {
 	if int(binary.LittleEndian.Uint32(stamped[4:8])) != len(stamped)-8 {
 		t.Fatal("RIFF size field is wrong")
 	}
+	tags := webpChunkTags(stamped)
+	if len(tags) < 3 || tags[0] != "VP8X" {
+		t.Fatalf("first chunk must be VP8X, got %v", tags)
+	}
+	if stamped[20]&0x08 == 0 {
+		t.Fatal("VP8X EXIF flag is not set")
+	}
+	canvasW := int(stamped[24]) | int(stamped[25])<<8 | int(stamped[26])<<16
+	canvasH := int(stamped[27]) | int(stamped[28])<<8 | int(stamped[29])<<16
+	if canvasW+1 != 64 || canvasH+1 != 64 {
+		t.Fatalf("VP8X canvas = %dx%d, want 64x64", canvasW+1, canvasH+1)
+	}
+	exifIdx, imgIdx := -1, -1
+	for i, tag := range tags {
+		if tag == "EXIF" {
+			exifIdx = i
+		}
+		if tag == "VP8 " || tag == "VP8L" {
+			imgIdx = i
+		}
+	}
+	if exifIdx < 0 || imgIdx < 0 || exifIdx < imgIdx {
+		t.Fatalf("EXIF must come after the image chunk, got %v", tags)
+	}
 	exifJSON := extractWebPExif(t, stamped)
 	var meta map[string]any
 	if err := json.Unmarshal(exifJSON, &meta); err != nil {
@@ -191,6 +215,25 @@ func TestInjectWebPExif(t *testing.T) {
 	if _, err := injectWebPExif([]byte("not webp"), "P", "A"); err == nil {
 		t.Fatal("injectWebPExif on non-webp should fail")
 	}
+}
+
+func webpChunkTags(webp []byte) []string {
+	var tags []string
+	off := 12
+	for off+8 <= len(webp) {
+		tag := string(webp[off : off+4])
+		size := int(binary.LittleEndian.Uint32(webp[off+4 : off+8]))
+		tags = append(tags, tag)
+		end := off + 8 + size
+		if size%2 == 1 {
+			end++
+		}
+		if end > len(webp) {
+			break
+		}
+		off = end
+	}
+	return tags
 }
 
 func extractWebPExif(t *testing.T, webp []byte) []byte {
