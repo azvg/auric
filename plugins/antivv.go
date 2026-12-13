@@ -1,7 +1,6 @@
 package plugins
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -10,7 +9,6 @@ import (
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
-	"google.golang.org/protobuf/proto"
 )
 
 func init() {
@@ -25,7 +23,7 @@ func parseVVMode(arg string) (string, bool) {
 	case "g", "p":
 		return arg, true
 	case "null", "off":
-		return "", true
+		return "off", true
 	}
 	var jid types.JID
 	var err error
@@ -54,7 +52,7 @@ func setvvCmd(ctx *Context) error {
 		return nil
 	}
 	setAntiVV(ctx.Event.Info.Chat.String(), mode)
-	if mode == "" {
+	if mode == "off" {
 		ctx.Reply(T().SetVVDisabled)
 		return nil
 	}
@@ -64,8 +62,13 @@ func setvvCmd(ctx *Context) error {
 
 func getvvCmd(ctx *Context) error {
 	mode := getAntiVV(ctx.Event.Info.Chat.String())
+	if mode == "off" {
+		ctx.Reply(T().SetVVDisabled)
+		return nil
+	}
 	if mode == "" {
-		ctx.Reply(T().GetVVNotSet)
+		// Not set = automatic, defaults to this chat.
+		ctx.Reply(fmt.Sprintf(T().GetVVValue, "g (automatic)"))
 		return nil
 	}
 	ctx.Reply(fmt.Sprintf(T().GetVVValue, mode))
@@ -111,15 +114,43 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	}
 }
 
+// isViewOnceWrapper reports whether msg itself is wrapped as a view-once
+// message — ViewOnceMessage, ViewOnceMessageV2, or
+// ViewOnceMessageV2Extension — possibly inside an ephemeral /
+// document-with-caption wrapper.
+//
+// This is the "message wrapper" check: WhatsApp often sends view-once
+// media with the wrapper as the only marker, and the inner
+// Image/Video/AudioMessage's ViewOnce flag unset, so checking only
+// evt.IsViewOnce or GetViewOnce() misses those messages.
+func isViewOnceWrapper(msg *waProto.Message) bool {
+	if msg == nil {
+		return false
+	}
+	if msg.GetViewOnceMessage() != nil ||
+		msg.GetViewOnceMessageV2() != nil ||
+		msg.GetViewOnceMessageV2Extension() != nil {
+		return true
+	}
+	if ephem := msg.GetEphemeralMessage(); ephem != nil {
+		return isViewOnceWrapper(ephem.GetMessage())
+	}
+	if doc := msg.GetDocumentWithCaptionMessage(); doc != nil {
+		return isViewOnceWrapper(doc.GetMessage())
+	}
+	return false
+}
+
 func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bool) {
 	inner := unwrapForwardable(msg)
-	if img := inner.GetImageMessage(); img != nil && (isViewOnce || img.GetViewOnce()) {
+	wrapped := isViewOnceWrapper(msg)
+	if img := inner.GetImageMessage(); img != nil && (wrapped || isViewOnce || img.GetViewOnce()) {
 		return vvMedia{img: img}, true
 	}
-	if vid := inner.GetVideoMessage(); vid != nil && (isViewOnce || vid.GetViewOnce()) {
+	if vid := inner.GetVideoMessage(); vid != nil && (wrapped || isViewOnce || vid.GetViewOnce()) {
 		return vvMedia{vid: vid}, true
 	}
-	if aud := inner.GetAudioMessage(); aud != nil && (isViewOnce || aud.GetViewOnce()) {
+	if aud := inner.GetAudioMessage(); aud != nil && (wrapped || isViewOnce || aud.GetViewOnce()) {
 		return vvMedia{aud: aud}, true
 	}
 	return vvMedia{}, false
@@ -132,10 +163,14 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	mode := getAntiVV(evt.Info.Chat.String())
 	fmt.Fprintf(os.Stderr, "[AntiVV] view-once in %s mode=%q fromMe=%v\n", evt.Info.Chat, mode, evt.Info.IsFromMe)
-	if mode == "" {
-		client.SendMessage(context.Background(), evt.Info.Chat,
-			&waProto.Message{Conversation: proto.String(T().SetVVNotSetHint)})
+	if mode == "off" {
 		return
+	}
+	if mode == "" {
+		// Automatic: no .setvv needed. Default to forwarding
+		// the view-once media back to the same chat.
+		// .setvv p / <jid> overrides this, .setvv off disables it.
+		mode = "g"
 	}
 	dest, ok := resolveVVDestination(client, evt, mode)
 	if !ok {

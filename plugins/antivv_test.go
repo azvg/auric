@@ -109,6 +109,9 @@ func TestDetectLiveViewOnceMedia(t *testing.T) {
 		{"bare image no flag", vvImageMsg(false), false, ""},
 		{"bare image no flag library viewonce", vvImageMsg(false), true, "image"},
 		{"wrapped view-once image", wrapViewOnce(vvImageMsg(true)), false, "image"},
+		{"wrapped image no flag", wrapViewOnce(vvImageMsg(false)), false, "image"},
+		{"v2 wrapped video no flag", wrapViewOnceV2(vvVideoMsg(false)), false, "video"},
+		{"ephemeral wrapped image no flag", wrapEphemeral(wrapViewOnce(vvImageMsg(false))), false, "image"},
 		{"ephemeral normal image is not view-once", wrapEphemeral(vvImageMsg(false)), false, ""},
 		{"ephemeral view-once image", wrapEphemeral(wrapViewOnce(vvImageMsg(true))), false, "image"},
 		{"plain text", &waProto.Message{Conversation: proto.String("hello")}, false, ""},
@@ -152,9 +155,9 @@ func TestParseVVMode(t *testing.T) {
 		{"G", "g", true},
 		{"p", "p", true},
 		{"P", "p", true},
-		{"null", "", true},
-		{"NULL", "", true},
-		{"off", "", true},
+		{"null", "off", true},
+		{"NULL", "off", true},
+		{"off", "off", true},
 		{"923001234567", "923001234567@s.whatsapp.net", true},
 		{"923001234567@s.whatsapp.net", "923001234567@s.whatsapp.net", true},
 		{"120363012345678901@g.us", "120363012345678901@g.us", true},
@@ -191,6 +194,10 @@ func TestAntiVVStorage(t *testing.T) {
 	setAntiVV(chat, "923001234567@s.whatsapp.net")
 	if got := getAntiVV(chat); got != "923001234567@s.whatsapp.net" {
 		t.Fatalf("expected JID mode, got %q", got)
+	}
+	setAntiVV(chat, "off")
+	if got := getAntiVV(chat); got != "off" {
+		t.Fatalf("expected mode off, got %q", got)
 	}
 	setAntiVV(chat, "")
 	if got := getAntiVV(chat); got != "" {
