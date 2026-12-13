@@ -88,6 +88,7 @@ func stickerCmd(ctx *Context) error {
 		ctx.Reply(T().StickerNoReply)
 		return nil
 	}
+	webpData = applyStickerPackName(webpData)
 
 	uploaded, err := ctx.Client.Upload(context.Background(), webpData, whatsmeow.MediaImage)
 	if err != nil {

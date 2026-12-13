@@ -99,6 +99,7 @@ func TestQREncodeDecode(t *testing.T) {
 }
 
 func TestParseTakeArgs(t *testing.T) {
+	t.Setenv("STICKER_PACKNAME", "")
 	pack, author := parseTakeArgs("My Pack,John")
 	if pack != "My Pack" || author != "John" {
 		t.Fatalf("parseTakeArgs = %q, %q", pack, author)
@@ -110,6 +111,32 @@ func TestParseTakeArgs(t *testing.T) {
 	pack, author = parseTakeArgs("Only Pack")
 	if pack != "Only Pack" || author != "Auric" {
 		t.Fatalf("parseTakeArgs one part = %q, %q", pack, author)
+	}
+}
+
+func TestStickerPackName(t *testing.T) {
+	t.Setenv("STICKER_PACKNAME", "")
+	if pack, author := stickerPackName(); pack != "Auric" || author != "Auric" {
+		t.Fatalf("unset = %q, %q", pack, author)
+	}
+	t.Setenv("STICKER_PACKNAME", "My Pack,Me")
+	if pack, author := stickerPackName(); pack != "My Pack" || author != "Me" {
+		t.Fatalf("set = %q, %q", pack, author)
+	}
+	t.Setenv("STICKER_PACKNAME", "Only Pack")
+	if pack, author := stickerPackName(); pack != "Only Pack" || author != "Auric" {
+		t.Fatalf("one part = %q, %q", pack, author)
+	}
+	t.Setenv("STICKER_PACKNAME", "false")
+	if pack, author := stickerPackName(); pack != "" || author != "" {
+		t.Fatalf("false = %q, %q", pack, author)
+	}
+	t.Setenv("STICKER_PACKNAME", "Var Pack,Var Author")
+	if pack, author := parseTakeArgs(""); pack != "Var Pack" || author != "Var Author" {
+		t.Fatalf("take default from var = %q, %q", pack, author)
+	}
+	if pack, author := parseTakeArgs("Arg Pack"); pack != "Arg Pack" || author != "Var Author" {
+		t.Fatalf("take arg overrides pack only = %q, %q", pack, author)
 	}
 }
 

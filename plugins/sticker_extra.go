@@ -53,15 +53,15 @@ func circleCmd(ctx *Context) error {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 		return nil
 	}
-	if err := sendStickerBytes(ctx, out, false); err != nil {
+	if err := sendStickerBytes(ctx, applyStickerPackName(out), false); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
 	}
 	return nil
 }
 
-func parseTakeArgs(text string) (pack, author string) {
-	pack, author = "Auric", "Auric"
-	parts := strings.Split(text, ",")
+func parsePackAuthor(value, defPack, defAuthor string) (string, string) {
+	pack, author := defPack, defAuthor
+	parts := strings.Split(value, ",")
 	if len(parts) >= 1 && strings.TrimSpace(parts[0]) != "" {
 		pack = strings.TrimSpace(parts[0])
 	}
@@ -69,6 +69,31 @@ func parseTakeArgs(text string) (pack, author string) {
 		author = strings.TrimSpace(parts[1])
 	}
 	return pack, author
+}
+
+func stickerPackName() (string, string) {
+	value := strings.TrimSpace(os.Getenv("STICKER_PACKNAME"))
+	if value == "false" {
+		return "", ""
+	}
+	return parsePackAuthor(value, "Auric", "Auric")
+}
+
+func parseTakeArgs(text string) (string, string) {
+	defPack, defAuthor := stickerPackName()
+	return parsePackAuthor(text, defPack, defAuthor)
+}
+
+func applyStickerPackName(webp []byte) []byte {
+	pack, author := stickerPackName()
+	if pack == "" && author == "" {
+		return webp
+	}
+	out, err := injectWebPExif(webp, pack, author)
+	if err != nil {
+		return webp
+	}
+	return out
 }
 
 func takeCmd(ctx *Context) error {
@@ -82,10 +107,14 @@ func takeCmd(ctx *Context) error {
 		return nil
 	}
 	pack, author := parseTakeArgs(ctx.Text)
-	stickerData, err := injectWebPExif(data, pack, author)
-	if err != nil {
-		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
-		return nil
+	stickerData := data
+	if pack != "" || author != "" {
+		var err error
+		stickerData, err = injectWebPExif(data, pack, author)
+		if err != nil {
+			ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
+			return nil
+		}
 	}
 	if err := sendStickerBytes(ctx, stickerData, quotedIsAnimatedSticker(ctx)); err != nil {
 		ctx.Reply(fmt.Sprintf(T().MediaFailed, err.Error()))
