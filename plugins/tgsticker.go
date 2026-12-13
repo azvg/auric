@@ -261,7 +261,7 @@ func convertWebmToWebp(data []byte) ([]byte, error) {
 		"-quality", "70",
 		"-loop", "0",
 		"-preset", "default",
-		"-an", "-vsync", "0",
+		"-an",
 		outFile,
 	)
 	if err := cmd.Run(); err != nil {

@@ -71,7 +71,7 @@ func stickerCmd(ctx *Context) error {
 			"-quality", "80",
 			"-loop", "0",
 			"-preset", "default",
-			"-an", "-vsync", "0",
+			"-an",
 			outFile,
 		)
 	} else {
