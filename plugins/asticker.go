@@ -43,7 +43,7 @@ func uploadOpusAudio(ctx *Context, inFile string, seconds int) (*waProto.AudioMe
 		args := []string{"-y", "-i", inFile, "-vn", "-map_metadata", "-1",
 			"-c:a", encoder, "-ac", "1", "-ar", "48000", "-b:a", "64k"}
 		if encoder == "opus" {
-			args = append(args, "-strict", "-2")
+			args = append(args, "-strict", "experimental")
 		}
 		if seconds > 0 {
 			args = append(args, "-t", fmt.Sprint(seconds))
