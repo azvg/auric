@@ -128,12 +128,10 @@ func CacheMessage(evt *events.Message) {
 
 func makeContextInfo(cached *cachedMsg) *waProto.ContextInfo {
 	return &waProto.ContextInfo{
-		StanzaID:        proto.String(cached.msg.Info.ID),
-		Participant:     proto.String(cached.msg.Info.Sender.String()),
-		RemoteJID:       proto.String(cached.msg.Info.Chat.String()),
-		QuotedMessage:   cached.msg.Message,
-		ForwardingScore: proto.Uint32(1),
-		IsForwarded:     proto.Bool(true),
+		StanzaID:      proto.String(cached.msg.Info.ID),
+		Participant:   proto.String(cached.msg.Info.Sender.String()),
+		RemoteJID:     proto.String(cached.msg.Info.Chat.String()),
+		QuotedMessage: cached.msg.Message,
 	}
 }
 
