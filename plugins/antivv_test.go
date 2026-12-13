@@ -216,6 +216,49 @@ func TestAntiVVStorage(t *testing.T) {
 	}
 }
 
+func TestRelayViewOnceMedia(t *testing.T) {
+	img := &waProto.ImageMessage{
+		ViewOnce:   proto.Bool(true),
+		Mimetype:   proto.String("image/jpeg"),
+		Caption:    proto.String("hello"),
+		DirectPath: proto.String("/direct/path"),
+		MediaKey:   []byte{1, 2, 3},
+	}
+	relayed := relayViewOnceMedia(vvMedia{img: img})
+	if relayed == nil || relayed.GetImageMessage() == nil {
+		t.Fatalf("expected a relayed image message")
+	}
+	if relayed.GetImageMessage().GetViewOnce() {
+		t.Fatalf("expected viewOnce stripped on the relayed copy")
+	}
+	if got := relayed.GetImageMessage().GetCaption(); got != "hello" {
+		t.Fatalf("expected caption preserved, got %q", got)
+	}
+	if got := relayed.GetImageMessage().GetDirectPath(); got != "/direct/path" {
+		t.Fatalf("expected direct path preserved, got %q", got)
+	}
+	// The original must not be mutated.
+	if !img.GetViewOnce() {
+		t.Fatalf("expected the original image to still be view-once")
+	}
+
+	vid := &waProto.VideoMessage{ViewOnce: proto.Bool(true), Mimetype: proto.String("video/mp4")}
+	relayed = relayViewOnceMedia(vvMedia{vid: vid})
+	if relayed == nil || relayed.GetVideoMessage() == nil || relayed.GetVideoMessage().GetViewOnce() {
+		t.Fatalf("expected a relayed video with viewOnce stripped")
+	}
+
+	aud := &waProto.AudioMessage{ViewOnce: proto.Bool(true), Mimetype: proto.String("audio/ogg")}
+	relayed = relayViewOnceMedia(vvMedia{aud: aud})
+	if relayed == nil || relayed.GetAudioMessage() == nil || relayed.GetAudioMessage().GetViewOnce() {
+		t.Fatalf("expected a relayed audio with viewOnce stripped")
+	}
+
+	if relayed := relayViewOnceMedia(vvMedia{}); relayed != nil {
+		t.Fatalf("expected nil for empty media, got %v", relayed)
+	}
+}
+
 func TestDetectViewOnceFromEvent(t *testing.T) {
 	// Live events arrive already unwrapped by whatsmeow: Message is the
 	// inner image, RawMessage still holds the wrapper.

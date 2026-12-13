@@ -1,6 +1,7 @@
 package plugins
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -262,6 +263,37 @@ func vvMediaHasDownloadInfo(media vvMedia) bool {
 	}
 }
 
+// relayViewOnceMedia builds a normal (non-view-once) media message from
+// the original view-once media proto, with only the viewOnce flag
+// stripped. This is how the reference bot does it: it forwards the
+// original message with viewOnce set to false, using the original
+// direct path / media key — it never downloads or re-uploads the bytes.
+//
+// That matters because a linked device often cannot download view-once
+// media at all (own-sent, or already opened elsewhere), but it can still
+// relay the proto: the media already sits on WhatsApp's servers, and the
+// recipient downloads it from there with the same key.
+//
+// The input is cloned, so the original event message is never mutated.
+func relayViewOnceMedia(media vvMedia) *waProto.Message {
+	if media.img != nil {
+		img := proto.Clone(media.img).(*waProto.ImageMessage)
+		img.ViewOnce = proto.Bool(false)
+		return &waProto.Message{ImageMessage: img}
+	}
+	if media.vid != nil {
+		vid := proto.Clone(media.vid).(*waProto.VideoMessage)
+		vid.ViewOnce = proto.Bool(false)
+		return &waProto.Message{VideoMessage: vid}
+	}
+	if media.aud != nil {
+		aud := proto.Clone(media.aud).(*waProto.AudioMessage)
+		aud.ViewOnce = proto.Bool(false)
+		return &waProto.Message{AudioMessage: aud}
+	}
+	return nil
+}
+
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	media, ok := detectViewOnceFromEvent(evt)
 	if !ok {
@@ -289,6 +321,22 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
+	// 1. Relay the original media proto with viewOnce stripped — no
+	// download, no upload. This is the reference bot's approach and
+	// works even when this device cannot download the media itself.
+	if relayed := relayViewOnceMedia(media); relayed != nil {
+		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
+			ID:      client.GenerateMessageID(),
+			Timeout: sendTimeout,
+		})
+		if err == nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] relayed view-once to %s\n", dest)
+			return
+		}
+		fmt.Fprintf(os.Stderr, "[AntiVV] relay failed (%v), falling back to download+upload\n", err)
+	}
+	// 2. Fallback: download the media and re-upload it as a normal
+	// media message. This needs the direct path / media key.
 	if !vvMediaHasDownloadInfo(media) {
 		// WhatsApp did not give this device the media key / direct
 		// path — this happens for a view-once sent from this same
