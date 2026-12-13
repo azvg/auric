@@ -321,6 +321,14 @@ func main() {
 	clientLog := waLog.Stdout("Client", "ERROR", true)
 	client := whatsmeow.NewClient(deviceStore, clientLog)
 	client.UseRetryMessageStore = true
+	// Ask the phone to resend messages this device missed. This is
+	// what makes view-once work: WhatsApp sends a view-once to a linked
+	// device as <unavailable type="view_once"> instead of the photo, and
+	// Baileys-style bots get it by asking the phone to resend it.
+	// whatsmeow leaves this off by default, and its own unavailable
+	// handler deliberately skips view-once, so Auric requests it
+	// explicitly in HandleUnavailableViewOnce.
+	client.AutomaticMessageRerequestFromPhone = true
 	client.AddEventHandler(plugins.NewHandler(client))
 	client.AddEventHandler(newConnectionWatcher().HandleEvent)
 

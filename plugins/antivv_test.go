@@ -216,6 +216,21 @@ func TestAntiVVStorage(t *testing.T) {
 	}
 }
 
+func TestShouldRequestViewOnce(t *testing.T) {
+	if shouldRequestViewOnce("") {
+		t.Fatalf("expected no request for an empty message id")
+	}
+	if !shouldRequestViewOnce("TESTVVREQ1") {
+		t.Fatalf("expected the first request for a message to be allowed")
+	}
+	if shouldRequestViewOnce("TESTVVREQ1") {
+		t.Fatalf("expected a repeated request for the same message to be blocked")
+	}
+	if !shouldRequestViewOnce("TESTVVREQ2") {
+		t.Fatalf("expected a request for a different message to be allowed")
+	}
+}
+
 func TestRelayViewOnceMedia(t *testing.T) {
 	img := &waProto.ImageMessage{
 		ViewOnce:   proto.Bool(true),

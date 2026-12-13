@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
@@ -294,18 +295,46 @@ func relayViewOnceMedia(media vvMedia) *waProto.Message {
 	return nil
 }
 
+// requestedViewOnceIDs remembers which unavailable view-once messages
+// we already asked the phone to resend, so a repeated <unavailable>
+// node for the same message does not spam the phone with requests.
+var requestedViewOnceIDs = map[types.MessageID]bool{}
+var requestedViewOnceMu sync.Mutex
+
+func shouldRequestViewOnce(id types.MessageID) bool {
+	if id == "" {
+		return false
+	}
+	requestedViewOnceMu.Lock()
+	defer requestedViewOnceMu.Unlock()
+	if requestedViewOnceIDs[id] {
+		return false
+	}
+	requestedViewOnceIDs[id] = true
+	if len(requestedViewOnceIDs) > 1000 {
+		requestedViewOnceIDs = map[types.MessageID]bool{id: true}
+	}
+	return true
+}
+
 // HandleUnavailableViewOnce is called when WhatsApp sends an
 // <unavailable> node instead of a message. For view-once, WhatsApp
 // sends <unavailable type="view_once"> to linked devices — the media is
-// only delivered to the primary phone, and whatsmeow deliberately does
-// not even ask the phone for it. So the bot never receives the photo at
-// all: there is no proto to relay and nothing to download, which is why
-// antivv can stay completely silent for a view-once sent in a group
-// where the bot is a linked device of the sender's own account.
+// only delivered to the primary phone.
 //
-// Tell the chat, so the user sees why nothing was forwarded instead of
-// thinking the bot ignored the message. If antivv is off for the chat,
-// stay silent.
+// This is the exact place Baileys and whatsmeow differ, and why the
+// user saw "Baileys working, whatsmeow not": Baileys asks the phone to
+// resend an unavailable message, and the phone re-sends the ciphertext
+// (the media key travels in it, so the bot can then download/relay
+// it). whatsmeow deliberately skips that request for view-once, and
+// Auric had AutomaticMessageRerequestFromPhone off by default, so the
+// bot never got the photo at all.
+//
+// So do what Baileys does: ask the phone to resend it, via
+// DangerousInternals().ImmediateRequestMessageFromPhone. When the
+// phone re-sends it, whatsmeow dispatches it as a normal message and
+// handleAntiVV relays it. Tell the chat we are asking, so the user
+// sees the bot is working on it instead of staying silent.
 func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.UndecryptableMessage) {
 	if evt.UnavailableType != events.UnavailableTypeViewOnce {
 		return
@@ -315,12 +344,15 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 	if mode == "off" {
 		return
 	}
-	fmt.Fprintf(os.Stderr, "[AntiVV] view-once arrived as <unavailable> in %s (linked device gets no media)\n", chat)
+	fmt.Fprintf(os.Stderr, "[AntiVV] view-once arrived as <unavailable> in %s, requesting it from the phone\n", chat)
+	if shouldRequestViewOnce(evt.Info.ID) {
+		client.DangerousInternals().ImmediateRequestMessageFromPhone(context.Background(), &evt.Info)
+	}
 	id := client.GenerateMessageID()
 	enqueueSend(sendTask{
 		client: client,
 		to:     chat,
-		msg: &waProto.Message{Conversation: proto.String("AntiVV: a view-once was sent here, but WhatsApp didn't deliver it to this device — linked devices can't receive view-once media. Run the bot on its own number (a separate account in this group) for antivv to work.")},
+		msg: &waProto.Message{Conversation: proto.String("AntiVV: that view-once wasn't delivered to this device — asking your phone to resend it, like Baileys does. If nothing arrives, your phone didn't resend it.")},
 		id:     id,
 	})
 }
