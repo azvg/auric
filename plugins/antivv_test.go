@@ -49,20 +49,6 @@ func TestAntiVVContextInfo(t *testing.T) {
 	}
 }
 
-func TestAntiVVHeader(t *testing.T) {
-	evt := &events.Message{}
-	evt.Info.PushName = "zaelix"
-	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
-	if got := antiVVHeader(evt); got != "*View-once*\n👤 @~zaelix" {
-		t.Fatalf("expected push-name header, got %q", got)
-	}
-
-	evt.Info.PushName = ""
-	if got := antiVVHeader(evt); got != "*View-once*\n👤 @923001234567" {
-		t.Fatalf("expected number header, got %q", got)
-	}
-}
-
 func TestExtractViewOnceMedia(t *testing.T) {
 	cases := []struct {
 		name string

@@ -272,26 +272,6 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 	})
 }
 
-// antiVVHeader is the "upper part" of a revealed view-once, exactly
-// like the anti-delete posts (*Deleted Message* / 👤 @sender): a bold
-// heading and the sender. Anti-delete sends this as its own text
-// message first (for audio/sticker), then the media below it —
-// handleAntiVV does the same, so the header sits above the view-once
-// instead of inside its caption.
-func antiVVHeader(evt *events.Message) string {
-	if name := evt.Info.PushName; name != "" {
-		return "*View-once*\n👤 @~" + name
-	}
-	num := evt.Info.Sender.User
-	if num == "" {
-		num = evt.Info.SenderAlt.User
-	}
-	if num != "" {
-		return "*View-once*\n👤 @" + num
-	}
-	return "*View-once*\n👤 " + evt.Info.Sender.String()
-}
-
 // quoteParticipant returns the identity WhatsApp should show for the
 // original sender in the quote: the phone-number JID when the sender
 // arrived as a LID (SenderAlt), otherwise the sender JID itself. A LID
@@ -366,18 +346,12 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	// Save it in VV first, then send it right away — so the data is
 	// kept even if the send below fails, and .vv can open it.
 	saveVV(evt.Info.ID, evt.Message, media)
-	header := antiVVHeader(evt)
 	// 1. Relay the original media proto with viewOnce stripped — no
 	// download, no upload. This is the reference bot's approach and
 	// works even when this device cannot download the media itself.
-	// Like a deleted-message post: the header text first, then the
-	// view-once media below it as a reply to the original — tap the
-	// quote to jump to the original message, like replying privately.
+	// Sent as a reply to the original — tap the quote to jump to the
+	// original message, like replying privately.
 	if relayed := relayViewOnceMedia(media); relayed != nil {
-		client.SendMessage(context.Background(), dest, &waProto.Message{Conversation: proto.String(header)}, whatsmeow.SendRequestExtra{
-			ID:      client.GenerateMessageID(),
-			Timeout: sendTimeout,
-		})
 		setMediaContextInfo(relayed, antiVVContextInfo(evt))
 		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
 			ID:      client.GenerateMessageID(),
@@ -415,14 +389,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		notifyAntiVVFailure(client, dest, err.Error())
 		return
 	}
-	// Header text first, then the view-once media below it as a reply
-	// to the original — like a deleted-message post.
-	enqueueSend(sendTask{
-		client: client,
-		to:     dest,
-		msg:    &waProto.Message{Conversation: proto.String(header)},
-		id:     client.GenerateMessageID(),
-	})
 	setMediaContextInfo(rebuilt, antiVVContextInfo(evt))
 	id := client.GenerateMessageID()
 	if !enqueueSend(sendTask{
