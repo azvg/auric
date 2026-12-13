@@ -9,7 +9,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unsafe"
 
 	"go.mau.fi/whatsmeow"
 	waBinary "go.mau.fi/whatsmeow/binary"
@@ -164,18 +163,14 @@ func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto
 	statusReactMu.Lock()
 	defer statusReactMu.Unlock()
 	ownID := client.Store.ID.ToNonAD()
-	mode := types.AddressingModePN
 	if poster.Server == types.HiddenUserServer {
 		ownID = client.DangerousInternals().GetOwnLID().ToNonAD()
-		mode = types.AddressingModeLID
 	}
 	send := reflect.ValueOf(client.DangerousInternals()).MethodByName("SendGroup")
 	if !send.IsValid() {
 		return "", fmt.Errorf("SendGroup unavailable")
 	}
 	extra := reflect.New(send.Type().In(7)).Elem()
-	modeField := extra.FieldByName("addressingMode")
-	reflect.NewAt(modeField.Type(), unsafe.Pointer(modeField.UnsafeAddr())).Elem().Set(reflect.ValueOf(mode))
 	var ctx context.Context = context.Background()
 	id := client.GenerateMessageID()
 	respChan := client.DangerousInternals().WaitResponse(id)
