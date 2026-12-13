@@ -294,6 +294,37 @@ func relayViewOnceMedia(media vvMedia) *waProto.Message {
 	return nil
 }
 
+// HandleUnavailableViewOnce is called when WhatsApp sends an
+// <unavailable> node instead of a message. For view-once, WhatsApp
+// sends <unavailable type="view_once"> to linked devices — the media is
+// only delivered to the primary phone, and whatsmeow deliberately does
+// not even ask the phone for it. So the bot never receives the photo at
+// all: there is no proto to relay and nothing to download, which is why
+// antivv can stay completely silent for a view-once sent in a group
+// where the bot is a linked device of the sender's own account.
+//
+// Tell the chat, so the user sees why nothing was forwarded instead of
+// thinking the bot ignored the message. If antivv is off for the chat,
+// stay silent.
+func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.UndecryptableMessage) {
+	if evt.UnavailableType != events.UnavailableTypeViewOnce {
+		return
+	}
+	chat := evt.Info.Chat
+	mode := getAntiVV(antiVVChatKey(chat))
+	if mode == "off" {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "[AntiVV] view-once arrived as <unavailable> in %s (linked device gets no media)\n", chat)
+	id := client.GenerateMessageID()
+	enqueueSend(sendTask{
+		client: client,
+		to:     chat,
+		msg: &waProto.Message{Conversation: proto.String("AntiVV: a view-once was sent here, but WhatsApp didn't deliver it to this device — linked devices can't receive view-once media. Run the bot on its own number (a separate account in this group) for antivv to work.")},
+		id:     id,
+	})
+}
+
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	media, ok := detectViewOnceFromEvent(evt)
 	if !ok {
@@ -321,6 +352,16 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
+	// Temporary diagnostic, so the next test shows in the chat whether
+	// the bot saw the view-once and what it tried. Remove once antivv
+	// is confirmed working.
+	diagID := client.GenerateMessageID()
+	enqueueSend(sendTask{
+		client: client,
+		to:     dest,
+		msg:    &waProto.Message{Conversation: proto.String(fmt.Sprintf("AntiVV debug: saw a view-once %s, mode=%s, relaying…", vvMediaKind(media), mode))},
+		id:     diagID,
+	})
 	// 1. Relay the original media proto with viewOnce stripped — no
 	// download, no upload. This is the reference bot's approach and
 	// works even when this device cannot download the media itself.

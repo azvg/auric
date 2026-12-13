@@ -45,6 +45,8 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 			safeGo(func() { HandleWelcomeGoodbye(client, v) })
 			safeGo(func() { HandleAntifakeJoin(client, v) })
 			safeGo(func() { HandleMsgsLeaveCleanup(client, v) })
+		case *events.UndecryptableMessage:
+			safeGo(func() { HandleUnavailableViewOnce(client, v) })
 		case *events.Message:
 			safeGo(func() { SaveUser(v) })
 			safeGo(func() { CacheMessage(v) })
