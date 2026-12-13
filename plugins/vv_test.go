@@ -9,6 +9,36 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+func TestVVVariableSaveAndGet(t *testing.T) {
+	evt := testViewOnceEvent("TESTVVVAR1")
+	media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce)
+	if !ok {
+		t.Fatal("expected view-once media in the test event")
+	}
+	saveVV(evt.Info.ID, evt.Message, media)
+
+	msg, got, ok := getVV("TESTVVVAR1")
+	if !ok || msg == nil || got.img == nil {
+		t.Fatal("expected the saved view-once to be in VV")
+	}
+	if got.img.GetDirectPath() != "test-direct-path" {
+		t.Fatalf("expected saved direct path, got %q", got.img.GetDirectPath())
+	}
+	if _, _, ok := getVV("TESTVVVARMISSING"); ok {
+		t.Fatal("expected no VV entry for a missing id")
+	}
+
+	// saveIncomingVV only saves real view-once messages.
+	plain := &events.Message{
+		Message: &waProto.Message{Conversation: proto.String("hello")},
+	}
+	plain.Info.ID = "TESTVVVARPLAIN"
+	saveIncomingVV(plain)
+	if _, _, ok := getVV("TESTVVVARPLAIN"); ok {
+		t.Fatal("expected a plain message not to be saved in VV")
+	}
+}
+
 func TestResolveRevealMediaWithKey(t *testing.T) {
 	setupNotesTestDB(t)
 

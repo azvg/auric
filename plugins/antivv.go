@@ -405,6 +405,9 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
+	// Save it in VV first, then send it right away — so the data is
+	// kept even if the send below fails, and .vv / .rvv can open it.
+	saveVV(evt.Info.ID, evt.Message, media)
 	// Temporary diagnostic, so the next test shows in the chat whether
 	// the bot saw the view-once and what it tried. Remove once antivv
 	// is confirmed working.

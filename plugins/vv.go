@@ -118,6 +118,10 @@ func lookupCachedMessage(id string) *waProto.Message {
 }
 
 func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
+	// VV first: the full data saved the moment the view-once arrived.
+	if _, media, ok := getVV(stanzaID); ok {
+		return media, true
+	}
 	if cached := lookupCachedMessage(stanzaID); cached != nil {
 		if media, ok := extractViewOnceMedia(cached, false); ok {
 			return media, true
