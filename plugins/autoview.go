@@ -9,6 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unsafe"
 
 	"go.mau.fi/whatsmeow"
 	waBinary "go.mau.fi/whatsmeow/binary"
@@ -163,11 +164,18 @@ func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto
 	statusReactMu.Lock()
 	defer statusReactMu.Unlock()
 	ownID := client.Store.ID.ToNonAD()
+	mode := types.AddressingModePN
+	if poster.Server == types.HiddenUserServer {
+		ownID = client.DangerousInternals().GetOwnLID().ToNonAD()
+		mode = types.AddressingModeLID
+	}
 	send := reflect.ValueOf(client.DangerousInternals()).MethodByName("SendGroup")
 	if !send.IsValid() {
 		return "", fmt.Errorf("SendGroup unavailable")
 	}
 	extra := reflect.New(send.Type().In(7)).Elem()
+	modeField := extra.FieldByName("addressingMode")
+	reflect.NewAt(modeField.Type(), unsafe.Pointer(modeField.UnsafeAddr())).Elem().Set(reflect.ValueOf(mode))
 	var ctx context.Context = context.Background()
 	id := client.GenerateMessageID()
 	respChan := client.DangerousInternals().WaitResponse(id)
@@ -175,7 +183,7 @@ func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto
 		reflect.ValueOf(&ctx).Elem(),
 		reflect.ValueOf(ownID),
 		reflect.ValueOf(types.StatusBroadcastJID),
-		reflect.ValueOf([]types.JID{poster, ownID}),
+		reflect.ValueOf([]types.JID{poster.ToNonAD(), ownID}),
 		reflect.ValueOf(id),
 		reflect.ValueOf(msg),
 		reflect.ValueOf(&whatsmeow.MessageDebugTimings{}),
@@ -251,21 +259,17 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 
 	if len(statusViewEmojis) > 0 {
 		poster := evt.Info.Sender
-		listPoster := poster
-		if alt := evt.Info.SenderAlt; alt.User != "" && alt.Server == types.DefaultUserServer {
-			listPoster = alt
-		}
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
-		ack, err := sendStatusReaction(client, listPoster.ToNonAD(), reactMsg)
+		ack, err := sendStatusReaction(client, poster, reactMsg)
 		result := ack
 		if err != nil {
 			result = err.Error()
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
 		}
 		if client.Store.ID != nil {
-			debug := fmt.Sprintf("Status react debug\nposter: %s\nsendto: %s\nemoji: %s\nresult: %s", poster.String(), listPoster.String(), emoji, result)
+			debug := fmt.Sprintf("Status react debug\nposter: %s\nemoji: %s\nresult: %s", poster.String(), emoji, result)
 			client.SendMessage(context.Background(), client.Store.ID.ToNonAD(), &waProto.Message{Conversation: proto.String(debug)})
 		}
 	}
