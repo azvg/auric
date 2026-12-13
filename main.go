@@ -14,7 +14,19 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"auric/plugins"
+	"auric/plugins/core"
+	"auric/plugins/group"
+	"auric/plugins/owner"
+
+	_ "auric/plugins/ai"
+	_ "auric/plugins/download"
+	_ "auric/plugins/ext"
+	_ "auric/plugins/games"
+	_ "auric/plugins/media"
+	_ "auric/plugins/misc"
+	_ "auric/plugins/search"
+	_ "auric/plugins/sticker"
+	_ "auric/plugins/utility"
 	"auric/store"
 	"auric/store/sqlstore"
 
@@ -118,9 +130,9 @@ func shortDBAddr(dialect, addr string) string {
 func printSessionSummary(phone, dialect, dbAddr string) {
 	fmt.Print(bannerTop())
 	fmt.Print(bannerLine("  ✓ Connected as " + phone))
-	fmt.Print(bannerLine("  Mode: " + string(plugins.BotSettings.GetMode()) +
-		"   Prefix: " + strings.Join(plugins.BotSettings.GetPrefixes(), " ") +
-		"   Lang: " + plugins.BotSettings.GetLanguage()))
+	fmt.Print(bannerLine("  Mode: " + string(core.BotSettings.GetMode()) +
+		"   Prefix: " + strings.Join(core.BotSettings.GetPrefixes(), " ") +
+		"   Lang: " + core.BotSettings.GetLanguage()))
 	fmt.Print(bannerLine("  Database: " + shortDBAddr(dialect, dbAddr)))
 	fmt.Print(bannerLine("  Listening — press Ctrl+C to stop."))
 	fmt.Print(bannerBottom())
@@ -235,21 +247,21 @@ func sendStartMessage(client *whatsmeow.Client, OwnerPhone string) {
 	if err != nil {
 		return
 	}
-	prefix := strings.Join(plugins.BotSettings.GetPrefixes(), " ")
+	prefix := strings.Join(core.BotSettings.GetPrefixes(), " ")
 	lines := []string{
-		plugins.T().StartMessage,
+		core.T().StartMessage,
 		"",
 		fancyRow("ᴠᴇʀsɪᴏɴ", version),
-		fancyRow("ᴍᴏᴅᴇ", string(plugins.BotSettings.GetMode())),
+		fancyRow("ᴍᴏᴅᴇ", string(core.BotSettings.GetMode())),
 		fancyRow("ᴘʀᴇғɪx", prefix),
-		fancyRow("ʟᴀɴɢᴜᴀɢᴇ", plugins.BotSettings.GetLanguage()),
-		fancyRow("ᴄᴏᴍᴍᴀɴᴅs", fmt.Sprintf("%d", plugins.CommandCount())),
+		fancyRow("ʟᴀɴɢᴜᴀɢᴇ", core.BotSettings.GetLanguage()),
+		fancyRow("ᴄᴏᴍᴍᴀɴᴅs", fmt.Sprintf("%d", core.CommandCount())),
 		"",
-		fancyRow("ᴀʟᴡᴀʏs ᴏɴʟɪɴᴇ", boolEmoji(plugins.BotSettings.AlwaysOnline)),
-		fancyRow("ᴀᴜᴛᴏ sᴛᴀᴛᴜs ᴠɪᴇᴡ", boolEmoji(plugins.BotSettings.AutoStatusView)),
-		fancyRow("ᴀɴᴛɪ ᴅᴇʟᴇᴛᴇ ᴍsɢs", boolEmoji(plugins.GetAntiDeleteEnabled())),
-		fancyRow("ᴀᴜᴛᴏ ʀᴇᴊᴇᴄᴛ ᴄᴀʟʟs", boolEmoji(plugins.BotSettings.CallReject)),
-		fancyRow("ᴀᴜᴛᴏ ʀᴇᴀᴅ ᴍsɢs", boolEmoji(plugins.GetAutoReadEnabled())),
+		fancyRow("ᴀʟᴡᴀʏs ᴏɴʟɪɴᴇ", boolEmoji(core.BotSettings.AlwaysOnline)),
+		fancyRow("ᴀᴜᴛᴏ sᴛᴀᴛᴜs ᴠɪᴇᴡ", boolEmoji(core.BotSettings.AutoStatusView)),
+		fancyRow("ᴀɴᴛɪ ᴅᴇʟᴇᴛᴇ ᴍsɢs", boolEmoji(owner.GetAntiDeleteEnabled())),
+		fancyRow("ᴀᴜᴛᴏ ʀᴇᴊᴇᴄᴛ ᴄᴀʟʟs", boolEmoji(core.BotSettings.CallReject)),
+		fancyRow("ᴀᴜᴛᴏ ʀᴇᴀᴅ ᴍsɢs", boolEmoji(core.GetAutoReadEnabled())),
 	}
 	if _, err := client.SendMessage(context.Background(), jid, &waProto.Message{
 		Conversation: proto.String(strings.Join(lines, "\n")),
@@ -260,7 +272,7 @@ func sendStartMessage(client *whatsmeow.Client, OwnerPhone string) {
 
 func main() {
 	loadEnv()
-	plugins.InitDLCookie()
+	core.InitDLCookie()
 
 	flag.Usage = printHelp
 	helpFlag := flag.Bool("help", false, "")
@@ -309,11 +321,11 @@ func main() {
 		panic(err)
 	}
 
-	if err := plugins.InitDB(container.DB(), dialect); err != nil {
+	if err := core.InitDB(container.DB(), dialect); err != nil {
 		panic(fmt.Errorf("settings db init: %w", err))
 	}
 
-	plugins.InitLIDStore(container.LIDMap, "")
+	core.InitLIDStore(container.LIDMap, "")
 
 	deviceStore, err := getDevice(ctx, container, *phoneArg)
 	if err != nil {
@@ -330,7 +342,7 @@ func main() {
 	client.UseRetryMessageStore = true
 
 	client.AutomaticMessageRerequestFromPhone = true
-	client.AddEventHandler(plugins.NewHandler(client))
+	client.AddEventHandler(core.NewHandler(client))
 	client.AddEventHandler(newConnectionWatcher().HandleEvent)
 
 	if err := container.LIDMap.FillCache(ctx); err != nil {
@@ -338,8 +350,8 @@ func main() {
 	}
 
 	sourceDir = resolveSourceDir()
-	plugins.InitSourceDir(sourceDir)
-	plugins.SetRestartFunc(func() {
+	owner.InitSourceDir(sourceDir)
+	owner.SetRestartFunc(func() {
 		client.Disconnect()
 		exe, _ := os.Executable()
 		exe, _ = filepath.EvalSymlinks(exe)
@@ -400,28 +412,28 @@ func main() {
 
 func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dialect, dbAddr string) {
 	OwnerPhone := strings.SplitN(client.Store.ID.User, ".", 2)[0]
-	plugins.InitLIDStore(container.LIDMap, OwnerPhone)
-	if err := plugins.InitSettings(OwnerPhone); err != nil {
+	core.InitLIDStore(container.LIDMap, OwnerPhone)
+	if err := core.InitSettings(OwnerPhone); err != nil {
 		panic(fmt.Errorf("settings load: %w", err))
 	}
-	plugins.StartSchedulers()
-	plugins.BootstrapOwnerSudoers()
-	plugins.ApplyEnvDefaults()
+	group.StartSchedulers()
+	core.BootstrapOwnerSudoers()
+	core.ApplyEnvDefaults()
 
-	if plugins.BotSettings.AlwaysOnline {
-		plugins.StartOnlineLoop(client)
+	if core.BotSettings.AlwaysOnline {
+		owner.StartOnlineLoop(client)
 	}
-	if plugins.BotSettings.AutoStatusView {
-		plugins.SetAutoViewStatus(true)
+	if core.BotSettings.AutoStatusView {
+		core.SetAutoViewStatus(true)
 	}
-	if plugins.BotSettings.CallReject {
-		plugins.SetCallReject(true)
+	if core.BotSettings.CallReject {
+		core.SetCallReject(true)
 	}
-	if plugins.BotSettings.AntiDelete {
-		plugins.SetAntiDeleteEnabled(true)
+	if core.BotSettings.AntiDelete {
+		owner.SetAntiDeleteEnabled(true)
 	}
-	if plugins.BotSettings.AutoRead {
-		plugins.SetAutoReadEnabled(true)
+	if core.BotSettings.AutoRead {
+		core.SetAutoReadEnabled(true)
 	}
 
 	go sendStartMessage(client, OwnerPhone)
