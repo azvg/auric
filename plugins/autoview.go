@@ -182,10 +182,14 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 	client.MarkRead(context.Background(), []types.MessageID{evt.Info.ID}, time.Now(), evt.Info.Chat, evt.Info.Sender, types.ReceiptTypeRead)
 
 	if len(statusViewEmojis) > 0 {
+		poster := evt.Info.Sender
+		if alt := evt.Info.SenderAlt; alt.User != "" && alt.Server == types.DefaultUserServer {
+			poster = alt
+		}
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
-		reactMsg := client.BuildReaction(evt.Info.Chat, evt.Info.Sender, evt.Info.ID, emoji)
-		if _, err := client.SendMessage(context.Background(), evt.Info.Sender, reactMsg); err != nil {
+		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
+		if _, err := client.SendMessage(context.Background(), poster, reactMsg); err != nil {
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
 		}
 	}
