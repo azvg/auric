@@ -9,6 +9,46 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+func TestAntiVVContextInfo(t *testing.T) {
+	evt := &events.Message{
+		Message: &waProto.Message{
+			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
+		},
+		RawMessage: wrapViewOnce(&waProto.Message{
+			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
+		}),
+	}
+	evt.Info.ID = "TESTVVCTX1"
+	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
+	evt.Info.Chat = types.NewJID("120363011111111111", types.GroupServer)
+
+	ci := antiVVContextInfo(evt)
+	if ci.GetStanzaID() != "TESTVVCTX1" {
+		t.Fatalf("expected the original message id, got %q", ci.GetStanzaID())
+	}
+	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
+		t.Fatalf("expected the original sender, got %q", ci.GetParticipant())
+	}
+	if ci.GetRemoteJID() != "120363011111111111@g.us" {
+		t.Fatalf("expected the original chat so the quote jumps to it, got %q", ci.GetRemoteJID())
+	}
+	if ci.GetQuotedMessage() != evt.RawMessage {
+		t.Fatal("expected the original message quoted, so its view-once clock icon shows")
+	}
+	if ci.GetIsForwarded() || ci.GetForwardingScore() != 0 {
+		t.Fatal("expected no forward marking — the revealed media is a reply, not a forward")
+	}
+
+	// Sender arrived as a LID: the quote must use the phone number so
+	// WhatsApp shows the contact name, not "@<push name>".
+	evt.Info.Sender = types.NewJID("123456789012345", types.HiddenUserServer)
+	evt.Info.SenderAlt = types.NewJID("923001234567", types.DefaultUserServer)
+	ci = antiVVContextInfo(evt)
+	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
+		t.Fatalf("expected the phone number as quoted participant for a LID sender, got %q", ci.GetParticipant())
+	}
+}
+
 func TestAntiVVHeader(t *testing.T) {
 	evt := &events.Message{}
 	evt.Info.PushName = "zaelix"
