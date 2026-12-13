@@ -9,53 +9,42 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestForwardMediaMessage(t *testing.T) {
-	media := vvMedia{img: &waProto.ImageMessage{
-		ViewOnce:  proto.Bool(true),
-		Mimetype:  proto.String("image/jpeg"),
-		Caption:   proto.String("hello"),
-		MediaKey:  []byte("test-media-key-12345678901234"),
-		DirectPath: proto.String("test-direct-path"),
-	}}
-	evt := &events.Message{
-		Message: &waProto.Message{
-			ImageMessage: &waProto.ImageMessage{ViewOnce: proto.Bool(true)},
-		},
-	}
-	evt.Info.ID = "TESTVVFWD1"
+func TestAntiVVHeader(t *testing.T) {
+	evt := &events.Message{}
+	evt.Info.PushName = "zaelix"
 	evt.Info.Sender = types.NewJID("923001234567", types.DefaultUserServer)
-	evt.Info.PushName = "Ayaz"
+	if got := antiVVHeader(evt); got != "*View-once*\n👤 @~zaelix" {
+		t.Fatalf("expected push-name header, got %q", got)
+	}
 
-	relayed := relayViewOnceMedia(media)
-	if relayed == nil {
-		t.Fatal("expected relayed media, got nil")
+	evt.Info.PushName = ""
+	if got := antiVVHeader(evt); got != "*View-once*\n👤 @923001234567" {
+		t.Fatalf("expected number header, got %q", got)
 	}
-	fwd := forwardMediaMessage(relayed, evt)
-	img := fwd.GetImageMessage()
-	if img == nil {
-		t.Fatal("expected image message after forward, got none")
+}
+
+func TestSetAntiVVCaption(t *testing.T) {
+	header := "*View-once*\n👤 @~zaelix"
+
+	img := &waProto.Message{ImageMessage: &waProto.ImageMessage{Caption: proto.String("hello")}}
+	setAntiVVCaption(img, header)
+	if img.GetImageMessage().GetCaption() != header+"\nhello" {
+		t.Fatalf("expected header above the original caption, got %q", img.GetImageMessage().GetCaption())
 	}
-	if img.GetViewOnce() {
-		t.Fatal("expected viewOnce stripped on the forwarded media")
+
+	vid := &waProto.Message{VideoMessage: &waProto.VideoMessage{}}
+	setAntiVVCaption(vid, header)
+	if vid.GetVideoMessage().GetCaption() != header {
+		t.Fatalf("expected header as the caption, got %q", vid.GetVideoMessage().GetCaption())
 	}
-	ci := img.GetContextInfo()
-	if ci == nil || !ci.GetIsForwarded() || ci.GetForwardingScore() != 1 {
-		t.Fatal("expected the forwarded media to be marked forwarded")
+
+	aud := &waProto.Message{AudioMessage: &waProto.AudioMessage{}}
+	setAntiVVCaption(aud, header)
+	if aud.GetAudioMessage() == nil {
+		t.Fatal("expected audio message untouched")
 	}
-	if ci.GetParticipant() != "923001234567@s.whatsapp.net" {
-		t.Fatalf("expected the original sender as quoted participant, got %q", ci.GetParticipant())
-	}
-	if ci.GetStanzaID() != "TESTVVFWD1" {
-		t.Fatalf("expected the original message id as quoted stanza, got %q", ci.GetStanzaID())
-	}
-	if ci.GetQuotedMessage() == nil {
-		t.Fatal("expected the original message quoted on the forward")
-	}
-	if ci.GetQuotedMessage().GetImageMessage().GetViewOnce() {
-		t.Fatal("expected viewOnce stripped from the quoted copy so its thumbnail is kept")
-	}
-	if img.GetCaption() != "hello" {
-		t.Fatalf("expected the original caption kept, got %q", img.GetCaption())
+	if aud.GetAudioMessage().ContextInfo != nil {
+		t.Fatal("expected no forward marking on the audio message")
 	}
 }
 
