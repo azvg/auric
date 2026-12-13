@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
@@ -155,31 +156,68 @@ func init() {
 
 var statusReactMu sync.Mutex
 
-func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto.Message) error {
+func sendStatusReaction(client *whatsmeow.Client, poster types.JID, msg *waProto.Message) (string, error) {
 	if client.Store.ID == nil {
-		return fmt.Errorf("not logged in")
+		return "", fmt.Errorf("not logged in")
 	}
 	statusReactMu.Lock()
 	defer statusReactMu.Unlock()
 	ownID := client.Store.ID.ToNonAD()
 	send := reflect.ValueOf(client.DangerousInternals()).MethodByName("SendGroup")
 	if !send.IsValid() {
-		return fmt.Errorf("SendGroup unavailable")
+		return "", fmt.Errorf("SendGroup unavailable")
 	}
 	extra := reflect.New(send.Type().In(7)).Elem()
 	var ctx context.Context = context.Background()
+	id := client.GenerateMessageID()
+	respChan := client.DangerousInternals().WaitResponse(id)
 	out := send.Call([]reflect.Value{
 		reflect.ValueOf(&ctx).Elem(),
 		reflect.ValueOf(ownID),
 		reflect.ValueOf(types.StatusBroadcastJID),
 		reflect.ValueOf([]types.JID{poster, ownID}),
-		reflect.ValueOf(client.GenerateMessageID()),
+		reflect.ValueOf(id),
 		reflect.ValueOf(msg),
 		reflect.ValueOf(&whatsmeow.MessageDebugTimings{}),
 		extra,
 	})
-	err, _ := out[2].Interface().(error)
-	return err
+	phash, _ := out[0].Interface().(string)
+	if err, _ := out[2].Interface().(error); err != nil {
+		client.DangerousInternals().CancelResponse(id, respChan)
+		return "", err
+	}
+	select {
+	case respNode := <-respChan:
+		return describeAck(respNode, phash), nil
+	case <-time.After(20 * time.Second):
+		client.DangerousInternals().CancelResponse(id, respChan)
+		return "ack timeout", nil
+	}
+}
+
+func describeAck(node *waBinary.Node, sentPHash string) string {
+	if node == nil {
+		return "ack nil"
+	}
+	ag := node.AttrGetter()
+	info := "ack tag=" + node.Tag
+	if code := ag.Int("error"); code != 0 {
+		info += fmt.Sprintf(" error=%d", code)
+	}
+	if errNode, ok := node.GetOptionalChildByTag("error"); ok {
+		eag := errNode.AttrGetter()
+		info += fmt.Sprintf(" errnode code=%s text=%s", eag.OptionalString("code"), eag.OptionalString("text"))
+	}
+	ackPHash := ag.OptionalString("phash")
+	switch {
+	case ackPHash == "":
+		info += " phash=none"
+	case ackPHash == sentPHash:
+		info += " phash=match"
+	default:
+		info += " phash=mismatch"
+	}
+	return info
 }
 
 func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
@@ -220,8 +258,8 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 		emojiIdx := time.Now().UnixNano() % int64(len(statusViewEmojis))
 		emoji := statusViewEmojis[emojiIdx]
 		reactMsg := client.BuildReaction(evt.Info.Chat, poster, evt.Info.ID, emoji)
-		err := sendStatusReaction(client, listPoster.ToNonAD(), reactMsg)
-		result := "ok"
+		ack, err := sendStatusReaction(client, listPoster.ToNonAD(), reactMsg)
+		result := ack
 		if err != nil {
 			result = err.Error()
 			fmt.Fprintf(os.Stderr, "[Status] react failed: %v\n", err)
