@@ -151,6 +151,19 @@ func vvMediaHasMediaKey(media vvMedia) bool {
 	}
 }
 
+// resolveVVDownload is the reference bot's .vv method, in Go:
+// download straight from the quoted message first — when you reply
+// to a view-once, the quote can carry the full media (media key,
+// direct path), and Baileys downloads from it directly. Only if that
+// copy is hollow (no media key) fall back to the copy saved when the
+// view-once arrived (VV, cache, vv_media).
+func resolveVVDownload(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
+	if media, ok := extractViewOnceMedia(quoted, false); ok && vvMediaHasMediaKey(media) {
+		return media, true
+	}
+	return resolveRevealMediaWithKey(quoted, stanzaID)
+}
+
 // resolveRevealMediaWithKey is the reference bot's .rvv method, in Go:
 // unwrap the quoted view-once, and if that copy has no media key, fall
 // back to the full message saved on receipt (in-memory cache, then the
@@ -188,7 +201,9 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	media, ok := resolveRevealMediaWithKey(ci.GetQuotedMessage(), ci.GetStanzaID())
+	// Reference .vv: download from the quoted message first, fall
+	// back to the copy saved on arrival (VV).
+	media, ok := resolveVVDownload(ci.GetQuotedMessage(), ci.GetStanzaID())
 	if !ok {
 		ctx.Reply(T().VVUnsupported)
 		return nil
@@ -208,10 +223,15 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
+	// Reference .vv sends the media back to the sender, not the group.
+	to := ctx.Event.Info.Sender
+	if to.User == "" {
+		to = ctx.Event.Info.Chat
+	}
 	id := ctx.Client.GenerateMessageID()
 	enqueueSend(sendTask{
 		client: ctx.Client,
-		to:     ctx.Event.Info.Chat,
+		to:     to,
 		msg:    msg,
 		id:     id,
 	})

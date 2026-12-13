@@ -1,6 +1,7 @@
 package plugins
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
@@ -36,6 +37,42 @@ func TestVVVariableSaveAndGet(t *testing.T) {
 	saveIncomingVV(plain)
 	if _, _, ok := getVV("TESTVVVARPLAIN"); ok {
 		t.Fatal("expected a plain message not to be saved in VV")
+	}
+}
+
+func TestResolveVVDownload(t *testing.T) {
+	setupNotesTestDB(t)
+
+	// Quoted copy with a key is used directly, like the reference .vv.
+	withKey := &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{
+			Mimetype: proto.String("image/jpeg"),
+			ViewOnce: proto.Bool(true),
+			MediaKey: []byte("quoted-media-key-1234567890"),
+		},
+	}
+	media, ok := resolveVVDownload(withKey, "TESTVVDOWNMISSING")
+	if !ok || media.img == nil || !bytes.Equal(media.img.GetMediaKey(), []byte("quoted-media-key-1234567890")) {
+		t.Fatal("expected the quoted media with a key to be used directly")
+	}
+
+	// Hollow quote falls back to the copy saved on arrival (VV).
+	evt := testViewOnceEvent("TESTVVDOWN1")
+	storeViewOnceMedia(evt)
+	hollow := &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{
+			Mimetype: proto.String("image/jpeg"),
+			ViewOnce: proto.Bool(true),
+		},
+	}
+	media, ok = resolveVVDownload(hollow, "TESTVVDOWN1")
+	if !ok || media.img == nil || media.img.GetDirectPath() != "test-direct-path" {
+		t.Fatal("expected the saved copy to be used for a hollow quote")
+	}
+
+	// Hollow quote and nothing saved: no copy at all.
+	if _, ok := resolveVVDownload(hollow, "TESTVVDOWNMISSING"); ok {
+		t.Fatal("expected no media for a hollow quote with no saved copy")
 	}
 }
 

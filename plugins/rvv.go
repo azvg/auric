@@ -38,7 +38,7 @@ func rvvCmd(ctx *Context) error {
 		return nil
 	}
 	stanzaID := ci.GetStanzaID()
-	media, ok := resolveRevealMediaWithKey(ci.GetQuotedMessage(), stanzaID)
+	media, ok := resolveVVDownload(ci.GetQuotedMessage(), stanzaID)
 	if !ok {
 		if _, err := ctx.ReplySync(T().RvvNoCopy); err != nil {
 			fmt.Fprintf(os.Stderr, "[RVV] reply failed: %v\n", err)
