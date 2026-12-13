@@ -237,6 +237,9 @@ type Strings struct {
 	AntigmWarnReason          string
 	AntigmKicked              string
 	AntigmReason              string
+	AntistatusEnabled         string
+	AntistatusDisabled        string
+	AntistatusStatus          string
 	AntichOn                  string
 	AntichOff                 string
 	AntichStatus              string
