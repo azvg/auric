@@ -21,6 +21,8 @@ import (
 	"github.com/joho/godotenv"
 	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
+	waWa6 "go.mau.fi/whatsmeow/proto/waWa6"
+	waStore "go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 	waLog "go.mau.fi/whatsmeow/util/log"
@@ -319,6 +321,17 @@ func main() {
 	}
 
 	clientLog := waLog.Stdout("Client", "ERROR", true)
+	// Android client identity, the Baileys trick for view-once: the
+	// server only sends the full view-once payload to mobile clients.
+	// As a Web/Desktop client it sends just <unavailable
+	// type="view_once">. Pairing stays as Web (the session is already
+	// registered), only the per-login user agent is Android — this is
+	// sent on every connect, so no re-pairing is needed. This is what
+	// makes .vv able to receive a view-once at all.
+	waStore.BaseClientPayload.UserAgent.Platform = waWa6.ClientPayload_UserAgent_ANDROID.Enum()
+	waStore.BaseClientPayload.UserAgent.OsVersion = proto.String("13")
+	waStore.BaseClientPayload.UserAgent.OsBuildNumber = proto.String("13")
+	waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
 	client := whatsmeow.NewClient(deviceStore, clientLog)
 	client.UseRetryMessageStore = true
 	client.AddEventHandler(plugins.NewHandler(client))
