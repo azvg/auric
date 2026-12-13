@@ -1,34 +1,26 @@
 ## WhatsApp MD Bot (Auric)
 
-A fast, feature-rich WhatsApp bot written in Go on top of
-[whatsmeow](https://github.com/tulir/whatsmeow) — group moderation, stickers,
-downloads, games, anti-view-once and more, in 11 languages. It runs as a
-single binary with SQLite or PostgreSQL storage.
+Auric is a fast WhatsApp bot written in Go using whatsmeow. It has group
+moderation stickers downloads games anti view once and a lot more in 11
+languages. It runs as a single binary with SQLite or PostgreSQL storage.
 
 ## Features
 
-- **Multi-Session** – pair and manage several linked devices from one install.
-- **Group Moderation** – anti-link, anti-spam, anti-word, warnings,
-  welcome/goodbye, promote/demote/kick and tagging.
-- **Anti-View-Once** – automatically reveal view-once photos and videos
-  (`.setvv`), or reveal one on demand (`.vv`).
-- **Anti-Delete** – resend messages deleted by others.
-- **Stickers** – create stickers from images and videos, import Telegram
-  sticker packs, custom pack name (`STICKER_PACKNAME`).
-- **Downloads** – songs and videos, Instagram reels and Android APKs.
-- **Games** – word chain (`.wcg`), random word (`.wrg`) and tic-tac-toe
-  (`.ttt`).
-- **Plugin System** – one file per feature in `plugins/`, easy to extend.
-- **Owner Tools** – sudo management, private/public mode, live settings and
-  variables (`.setvar`), full-size profile picture (`.fullpp`).
-- **Self-Update** – update to the latest version from chat with
-  `.update now`.
-- **Easy Deployment** – VPS, PC, Termux, Docker, Heroku, Railway or Render.
+- **Multi-Session** – run several WhatsApp accounts from one install
+- **Group Moderation** – anti link anti spam anti word warnings welcome and goodbye
+- **Anti View Once** – automatically reveal view once photos and videos
+- **Anti Delete** – resend messages deleted by others
+- **Stickers** – make stickers from images and videos and import Telegram packs
+- **Downloads** – songs videos Instagram reels and Android APKs
+- **Games** – word chain random word and tic tac toe
+- **Plugin System** – one file per feature so it is easy to extend
+- **Owner Tools** – sudo mode prefix live settings and full size profile picture
+- **Self Update** – update the bot from chat with `.update now`
+- **Easy Deployment** – VPS PC Termux Docker Heroku Railway or Render
 
 ## Supported Languages
 
-Set your preferred language with `BOT_LANG` in `.env`, or with `.lang` in
-chat.
+Set your language with `BOT_LANG` in `.env` or with `.lang` in chat
 
 | Code | Language |
 | --- | --- |
@@ -48,9 +40,9 @@ chat.
 
 ### 1. VPS or PC
 
-Requirements: **Go 1.26+** and Git.
+You need Go 1.26+ and Git
 
-**Clone & build:**
+Clone and build
 
 ```bash
 git clone https://github.com/azvg/auric.git
@@ -59,7 +51,7 @@ cp .env.example .env
 go build -o auric .
 ```
 
-**Configure `.env`:**
+Set up your `.env`
 
 ```env
 BOT_NUMBER=923001234567
@@ -70,16 +62,16 @@ BOT_MODE=private
 STICKER_PACKNAME=Auric,Auric
 ```
 
-**Run:**
+Run it
 
 ```bash
 ./auric --phone-number 923001234567
 ```
 
-Then link the device on your phone: **WhatsApp → Settings → Linked devices →
-Link a device → Link with phone number instead**, and enter the code printed
-by the bot. Afterwards just run `./auric` to start it. Send `.menu` in any
-chat to see all 160 commands.
+Now link the device from your phone. Go to WhatsApp Settings then Linked
+devices then Link a device then Link with phone number instead and enter the
+code the bot prints. After that just run `./auric` to start it. Send `.menu`
+in any chat to see all 160 commands.
 
 ### 2. Automated install (Linux)
 
@@ -87,18 +79,16 @@ chat to see all 160 commands.
 bash scripts/install.sh
 ```
 
-This builds the binary and sets up an `auric` systemd service.
+This builds the bot and sets up a systemd service for it.
 
-### 3. Termux, Docker, Heroku, Railway, Render
+### 3. Termux Docker Heroku Railway Render
 
-Step-by-step guides for every platform are in
-[`docs/deployment.md`](docs/deployment.md).
+Guides for every platform are in [`docs/deployment.md`](docs/deployment.md)
 
 ## Credits
 
-- **tulir** – [whatsmeow](https://github.com/tulir/whatsmeow), the WhatsApp
-  library Auric is built on.
+- **tulir** for [whatsmeow](https://github.com/tulir/whatsmeow) the library Auric is built on
 
 ## License
 
-GNU General Public License v3.0 — see the [`LICENSE`](LICENSE) file.
+GNU General Public License v3.0 — see the [`LICENSE`](LICENSE) file
