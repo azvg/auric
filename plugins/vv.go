@@ -42,6 +42,10 @@ func rebuildViewOnceMedia(client *whatsmeow.Client, img *waProto.ImageMessage, v
 				FileSHA256:    uploaded.FileSHA256,
 				FileLength:    proto.Uint64(uint64(len(data))),
 				Mimetype:      img.Mimetype,
+				Caption:       img.Caption,
+				Width:         img.Width,
+				Height:        img.Height,
+				JPEGThumbnail: img.JPEGThumbnail,
 			},
 		}, "", nil
 	}
@@ -64,6 +68,11 @@ func rebuildViewOnceMedia(client *whatsmeow.Client, img *waProto.ImageMessage, v
 				FileSHA256:    uploaded.FileSHA256,
 				FileLength:    proto.Uint64(uint64(len(data))),
 				Mimetype:      vid.Mimetype,
+				Caption:       vid.Caption,
+				Seconds:       vid.Seconds,
+				Width:         vid.Width,
+				Height:        vid.Height,
+				JPEGThumbnail: vid.JPEGThumbnail,
 			},
 		}, "", nil
 	}

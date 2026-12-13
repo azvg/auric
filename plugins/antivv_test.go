@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -153,11 +155,20 @@ func TestParseVVMode(t *testing.T) {
 	}{
 		{"g", "g", true},
 		{"G", "g", true},
+		{"on", "g", true},
+		{"ON", "g", true},
+		{"enable", "g", true},
+		{"group", "g", true},
+		{"here", "g", true},
 		{"p", "p", true},
 		{"P", "p", true},
+		{"pm", "p", true},
+		{"me", "p", true},
 		{"null", "off", true},
 		{"NULL", "off", true},
 		{"off", "off", true},
+		{"disable", "off", true},
+		{"none", "off", true},
 		{"923001234567", "923001234567@s.whatsapp.net", true},
 		{"923001234567@s.whatsapp.net", "923001234567@s.whatsapp.net", true},
 		{"120363012345678901@g.us", "120363012345678901@g.us", true},
@@ -202,5 +213,41 @@ func TestAntiVVStorage(t *testing.T) {
 	setAntiVV(chat, "")
 	if got := getAntiVV(chat); got != "" {
 		t.Fatalf("expected mode cleared, got %q", got)
+	}
+}
+
+// TestOwnerLIDSudo is the regression test for .setvv not working: the
+// owner sends commands from a LID (@lid), not their phone number, and
+// their LID was never added to the sudo list. They must still be treated
+// as sudo/owner.
+func TestOwnerLIDSudo(t *testing.T) {
+	oldOwner := ownerPhone
+	oldSudoers := BotSettings.Sudoers
+	defer func() {
+		ownerPhone = oldOwner
+		BotSettings.Sudoers = oldSudoers
+	}()
+	ownerPhone = "923001234567"
+	BotSettings.Sudoers = []string{}
+
+	ownerEvt := &events.Message{}
+	ownerEvt.Info.Sender = types.NewJID("123456789012345", types.HiddenUserServer)
+	ownerEvt.Info.SenderAlt = types.NewJID("923001234567", types.DefaultUserServer)
+	ownerEvt.Info.Chat = types.NewJID("120363012345678901", types.GroupServer)
+	isSudo, isOwner := isSenderSudoOrOwner(ownerEvt)
+	if !isOwner {
+		t.Fatalf("expected LID owner to be recognised as owner")
+	}
+	if !isSudo {
+		t.Fatalf("expected LID owner to be recognised as sudo")
+	}
+
+	otherEvt := &events.Message{}
+	otherEvt.Info.Sender = types.NewJID("987654321098765", types.HiddenUserServer)
+	otherEvt.Info.SenderAlt = types.NewJID("923009998877", types.DefaultUserServer)
+	otherEvt.Info.Chat = types.NewJID("120363012345678901", types.GroupServer)
+	isSudo, isOwner = isSenderSudoOrOwner(otherEvt)
+	if isOwner || isSudo {
+		t.Fatalf("expected non-owner to be neither owner nor sudo, got sudo=%v owner=%v", isSudo, isOwner)
 	}
 }

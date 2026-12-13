@@ -109,6 +109,73 @@ func BootstrapOwnerSudoers() {
 	}
 }
 
+// senderIdentities returns every identity a message sender may be known
+// by: their JID user (often a LID in modern WhatsApp), the alternate
+// identity whatsmeow reports, and the LID<->phone-number mapping for each.
+// Command gates must check all of these — checking only Sender.User fails
+// for the owner whenever Sender is a LID and the LID mapping was not in
+// the store when the bot started.
+func senderIdentities(evt *events.Message) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(id string) {
+		if id == "" || seen[id] {
+			return
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	add(evt.Info.Sender.User)
+	add(evt.Info.SenderAlt.User)
+	if alt := GetAltID(evt.Info.Sender.String()); alt != "" {
+		add(alt)
+	}
+	if evt.Info.SenderAlt.User != "" {
+		if alt := GetAltID(evt.Info.SenderAlt.String()); alt != "" {
+			add(alt)
+		}
+	}
+	return out
+}
+
+// isSenderSudoOrOwner reports whether any of the sender's identities is a
+// sudoer, or is the bot owner. The owner is always allowed to run sudo
+// commands, even if their LID was never added to the sudo list.
+func isSenderSudoOrOwner(evt *events.Message) (isSudo, isOwner bool) {
+	for _, id := range senderIdentities(evt) {
+		if BotSettings.IsSudo(id) {
+			isSudo = true
+		}
+		if ownerPhone != "" && id == ownerPhone {
+			isOwner = true
+		}
+	}
+	if isOwner {
+		isSudo = true
+	}
+	return isSudo, isOwner
+}
+
+// ensureOwnerSudo records the owner's current identities as sudoers so a
+// LID that only became known after startup keeps working. It only writes
+// when something actually changed.
+func ensureOwnerSudo(evt *events.Message) {
+	_, isOwner := isSenderSudoOrOwner(evt)
+	if !isOwner {
+		return
+	}
+	changed := false
+	for _, id := range senderIdentities(evt) {
+		if !BotSettings.IsSudo(id) {
+			BotSettings.AddSudo(id)
+			changed = true
+		}
+	}
+	if changed {
+		_ = SaveSettings()
+	}
+}
+
 func ResolveTarget(ctx *Context, arg string) (phone, lid string) {
 
 	if arg == "" || strings.EqualFold(arg, "reply") {

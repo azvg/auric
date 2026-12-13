@@ -176,7 +176,6 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 
-	senderID := evt.Info.Sender.User
 	isGroup := evt.Info.Chat.Server == types.GroupServer
 
 	if isGroup && BotSettings.IsGCDisabled() {
@@ -208,17 +207,15 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 		ReceivedAt: receivedAt,
 	}
 
-	isSudo := BotSettings.IsSudo(senderID)
+	isSudo, isOwner := isSenderSudoOrOwner(evt)
+	ensureOwnerSudo(evt)
 
-	if !isSudo && evt.Info.SenderAlt.User != "" {
-		isSudo = BotSettings.IsSudo(evt.Info.SenderAlt.User)
-	}
-
-	isOwner := ownerPhone != "" && (senderID == ownerPhone || (evt.Info.SenderAlt.User != "" && evt.Info.SenderAlt.User == ownerPhone))
-
-	isBanned := BotSettings.IsBanned(senderID)
-	if !isBanned && evt.Info.SenderAlt.User != "" {
-		isBanned = BotSettings.IsBanned(evt.Info.SenderAlt.User)
+	isBanned := false
+	for _, id := range senderIdentities(evt) {
+		if BotSettings.IsBanned(id) {
+			isBanned = true
+			break
+		}
 	}
 	if isBanned && !isSudo && !isOwner {
 		return
@@ -231,9 +228,11 @@ func Dispatch(client *whatsmeow.Client, evt *events.Message) {
 
 	isAllowed := false
 	if mode == ModePublic && !isSudo && !isOwner {
-		isAllowed = isUserAllowed(senderID)
-		if !isAllowed && evt.Info.SenderAlt.User != "" {
-			isAllowed = isUserAllowed(evt.Info.SenderAlt.User)
+		for _, id := range senderIdentities(evt) {
+			if isUserAllowed(id) {
+				isAllowed = true
+				break
+			}
 		}
 	}
 

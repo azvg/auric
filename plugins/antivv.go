@@ -20,9 +20,11 @@ func init() {
 func parseVVMode(arg string) (string, bool) {
 	arg = strings.ToLower(strings.TrimSpace(arg))
 	switch arg {
-	case "g", "p":
-		return arg, true
-	case "null", "off":
+	case "g", "on", "enable", "enabled", "true", "group", "here", "chat", "this":
+		return "g", true
+	case "p", "pm", "me", "private", "dm", "owner", "bot":
+		return "p", true
+	case "null", "off", "disable", "disabled", "false", "none", "no":
 		return "off", true
 	}
 	var jid types.JID
@@ -40,38 +42,85 @@ func parseVVMode(arg string) (string, bool) {
 	return jid.String(), true
 }
 
+// antiVVChatKey is the DB key for a chat. A DM chat may arrive as a LID
+// (@lid) one time and as a phone number (@s.whatsapp.net) another, so
+// resolve a LID chat to its phone number when the mapping is known.
+// Groups (@g.us) are returned unchanged.
+func antiVVChatKey(chat types.JID) string {
+	if chat.Server == types.HiddenUserServer {
+		if pn := GetAltID(chat.String()); pn != "" {
+			return pn + "@" + types.DefaultUserServer
+		}
+	}
+	return chat.String()
+}
+
 func setvvCmd(ctx *Context) error {
+	chatKey := antiVVChatKey(ctx.Event.Info.Chat)
 	arg := strings.TrimSpace(ctx.Text)
 	if arg == "" {
-		ctx.Reply(T().SetVVUsage)
+		// No argument: show the current setting instead of failing.
+		mode := getAntiVV(chatKey)
+		if mode == "" {
+			mode = "g (automatic)"
+		}
+		if _, err := ctx.ReplySync(fmt.Sprintf(T().GetVVValue, mode) + "\n" + T().SetVVUsage); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
+		}
 		return nil
 	}
 	mode, ok := parseVVMode(arg)
 	if !ok {
-		ctx.Reply(T().SetVVInvalid)
+		if _, err := ctx.ReplySync(T().SetVVInvalid); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
+		}
 		return nil
 	}
-	setAntiVV(ctx.Event.Info.Chat.String(), mode)
+	if err := setAntiVV(chatKey, mode); err != nil {
+		fmt.Fprintf(os.Stderr, "[AntiVV] setvv save failed for %s mode %q: %v\n", chatKey, mode, err)
+		if _, err := ctx.ReplySync("Failed to save VV setting. Check the bot logs."); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
+		}
+		return nil
+	}
+	// Verify the write actually stuck before telling the user it worked.
+	if saved := getAntiVV(chatKey); saved != mode {
+		fmt.Fprintf(os.Stderr, "[AntiVV] setvv verify failed for %s: saved %q, want %q\n", chatKey, saved, mode)
+		if _, err := ctx.ReplySync("Failed to save VV setting. Check the bot logs."); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
+		}
+		return nil
+	}
+	var reply string
 	if mode == "off" {
-		ctx.Reply(T().SetVVDisabled)
-		return nil
+		reply = T().SetVVDisabled
+	} else {
+		reply = fmt.Sprintf(T().SetVVUpdated, mode)
 	}
-	ctx.Reply(fmt.Sprintf(T().SetVVUpdated, mode))
+	if _, err := ctx.ReplySync(reply); err != nil {
+		fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
+	}
 	return nil
 }
 
 func getvvCmd(ctx *Context) error {
-	mode := getAntiVV(ctx.Event.Info.Chat.String())
+	mode := getAntiVV(antiVVChatKey(ctx.Event.Info.Chat))
 	if mode == "off" {
-		ctx.Reply(T().SetVVDisabled)
+		if _, err := ctx.ReplySync(T().SetVVDisabled); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
+		}
 		return nil
 	}
 	if mode == "" {
 		// Not set = automatic, defaults to this chat.
-		ctx.Reply(fmt.Sprintf(T().GetVVValue, "g (automatic)"))
+		if _, err := ctx.ReplySync(fmt.Sprintf(T().GetVVValue, "g (automatic)")); err != nil {
+			fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
+		}
 		return nil
 	}
-	ctx.Reply(fmt.Sprintf(T().GetVVValue, mode))
+	if _, err := ctx.ReplySync(fmt.Sprintf(T().GetVVValue, mode)); err != nil {
+		fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
+	}
 	return nil
 }
 
@@ -101,6 +150,9 @@ func resolveVVDestination(client *whatsmeow.Client, evt *events.Message, mode st
 	case "g":
 		return evt.Info.Chat, true
 	case "p":
+		if ownerPhone != "" {
+			return types.NewJID(ownerPhone, types.DefaultUserServer), true
+		}
 		if client.Store.ID == nil {
 			return types.JID{}, false
 		}
@@ -161,7 +213,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if !ok {
 		return
 	}
-	mode := getAntiVV(evt.Info.Chat.String())
+	mode := getAntiVV(antiVVChatKey(evt.Info.Chat))
 	fmt.Fprintf(os.Stderr, "[AntiVV] view-once in %s mode=%q fromMe=%v\n", evt.Info.Chat, mode, evt.Info.IsFromMe)
 	if mode == "off" {
 		return
@@ -178,6 +230,15 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	rebuilt, _, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
+	if err != nil || rebuilt == nil {
+		// Live download failed (e.g. the media was already opened
+		// elsewhere). Fall back to the copy stored on receipt, which
+		// carries the same direct path / media key.
+		fmt.Fprintf(os.Stderr, "[AntiVV] live rebuild failed (%v), trying stored media\n", err)
+		if stored, ok := getStoredViewOnceMedia(evt.Info.ID); ok {
+			rebuilt, _, err = rebuildViewOnceMedia(client, stored.img, stored.vid, stored.aud)
+		}
+	}
 	if err != nil || rebuilt == nil {
 		fmt.Fprintf(os.Stderr, "[AntiVV] rebuild failed: %v\n", err)
 		return

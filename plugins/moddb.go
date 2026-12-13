@@ -405,14 +405,15 @@ func getAntiVV(chatJID string) string {
 	return mode
 }
 
-func setAntiVV(chatJID, mode string) {
+func setAntiVV(chatJID, mode string) error {
 	if mode == "" {
-		settingsDB.Exec(`DELETE FROM antivv_settings WHERE chat_jid = ?`, chatJID)
-		return
+		_, err := settingsDB.Exec(`DELETE FROM antivv_settings WHERE chat_jid = ?`, chatJID)
+		return err
 	}
-	settingsDB.Exec(
+	_, err := settingsDB.Exec(
 		`INSERT INTO antivv_settings (chat_jid, mode) VALUES (?, ?)
 		 ON CONFLICT(chat_jid) DO UPDATE SET mode = excluded.mode`,
 		chatJID, mode,
 	)
+	return err
 }
