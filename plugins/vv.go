@@ -129,6 +129,54 @@ func resolveRevealMedia(quoted *waProto.Message, stanzaID string) (vvMedia, bool
 	return extractViewOnceMedia(quoted, false)
 }
 
+// vvMediaHasMediaKey reports whether the media carries a media key.
+// A quoted view-once often arrives hollow — {imageMessage:
+// {viewOnce: true}} with no key, direct path or hashes — because
+// WhatsApp strips the media from quotes of a view-once. Such a copy
+// can never be downloaded, so it must not be treated as a usable copy.
+func vvMediaHasMediaKey(media vvMedia) bool {
+	switch {
+	case media.img != nil:
+		return len(media.img.GetMediaKey()) > 0
+	case media.vid != nil:
+		return len(media.vid.GetMediaKey()) > 0
+	case media.aud != nil:
+		return len(media.aud.GetMediaKey()) > 0
+	default:
+		return false
+	}
+}
+
+// resolveRevealMediaWithKey is the reference bot's .rvv method, in Go:
+// unwrap the quoted view-once, and if that copy has no media key, fall
+// back to the full message saved on receipt (in-memory cache, then the
+// vv_media table) — the equivalent of its getTMessage() fallback. A
+// hollow quoted copy on its own is not a saved copy.
+func resolveRevealMediaWithKey(quoted *waProto.Message, stanzaID string) (vvMedia, bool) {
+	if media, ok := resolveRevealMedia(quoted, stanzaID); ok && vvMediaHasMediaKey(media) {
+		return media, true
+	}
+	if media, ok := getStoredViewOnceMedia(stanzaID); ok && vvMediaHasMediaKey(media) {
+		return media, true
+	}
+	return vvMedia{}, false
+}
+
+// rebuildViewOnceWithFallback downloads and re-uploads the media, and
+// if that fails, retries once with the copy saved on receipt — the
+// reference bot's second download attempt (downloadMediaMessage, then
+// downloadContentFromMessage).
+func rebuildViewOnceWithFallback(client *whatsmeow.Client, media vvMedia, stanzaID string) (*waProto.Message, string, error) {
+	msg, stage, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
+	if err == nil && msg != nil {
+		return msg, stage, nil
+	}
+	if stored, ok := getStoredViewOnceMedia(stanzaID); ok {
+		return rebuildViewOnceMedia(client, stored.img, stored.vid, stored.aud)
+	}
+	return msg, stage, err
+}
+
 func vvCmd(ctx *Context) error {
 	ci := ctx.Event.Message.GetExtendedTextMessage().GetContextInfo()
 	if ci == nil || ci.GetQuotedMessage() == nil {
@@ -136,12 +184,12 @@ func vvCmd(ctx *Context) error {
 		return nil
 	}
 
-	media, ok := resolveRevealMedia(ci.GetQuotedMessage(), ci.GetStanzaID())
+	media, ok := resolveRevealMediaWithKey(ci.GetQuotedMessage(), ci.GetStanzaID())
 	if !ok {
 		ctx.Reply(T().VVUnsupported)
 		return nil
 	}
-	msg, stage, err := rebuildViewOnceMedia(ctx.Client, media.img, media.vid, media.aud)
+	msg, stage, err := rebuildViewOnceWithFallback(ctx.Client, media, ci.GetStanzaID())
 	if err != nil {
 		switch stage {
 		case vvStageDownload:

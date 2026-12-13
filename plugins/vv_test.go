@@ -9,6 +9,49 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+func TestResolveRevealMediaWithKey(t *testing.T) {
+	setupNotesTestDB(t)
+
+	// Stored copy exists: a hollow quoted message must fall back to it.
+	evt := testViewOnceEvent("TESTVVKEY1")
+	storeViewOnceMedia(evt)
+	hollow := &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{
+			Mimetype: proto.String("image/jpeg"),
+			ViewOnce: proto.Bool(true),
+		},
+	}
+	media, ok := resolveRevealMediaWithKey(hollow, "TESTVVKEY1")
+	if !ok || media.img == nil {
+		t.Fatal("expected stored media fallback, got none")
+	}
+	if !vvMediaHasMediaKey(media) {
+		t.Fatal("expected the resolved media to carry a media key")
+	}
+
+	// No stored copy and a hollow quote: not a usable copy.
+	if _, ok := resolveRevealMediaWithKey(hollow, "TESTVVKEYMISSING"); ok {
+		t.Fatal("expected no media for a hollow quote with no stored copy")
+	}
+
+	// A quoted copy that already carries a key is usable on its own.
+	withKey := &waProto.Message{
+		ImageMessage: &waProto.ImageMessage{
+			Mimetype: proto.String("image/jpeg"),
+			ViewOnce: proto.Bool(true),
+			MediaKey: []byte("quoted-media-key-1234567890"),
+		},
+	}
+	media, ok = resolveRevealMediaWithKey(withKey, "TESTVVKEYMISSING")
+	if !ok || media.img == nil || !vvMediaHasMediaKey(media) {
+		t.Fatal("expected the quoted media with a key to be usable")
+	}
+
+	if vvMediaHasMediaKey(vvMedia{}) {
+		t.Fatal("expected no media key for empty media")
+	}
+}
+
 func TestLookupCachedMessage(t *testing.T) {
 	evt := &events.Message{
 		Message: &waProto.Message{
