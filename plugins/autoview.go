@@ -7,7 +7,6 @@ import (
 	"reflect"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"go.mau.fi/whatsmeow"
@@ -16,8 +15,6 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
 )
-
-var autoViewStatus atomic.Bool
 
 var (
 	statusViewCfgMu  sync.RWMutex
@@ -38,8 +35,6 @@ func setStatusViewConfig(forwardJID string, noDL bool, exceptView, onlyView []st
 	defer statusViewCfgMu.Unlock()
 	statusForwardJID, statusNoDL, statusExceptView, statusOnlyView = forwardJID, noDL, exceptView, onlyView
 }
-
-var statusViewEmojis = []string{"❤️", "🪻", "🤍", "🎐", "🌸", "💫"}
 
 func statusHelp() string {
 	status := "off"
@@ -316,4 +311,8 @@ func HandleAutoView(client *whatsmeow.Client, evt *events.Message) {
 			}}, id: id})
 		}
 	}()
+}
+
+func init() {
+	RegisterStatusHook(HandleAutoView)
 }

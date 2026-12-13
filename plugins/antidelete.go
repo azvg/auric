@@ -354,3 +354,8 @@ func SetAntiDeleteEnabled(v bool) {
 	defer antiDeleteState.Unlock()
 	antiDeleteState.enabled = v
 }
+
+func init() {
+	RegisterMessageHook(func(client *whatsmeow.Client, evt *events.Message) { CacheMessage(evt) })
+	RegisterMessageHook(HandleAntiDelete)
+}

@@ -10,12 +10,6 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 )
 
-type CallHook func(client *whatsmeow.Client, evt *events.CallOffer)
-
-var callHooks []CallHook
-
-func RegisterCallHook(fn CallHook) { callHooks = append(callHooks, fn) }
-
 var autoRejectCalls atomic.Bool
 
 func init() {

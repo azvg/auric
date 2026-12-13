@@ -260,3 +260,7 @@ func init() {
 		},
 	})
 }
+
+func init() {
+	RegisterGroupInfoHook(HandleAntifakeJoin)
+}

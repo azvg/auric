@@ -332,3 +332,7 @@ func notifyAntiVVFailure(client *whatsmeow.Client, dest types.JID, reason string
 		id:     id,
 	})
 }
+
+func init() {
+	RegisterUndecryptableHook(HandleUnavailableViewOnce)
+}

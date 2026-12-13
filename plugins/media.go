@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -29,19 +28,6 @@ func init() {
 		Category: "media",
 		Func:     trimCmd,
 	})
-}
-
-func quotedMsg(ctx *Context) *waProto.Message {
-	return ctx.Event.Message.GetExtendedTextMessage().GetContextInfo().GetQuotedMessage()
-}
-
-func runFFmpeg(args ...string) error {
-	cmd := exec.Command("ffmpeg", args...)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("ffmpeg: %w\n%s", err, string(out))
-	}
-	return nil
 }
 
 func mp3Cmd(ctx *Context) error {

@@ -224,3 +224,10 @@ func resolveJIDString(s string) (phone, lid string) {
 	}
 	return
 }
+
+func senderKey(evt *events.Message) string {
+	if alt := evt.Info.SenderAlt; alt.Server == types.DefaultUserServer && alt.User != "" {
+		return alt.String()
+	}
+	return evt.Info.Sender.String()
+}

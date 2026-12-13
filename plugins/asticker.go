@@ -114,7 +114,7 @@ func astickerCmd(ctx *Context) error {
 		ctx.Reply(T().AstickerUsage)
 		return nil
 	}
-	sender := gameSenderJID(ctx.Event)
+	sender := senderKey(ctx.Event)
 
 	if quoted.GetStickerMessage() != nil {
 		savedAudioMu.Lock()

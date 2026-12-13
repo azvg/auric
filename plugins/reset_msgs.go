@@ -89,3 +89,7 @@ func init() {
 		},
 	})
 }
+
+func init() {
+	RegisterGroupInfoHook(HandleMsgsLeaveCleanup)
+}

@@ -65,3 +65,7 @@ func HandleAutoRead(client *whatsmeow.Client, evt *events.Message) {
 func GetAutoReadEnabled() bool { return autoReadMessages.Load() }
 
 func SetAutoReadEnabled(v bool) { autoReadMessages.Store(v) }
+
+func init() {
+	RegisterMessageHook(HandleAutoRead)
+}

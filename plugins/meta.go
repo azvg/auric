@@ -12,8 +12,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-var MetaJID = types.NewMetaAIJID
-
 var metaMu sync.Mutex
 
 const (
@@ -225,4 +223,8 @@ func init() {
 			return nil
 		},
 	})
+}
+
+func init() {
+	RegisterMetaHook(HandleMetaAIResponse)
 }

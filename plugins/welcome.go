@@ -248,3 +248,7 @@ func httpGetBytes(url string) ([]byte, error) {
 	defer resp.Body.Close()
 	return io.ReadAll(resp.Body)
 }
+
+func init() {
+	RegisterGroupInfoHook(HandleWelcomeGoodbye)
+}

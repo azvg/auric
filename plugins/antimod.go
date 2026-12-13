@@ -192,3 +192,7 @@ func sendMentionMsg(client *whatsmeow.Client, chat types.JID, text string, menti
 		id: id,
 	})
 }
+
+func init() {
+	RegisterGroupInfoHook(HandleGroupParticipantChange)
+}

@@ -9,12 +9,52 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 )
 
-type ModerationHook func(client *whatsmeow.Client, evt *events.Message)
+var MetaJID = types.NewMetaAIJID
 
-var modHooks []ModerationHook
+type MessageHook func(client *whatsmeow.Client, evt *events.Message)
 
-func RegisterModerationHook(fn ModerationHook) {
+type GroupInfoHook func(client *whatsmeow.Client, evt *events.GroupInfo)
+
+type UndecryptableHook func(client *whatsmeow.Client, evt *events.UndecryptableMessage)
+
+type CallHook func(client *whatsmeow.Client, evt *events.CallOffer)
+
+var (
+	messageHooks       []MessageHook
+	statusHooks        []MessageHook
+	metaHooks          []MessageHook
+	modHooks           []MessageHook
+	groupInfoHooks     []GroupInfoHook
+	undecryptableHooks []UndecryptableHook
+	callHooks          []CallHook
+)
+
+func RegisterMessageHook(fn MessageHook) {
+	messageHooks = append(messageHooks, fn)
+}
+
+func RegisterStatusHook(fn MessageHook) {
+	statusHooks = append(statusHooks, fn)
+}
+
+func RegisterMetaHook(fn MessageHook) {
+	metaHooks = append(metaHooks, fn)
+}
+
+func RegisterModerationHook(fn MessageHook) {
 	modHooks = append(modHooks, fn)
+}
+
+func RegisterGroupInfoHook(fn GroupInfoHook) {
+	groupInfoHooks = append(groupInfoHooks, fn)
+}
+
+func RegisterUndecryptableHook(fn UndecryptableHook) {
+	undecryptableHooks = append(undecryptableHooks, fn)
+}
+
+func RegisterCallHook(fn CallHook) {
+	callHooks = append(callHooks, fn)
 }
 
 func safeGo(fn func()) {
@@ -32,6 +72,13 @@ func extractMsgText(evt *events.Message) string {
 	return extractText(evt)
 }
 
+func runMessageHooks(hooks []MessageHook, client *whatsmeow.Client, v *events.Message) {
+	for _, hook := range hooks {
+		h := hook
+		safeGo(func() { h(client, v) })
+	}
+}
+
 func NewHandler(client *whatsmeow.Client) func(evt any) {
 	return func(evt any) {
 		switch v := evt.(type) {
@@ -41,31 +88,29 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 				safeGo(func() { h(client, v) })
 			}
 		case *events.GroupInfo:
-			safeGo(func() { HandleGroupParticipantChange(client, v) })
-			safeGo(func() { HandleWelcomeGoodbye(client, v) })
-			safeGo(func() { HandleAntifakeJoin(client, v) })
-			safeGo(func() { HandleMsgsLeaveCleanup(client, v) })
-		case *events.UndecryptableMessage:
-			safeGo(func() { HandleUnavailableViewOnce(client, v) })
-		case *events.Message:
-			safeGo(func() { SaveUser(v) })
-			safeGo(func() { CacheMessage(v) })
-			safeGo(func() { storeViewOnceMedia(v) })
-			safeGo(func() { saveIncomingVV(v) })
-			if v.Info.Chat == types.StatusBroadcastJID {
-				safeGo(func() { HandleAutoView(client, v) })
-				return
-			}
-			if v.Info.Sender.User == MetaJID.User {
-				safeGo(func() { HandleMetaAIResponse(client, v) })
-				return
-			}
-			for _, hook := range modHooks {
+			for _, hook := range groupInfoHooks {
 				h := hook
 				safeGo(func() { h(client, v) })
 			}
-			safeGo(func() { HandleAntiDelete(client, v) })
-			safeGo(func() { HandleAutoRead(client, v) })
+		case *events.UndecryptableMessage:
+			for _, hook := range undecryptableHooks {
+				h := hook
+				safeGo(func() { h(client, v) })
+			}
+		case *events.Message:
+			safeGo(func() { SaveUser(v) })
+			safeGo(func() { storeViewOnceMedia(v) })
+			safeGo(func() { saveIncomingVV(v) })
+			runMessageHooks(messageHooks, client, v)
+			if v.Info.Chat == types.StatusBroadcastJID {
+				runMessageHooks(statusHooks, client, v)
+				return
+			}
+			if v.Info.Sender.User == MetaJID.User {
+				runMessageHooks(metaHooks, client, v)
+				return
+			}
+			runMessageHooks(modHooks, client, v)
 			safeGo(func() { Dispatch(client, v) })
 		}
 	}

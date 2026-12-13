@@ -8,7 +8,12 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
+
+var autoViewStatus atomic.Bool
+
+var statusViewEmojis = []string{"❤️", "🪻", "🤍", "🎐", "🌸", "💫"}
 
 type Mode string
 

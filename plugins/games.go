@@ -80,13 +80,6 @@ func jidNum(jid string) string {
 	return jid
 }
 
-func gameSenderJID(evt *events.Message) string {
-	if alt := evt.Info.SenderAlt; alt.Server == types.DefaultUserServer && alt.User != "" {
-		return alt.String()
-	}
-	return evt.Info.Sender.String()
-}
-
 func isGameCommand(text string) bool {
 	for _, p := range BotSettings.GetPrefixes() {
 		if p != "" && strings.HasPrefix(text, p) {
@@ -451,7 +444,7 @@ func wcgQuotedReply(client *whatsmeow.Client, evt *events.Message, text string) 
 			Text: proto.String(text),
 			ContextInfo: &waProto.ContextInfo{
 				StanzaID:      proto.String(evt.Info.ID),
-				Participant:   proto.String(gameSenderJID(evt)),
+				Participant:   proto.String(senderKey(evt)),
 				RemoteJID:     proto.String(evt.Info.Chat.String()),
 				QuotedMessage: evt.Message,
 			},
@@ -462,7 +455,7 @@ func wcgQuotedReply(client *whatsmeow.Client, evt *events.Message, text string) 
 
 func wcgHandleWord(client *whatsmeow.Client, evt *events.Message) bool {
 	chatKey := wcgRoomKey(evt.Info.Chat)
-	sender := gameSenderJID(evt)
+	sender := senderKey(evt)
 	wcgMu.Lock()
 	room, ok := wcgRooms[chatKey]
 	if !ok || room.state != 1 || room.currentPlayer != sender || room.paused {
@@ -525,7 +518,7 @@ func wcgHandleJoin(client *whatsmeow.Client, evt *events.Message) {
 	if text == "" || !strings.HasSuffix(strings.ToLower(text), "join") {
 		return
 	}
-	sender := gameSenderJID(evt)
+	sender := senderKey(evt)
 	wcgMu.Lock()
 	room, ok := wcgRooms[wcgRoomKey(evt.Info.Chat)]
 	wcgMu.Unlock()
@@ -562,7 +555,7 @@ func wcgCmd(mode string) func(ctx *Context) error {
 			ctx.Reply(usage)
 			return nil
 		}
-		sender := gameSenderJID(ctx.Event)
+		sender := senderKey(ctx.Event)
 		switch match {
 		case "end":
 			wcgEndGame(ctx.Event.Info.Chat, sender)
@@ -711,7 +704,7 @@ func tttCmd(ctx *Context) error {
 		}
 		return nil
 	}
-	me := gameSenderJID(ctx.Event)
+	me := senderKey(ctx.Event)
 	action := ""
 	id := ""
 	if len(ctx.Args) > 0 {
@@ -767,7 +760,7 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	chatKey := evt.Info.Chat.String()
-	sender := gameSenderJID(evt)
+	sender := senderKey(evt)
 	tttMu.Lock()
 	room, ok := tttRooms[chatKey]
 	if !ok || room.current != sender {
