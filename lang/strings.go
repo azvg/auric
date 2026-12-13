@@ -443,11 +443,6 @@ type Strings struct {
 	GreetUsage             string
 	GreetDefaultWelcome    string
 	GreetDefaultGoodbye    string
-	AntipornWarnText       string
-	AntipornOn             string
-	AntipornOff            string
-	AntipornStatus         string
-	AntipornNoCreds        string
 	UploadUsage            string
 	UploadFetchFailed      string
 	UploadHTTPFailed       string

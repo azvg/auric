@@ -64,9 +64,36 @@ func TestCategoryMenu_Unknown(t *testing.T) {
 }
 
 func TestCategoryMenu_ContainsBoldHeader(t *testing.T) {
-	result := CategoryMenu("settings")
+	result := CategoryMenu("owner")
 	if !strings.Contains(result, "*✦") {
 		t.Fatalf("expected bold header (contains *✦), got: %s", result)
+	}
+}
+
+func TestCategoryMenu_GamesListsGamesNotAlias(t *testing.T) {
+	result := CategoryMenu("games")
+	for _, want := range []string{"ᴡᴄɢ", "ᴡʀɢ", "ᴛᴛᴛ"} {
+		if !strings.Contains(result, want) {
+			t.Fatalf("expected %q in games menu, got: %s", want, result)
+		}
+	}
+	if strings.Contains(result, "ᴛɪᴄᴛᴀᴄᴛᴏᴇ") {
+		t.Fatalf("tictactoe alias should be hidden from the menu, got: %s", result)
+	}
+	if findCommand("tictactoe") == nil {
+		t.Fatal("tictactoe command should still be registered")
+	}
+}
+
+func TestCommandCount_ExcludesHidden(t *testing.T) {
+	n := 0
+	for _, cmd := range registry {
+		if !cmd.Hidden {
+			n++
+		}
+	}
+	if CommandCount() != n {
+		t.Fatalf("CommandCount() = %d, want %d", CommandCount(), n)
 	}
 }
 

@@ -9,7 +9,7 @@ import (
 func init() {
 	Register(&Command{
 		Pattern:  "lang",
-		Category: "settings",
+		Category: "utility",
 		Func: func(ctx *Context) error {
 			if ctx.Text == "" {
 				name := LangNames[BotSettings.GetLanguage()]

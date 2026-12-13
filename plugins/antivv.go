@@ -17,7 +17,7 @@ import (
 )
 
 func init() {
-	Register(&Command{Pattern: "setvv", IsSudo: true, Category: "utility", Func: setvvCmd})
+	Register(&Command{Pattern: "setvv", IsSudo: true, Category: "owner", Func: setvvCmd})
 	Register(&Command{Pattern: "getvv", Category: "utility", Func: getvvCmd})
 	RegisterModerationHook(handleAntiVV)
 }

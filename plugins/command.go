@@ -20,6 +20,7 @@ type Command struct {
 	IsAdmin  bool
 	IsGroup  bool
 	Category string
+	Hidden   bool
 	Func     func(ctx *Context) error
 }
 
@@ -109,6 +110,9 @@ func getCachedGroupInfo(client *whatsmeow.Client, chat types.JID) (*types.GroupI
 func Register(cmd *Command) {
 	registry = append(registry, cmd)
 	registryMap[strings.ToLower(cmd.Pattern)] = cmd
+	if cmd.Hidden {
+		return
+	}
 	cat := strings.ToLower(cmd.Category)
 	if cat == "" {
 		cat = "general"

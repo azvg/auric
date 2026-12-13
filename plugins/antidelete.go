@@ -67,7 +67,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "delete",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func:     antidelCmd,
 	})
 }

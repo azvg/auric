@@ -84,7 +84,13 @@ func fullMenuHeader(pushName, prefix string, now time.Time, totalCmds int) strin
 }
 
 func CommandCount() int {
-	return len(registry)
+	n := 0
+	for _, cmd := range registry {
+		if !cmd.Hidden {
+			n++
+		}
+	}
+	return n
 }
 
 func formatUptime() string {
@@ -128,11 +134,14 @@ func init() {
 			prefixes := BotSettings.GetPrefixes()
 
 			var sb strings.Builder
-			sb.WriteString(fullMenuHeader(pushName, strings.Join(prefixes, " "), now, len(registry)))
+			sb.WriteString(fullMenuHeader(pushName, strings.Join(prefixes, " "), now, CommandCount()))
 
 			var catOrder []string
 			catMap := map[string][]*Command{}
 			for _, cmd := range registry {
+				if cmd.Hidden {
+					continue
+				}
 				cat := cmd.Category
 				if cat == "" {
 					cat = "general"

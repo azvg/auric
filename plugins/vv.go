@@ -14,7 +14,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "vv",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func:     vvCmd,
 	})
 }

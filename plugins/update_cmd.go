@@ -138,7 +138,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "update",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if botSourceDir == "" {
 				ctx.Reply(T().UpdateNoSource)

@@ -13,7 +13,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "gstall",
 		IsSudo:   true,
-		Category: "tools",
+		Category: "owner",
 		Func:     gstAllCmd,
 	})
 }

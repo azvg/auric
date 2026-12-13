@@ -193,7 +193,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setstatus",
 		IsSudo:   true,
-		Category: "tools",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			noteSchedulerClient(ctx.Client)
 			msg := quotedStatusMessage(ctx)
@@ -213,7 +213,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "scstatus",
 		IsSudo:   true,
-		Category: "tools",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			noteSchedulerClient(ctx.Client)
 			arg := strings.TrimSpace(ctx.Text)

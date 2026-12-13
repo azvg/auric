@@ -165,7 +165,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setcmd",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) < 2 {
 				ctx.Reply(T().CustomCmdUsage)
@@ -225,7 +225,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "delcmd",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if len(ctx.Args) < 1 {
 				ctx.Reply(T().CustomCmdGetUsage)

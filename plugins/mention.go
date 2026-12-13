@@ -234,7 +234,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setmention",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			text := strings.TrimSpace(ctx.Text)
 			if text == "" {
@@ -257,7 +257,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "delmention",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if err := clearMentionText(); err != nil {
 				ctx.Reply(fmt.Sprintf(T().SaveFailed, err.Error()))

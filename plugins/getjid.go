@@ -4,7 +4,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "jid",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			quoted := quotedMsg(ctx)
 			if quoted != nil {

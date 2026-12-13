@@ -32,7 +32,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "call",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			arg := strings.ToLower(strings.TrimSpace(ctx.Text))
 			switch arg {

@@ -11,7 +11,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "block",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			arg := ctx.Text
 			if arg == "" {
@@ -33,7 +33,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "unblock",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			arg := ctx.Text
 			if arg == "" {

@@ -8,7 +8,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "reboot",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if restartFunc == nil {
 				ctx.Reply(T().RebootUnavailable)

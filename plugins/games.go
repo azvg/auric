@@ -834,10 +834,10 @@ func handleTTT(client *whatsmeow.Client, evt *events.Message) {
 }
 
 func init() {
-	Register(&Command{Pattern: "wcg", Category: "group", IsGroup: true, Func: wcgCmd("chain")})
-	Register(&Command{Pattern: "wrg", Category: "group", IsGroup: true, Func: wcgCmd("random")})
-	Register(&Command{Pattern: "ttt", Category: "group", IsGroup: true, Func: tttCmd})
-	Register(&Command{Pattern: "tictactoe", Category: "group", IsGroup: true, Func: tttCmd})
+	Register(&Command{Pattern: "wcg", Category: "games", IsGroup: true, Func: wcgCmd("chain")})
+	Register(&Command{Pattern: "wrg", Category: "games", IsGroup: true, Func: wcgCmd("random")})
+	Register(&Command{Pattern: "ttt", Category: "games", IsGroup: true, Func: tttCmd})
+	Register(&Command{Pattern: "tictactoe", Category: "games", Hidden: true, IsGroup: true, Func: tttCmd})
 	RegisterModerationHook(handleWCG)
 	RegisterModerationHook(handleTTT)
 }

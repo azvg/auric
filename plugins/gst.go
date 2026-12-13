@@ -14,7 +14,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "gst",
 		IsSudo:   true,
-		Category: "tools",
+		Category: "owner",
 		Func:     gstCmd,
 	})
 }

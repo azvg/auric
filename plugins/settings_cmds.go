@@ -11,7 +11,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setprefix",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if ctx.Text == "" {
 				ctx.Reply(T().SetPrefixUsage)
@@ -34,7 +34,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setsudo",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			phone, lid := resolveSudoTarget(ctx, ctx.Text)
 			if phone == "" && lid == "" {
@@ -63,7 +63,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "delsudo",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			phone, lid := resolveSudoTarget(ctx, ctx.Text)
 			if phone == "" && lid == "" {
@@ -94,7 +94,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "getsudo",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			BotSettings.mu.RLock()
 			all := make([]string, len(BotSettings.Sudoers))
@@ -121,7 +121,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "setmode",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			switch strings.ToLower(ctx.Text) {
 			case "public":
@@ -142,7 +142,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "enablecmd",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			name := strings.ToLower(strings.TrimSpace(ctx.Text))
 			if name == "" {
@@ -163,7 +163,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "disablecmd",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			name := strings.ToLower(strings.TrimSpace(ctx.Text))
 			if name == "" {
@@ -184,7 +184,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "disablegc",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if BotSettings.IsGCDisabled() {
 				ctx.Reply(T().GCAlreadyDisabled)
@@ -200,7 +200,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "enablegc",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			if !BotSettings.IsGCDisabled() {
 				ctx.Reply(T().GCAlreadyEnabled)
@@ -216,7 +216,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "ban",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			phone, lid := resolveSudoTarget(ctx, ctx.Text)
 			if phone == "" && lid == "" {
@@ -249,7 +249,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "delban",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			phone, lid := resolveSudoTarget(ctx, ctx.Text)
 			if phone == "" && lid == "" {
@@ -280,7 +280,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "getban",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			BotSettings.mu.RLock()
 			all := make([]string, len(BotSettings.BannedUsers))

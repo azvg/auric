@@ -9,7 +9,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "afk",
 		IsSudo:   true,
-		Category: "utility",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			args := ctx.Args
 			if len(args) == 0 {

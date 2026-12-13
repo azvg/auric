@@ -58,7 +58,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "status",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			arg := strings.TrimSpace(ctx.Text)
 			lower := strings.ToLower(arg)

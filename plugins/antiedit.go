@@ -244,7 +244,7 @@ func init() {
 	Register(&Command{
 		Pattern:  "antiedit",
 		IsSudo:   true,
-		Category: "settings",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			raw := strings.TrimSpace(ctx.Text)
 			if raw == "" {

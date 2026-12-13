@@ -175,7 +175,7 @@ func init() {
 		IsGroup:  true,
 		IsAdmin:  true,
 		IsSudo:   true,
-		Category: "group",
+		Category: "owner",
 		Func: func(ctx *Context) error {
 			group, err := ctx.Client.GetGroupInfo(context.Background(), ctx.Event.Info.Chat)
 			if err != nil {

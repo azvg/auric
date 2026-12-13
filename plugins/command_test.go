@@ -109,7 +109,7 @@ func TestRegister_MapsPopulated(t *testing.T) {
 }
 
 func TestCategoryMap_ContainsKnownCategories(t *testing.T) {
-	for _, cat := range []string{"utility", "ai", "settings"} {
+	for _, cat := range []string{"utility", "ai", "owner", "games"} {
 		if len(categoryMap[cat]) == 0 {
 			t.Errorf("categoryMap missing category %q", cat)
 		}

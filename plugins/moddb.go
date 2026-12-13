@@ -48,10 +48,6 @@ func initModTables() error {
 			response TEXT,
 			PRIMARY KEY (scope, chat_jid, keyword)
 		)`,
-		`CREATE TABLE IF NOT EXISTS antiporn_settings (
-			chat_jid TEXT PRIMARY KEY,
-			enabled  INTEGER DEFAULT 0
-		)`,
 		`CREATE TABLE IF NOT EXISTS antifake_settings (
 			chat_jid TEXT PRIMARY KEY,
 			enabled  INTEGER DEFAULT 0,
@@ -302,24 +298,6 @@ func matchFilter(scope, chatJID, text string) (response string, found bool) {
 		}
 	}
 	return "", false
-}
-
-func getAntipornEnabled(chatJID string) bool {
-	var enabled int
-	settingsDB.QueryRow(`SELECT enabled FROM antiporn_settings WHERE chat_jid = ?`, chatJID).Scan(&enabled)
-	return enabled == 1
-}
-
-func setAntipornEnabled(chatJID string, on bool) {
-	v := 0
-	if on {
-		v = 1
-	}
-	settingsDB.Exec(
-		`INSERT INTO antiporn_settings (chat_jid, enabled) VALUES (?, ?)
-		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled`,
-		chatJID, v,
-	)
 }
 
 type antifakeConfig struct {
