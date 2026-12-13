@@ -216,6 +216,51 @@ func TestAntiVVStorage(t *testing.T) {
 	}
 }
 
+func TestDetectViewOnceFromEvent(t *testing.T) {
+	// Live events arrive already unwrapped by whatsmeow: Message is the
+	// inner image, RawMessage still holds the wrapper.
+	evt := &events.Message{
+		Message:    vvImageMsg(false),
+		RawMessage: wrapViewOnce(vvImageMsg(false)),
+	}
+	if _, ok := detectViewOnceFromEvent(evt); !ok {
+		t.Fatalf("expected detection via RawMessage wrapper")
+	}
+
+	evt = &events.Message{
+		Message:    vvImageMsg(false),
+		RawMessage: vvImageMsg(false),
+		IsViewOnce: true,
+	}
+	if _, ok := detectViewOnceFromEvent(evt); !ok {
+		t.Fatalf("expected detection via evt.IsViewOnce")
+	}
+
+	evt = &events.Message{
+		Message: vvImageMsg(false),
+	}
+	if _, ok := detectViewOnceFromEvent(evt); ok {
+		t.Fatalf("expected no detection for a plain image")
+	}
+}
+
+func TestVVDownloadInfo(t *testing.T) {
+	img := &waProto.ImageMessage{
+		DirectPath: proto.String("abc"),
+		MediaKey:   []byte{1, 2, 3},
+	}
+	if !vvMediaHasDownloadInfo(vvMedia{img: img}) {
+		t.Fatalf("expected download info present")
+	}
+	img2 := &waProto.ImageMessage{}
+	if vvMediaHasDownloadInfo(vvMedia{img: img2}) {
+		t.Fatalf("expected no download info for a media-less image")
+	}
+	if vvMediaHasDownloadInfo(vvMedia{}) {
+		t.Fatalf("expected no download info for empty media")
+	}
+}
+
 // TestOwnerLIDSudo is the regression test for .setvv not working: the
 // owner sends commands from a LID (@lid), not their phone number, and
 // their LID was never added to the sudo list. They must still be treated

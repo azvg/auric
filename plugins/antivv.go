@@ -9,6 +9,7 @@ import (
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
+	"google.golang.org/protobuf/proto"
 )
 
 func init() {
@@ -208,13 +209,72 @@ func detectLiveViewOnceMedia(msg *waProto.Message, isViewOnce bool) (vvMedia, bo
 	return vvMedia{}, false
 }
 
+// detectViewOnceFromEvent detects view-once media on a live event.
+//
+// whatsmeow already unwraps the view-once wrapper before delivering the
+// event: evt.Message is the inner image/video/audio, evt.IsViewOnce is
+// set, and the original wrapped message is kept in evt.RawMessage. So
+// checking only evt.Message for a wrapper misses nothing on live events
+// (IsViewOnce covers it), but the wrapper check on evt.Message alone
+// is dead code. Check both: the unwrapped message with evt.IsViewOnce,
+// and the raw message with its wrapper, in case the library flag is ever
+// unset for a new wrapper shape.
+func detectViewOnceFromEvent(evt *events.Message) (vvMedia, bool) {
+	if media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce); ok {
+		return media, true
+	}
+	if evt.RawMessage != nil && evt.RawMessage != evt.Message {
+		if media, ok := detectLiveViewOnceMedia(evt.RawMessage, evt.IsViewOnce); ok {
+			return media, true
+		}
+	}
+	return vvMedia{}, false
+}
+
+// vvMediaKind is a short name for logging.
+func vvMediaKind(media vvMedia) string {
+	switch {
+	case media.img != nil:
+		return "image"
+	case media.vid != nil:
+		return "video"
+	case media.aud != nil:
+		return "audio"
+	default:
+		return "none"
+	}
+}
+
+// vvMediaHasDownloadInfo reports whether the media carries the fields
+// whatsmeow needs to download it. A view-once sent from this same
+// account (fromMe) often arrives on a linked device without a direct
+// path / media key, so download is impossible for it.
+func vvMediaHasDownloadInfo(media vvMedia) bool {
+	switch {
+	case media.img != nil:
+		return media.img.GetDirectPath() != "" && len(media.img.GetMediaKey()) > 0
+	case media.vid != nil:
+		return media.vid.GetDirectPath() != "" && len(media.vid.GetMediaKey()) > 0
+	case media.aud != nil:
+		return media.aud.GetDirectPath() != "" && len(media.aud.GetMediaKey()) > 0
+	default:
+		return false
+	}
+}
+
 func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
-	media, ok := detectLiveViewOnceMedia(evt.Message, evt.IsViewOnce)
+	media, ok := detectViewOnceFromEvent(evt)
 	if !ok {
+		if evt.IsViewOnce {
+			// The library said view-once, but there is no image/video/
+			// audio in it. Log it so a new view-once shape is visible
+			// in the bot logs instead of silently doing nothing.
+			fmt.Fprintf(os.Stderr, "[AntiVV] view-once flag set but no media in %s fromMe=%v raw=%v\n", evt.Info.Chat, evt.Info.IsFromMe, evt.RawMessage != nil)
+		}
 		return
 	}
 	mode := getAntiVV(antiVVChatKey(evt.Info.Chat))
-	fmt.Fprintf(os.Stderr, "[AntiVV] view-once in %s mode=%q fromMe=%v\n", evt.Info.Chat, mode, evt.Info.IsFromMe)
+	fmt.Fprintf(os.Stderr, "[AntiVV] view-once %s in %s mode=%q fromMe=%v downloadable=%v\n", vvMediaKind(media), evt.Info.Chat, mode, evt.Info.IsFromMe, vvMediaHasDownloadInfo(media))
 	if mode == "off" {
 		return
 	}
@@ -229,6 +289,15 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
+	if !vvMediaHasDownloadInfo(media) {
+		// WhatsApp did not give this device the media key / direct
+		// path — this happens for a view-once sent from this same
+		// account, where the linked device never receives the key.
+		// Say so in the chat instead of failing silently.
+		fmt.Fprintf(os.Stderr, "[AntiVV] view-once has no download info (own-sent? fromMe=%v)\n", evt.Info.IsFromMe)
+		notifyAntiVVFailure(client, dest, "no download info from WhatsApp")
+		return
+	}
 	rebuilt, _, err := rebuildViewOnceMedia(client, media.img, media.vid, media.aud)
 	if err != nil || rebuilt == nil {
 		// Live download failed (e.g. the media was already opened
@@ -241,6 +310,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	if err != nil || rebuilt == nil {
 		fmt.Fprintf(os.Stderr, "[AntiVV] rebuild failed: %v\n", err)
+		notifyAntiVVFailure(client, dest, err.Error())
 		return
 	}
 	id := client.GenerateMessageID()
@@ -253,4 +323,18 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 	fmt.Fprintf(os.Stderr, "[AntiVV] forwarded to %s\n", dest)
+}
+
+// notifyAntiVVFailure tells the destination chat that a view-once was
+// seen but could not be downloaded, so a failure is visible in the chat
+// instead of looking like the bot never saw the message at all.
+func notifyAntiVVFailure(client *whatsmeow.Client, dest types.JID, reason string) {
+	msg := fmt.Sprintf("AntiVV: I saw a view-once here but couldn't download it (%s). It may have been opened already, or sent from this same account — WhatsApp doesn't let a linked device download those. Ask someone else to send a fresh view-once without opening it first.", reason)
+	id := client.GenerateMessageID()
+	enqueueSend(sendTask{
+		client: client,
+		to:     dest,
+		msg:    &waProto.Message{Conversation: proto.String(msg)},
+		id:     id,
+	})
 }
