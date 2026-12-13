@@ -301,9 +301,26 @@ func forwardMediaMessage(msg *waProto.Message, evt *events.Message) *waProto.Mes
 	if ci == nil {
 		return fwd
 	}
-	quoted := evt.RawMessage
-	if quoted == nil {
-		quoted = evt.Message
+	// Quote the original message (unwrapped, like Baileys'
+	// normalizeMessageContent does), with viewOnce stripped from the
+	// quoted copy — otherwise WhatsApp strips the quote's media and
+	// only the sender's name/number is left. This is what makes the
+	// forward show the sender's number + name + thumbnail, like a
+	// normal forwarded message.
+	var quoted *waProto.Message
+	if evt.Message != nil {
+		quoted = proto.Clone(evt.Message).(*waProto.Message)
+		if img := quoted.GetImageMessage(); img != nil {
+			img.ViewOnce = proto.Bool(false)
+		}
+		if vid := quoted.GetVideoMessage(); vid != nil {
+			vid.ViewOnce = proto.Bool(false)
+		}
+		if aud := quoted.GetAudioMessage(); aud != nil {
+			aud.ViewOnce = proto.Bool(false)
+		}
+	} else {
+		quoted = evt.RawMessage
 	}
 	ci.QuotedMessage = quoted
 	ci.Participant = proto.String(evt.Info.Sender.String())

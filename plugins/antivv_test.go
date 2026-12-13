@@ -51,6 +51,9 @@ func TestForwardMediaMessage(t *testing.T) {
 	if ci.GetQuotedMessage() == nil {
 		t.Fatal("expected the original message quoted on the forward")
 	}
+	if ci.GetQuotedMessage().GetImageMessage().GetViewOnce() {
+		t.Fatal("expected viewOnce stripped from the quoted copy so its thumbnail is kept")
+	}
 	if img.GetCaption() != "hello" {
 		t.Fatalf("expected the original caption kept, got %q", img.GetCaption())
 	}
