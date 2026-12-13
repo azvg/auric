@@ -334,6 +334,9 @@ func main() {
 	waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
 	client := whatsmeow.NewClient(deviceStore, clientLog)
 	client.UseRetryMessageStore = true
+	// Ask the phone to resend messages this device missed. Needed by
+	// the antivv unavailable-view-once handler.
+	client.AutomaticMessageRerequestFromPhone = true
 	client.AddEventHandler(plugins.NewHandler(client))
 	client.AddEventHandler(newConnectionWatcher().HandleEvent)
 

@@ -63,6 +63,10 @@ func initModTables() error {
 			action   TEXT DEFAULT 'delete',
 			filter   TEXT DEFAULT ''
 		)`,
+		`CREATE TABLE IF NOT EXISTS antivv_settings (
+			chat_jid TEXT PRIMARY KEY,
+			mode     TEXT DEFAULT ''
+		)`,
 		`CREATE TABLE IF NOT EXISTS vv_media (
 			id            TEXT PRIMARY KEY,
 			kind          TEXT,
@@ -389,4 +393,27 @@ func setAntigm(chatJID string, cfg antigmConfig) {
 		 ON CONFLICT(chat_jid) DO UPDATE SET enabled = excluded.enabled, action = excluded.action, filter = excluded.filter`,
 		chatJID, v, cfg.action, cfg.filter,
 	)
+}
+
+func getAntiVV(chatJID string) string {
+	var mode string
+	if err := settingsDB.QueryRow(
+		`SELECT mode FROM antivv_settings WHERE chat_jid = ?`, chatJID,
+	).Scan(&mode); err != nil {
+		return ""
+	}
+	return mode
+}
+
+func setAntiVV(chatJID, mode string) error {
+	if mode == "" {
+		_, err := settingsDB.Exec(`DELETE FROM antivv_settings WHERE chat_jid = ?`, chatJID)
+		return err
+	}
+	_, err := settingsDB.Exec(
+		`INSERT INTO antivv_settings (chat_jid, mode) VALUES (?, ?)
+		 ON CONFLICT(chat_jid) DO UPDATE SET mode = excluded.mode`,
+		chatJID, mode,
+	)
+	return err
 }
