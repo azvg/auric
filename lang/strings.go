@@ -197,6 +197,9 @@ type Strings struct {
 	GppNoReply                string
 	GppUpdated                string
 	GppFailed                 string
+	FullppUsage               string
+	FullppUpdated             string
+	FullppFailed              string
 	ResetUsage                string
 	ResetAll                  string
 	ResetOne                  string
