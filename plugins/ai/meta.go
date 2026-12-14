@@ -3,6 +3,7 @@ package ai
 import (
 	"auric/plugins/core"
 	"context"
+	"fmt"
 	"sync"
 	"time"
 
@@ -254,6 +255,7 @@ func init() {
 			}
 
 			resp, err := ctx.Client.SendMessage(context.Background(), core.MetaJID, outMsg)
+			core.MetaDebug(ctx.Client, "sent to "+core.MetaJID.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
 			if err != nil {
 				return err
 			}
