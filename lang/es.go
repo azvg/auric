@@ -509,7 +509,7 @@ func ES() *Strings {
 		VoteNoActive:           "No hay ninguna votación activa en este chat. Empieza una con .vote",
 		VoteResult:             "🗳️ *Resultados de la votación: %s*\n%s\n\n🗳️ %d voto(s) en total",
 		VoteRow:                "%d. %s — %d voto(s) (%d%%)\n",
-		AliveCard:              "🤖 *¡Auric está vivo!* 🚀\n\n*Tiempo activo:* %s\n*Comandos:* %d\n*Modo:* %s\n*Plataforma:* %s\n*Memoria:* %d MB",
+		AliveDefault:           "¡Estoy aquí y listo! 🚀\nActivo : %s",
 		FancyUsage:             "Uso: .fancy <text> — muestra los 47 estilos.\nResponda a un mensaje con .fancy <1-47> para darle estilo.",
 		FancyInvalid:           "Elija un número de estilo del 1 al 47.",
 		ReactUsage:             "Responda a un mensaje con .react <emoji>",

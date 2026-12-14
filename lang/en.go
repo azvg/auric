@@ -510,7 +510,7 @@ func EN() *Strings {
 		VoteNoActive:           "No active vote in this chat. Start one with .vote",
 		VoteResult:             "🗳️ *Vote results: %s*\n%s\n\n🗳️ %d vote(s) total",
 		VoteRow:                "%d. %s — %d vote(s) (%d%%)\n",
-		AliveCard:              "🤖 *Auric is alive!* 🚀\n\n*Uptime:* %s\n*Commands:* %d\n*Mode:* %s\n*Platform:* %s\n*Memory:* %d MB",
+		AliveDefault:           "I'm here and ready! 🚀\nUptime : %s",
 		FancyUsage:             "Usage: .fancy <text> — shows all 47 styles.\nReply to a message with .fancy <1-47> to style it.",
 		FancyInvalid:           "Pick a style number from 1 to 47.",
 		ReactUsage:             "Reply to a message with .react <emoji>",

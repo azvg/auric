@@ -509,7 +509,7 @@ func TR() *Strings {
 		VoteNoActive:           "Bu sohbette aktif oylama yok. .vote ile başlatın.",
 		VoteResult:             "🗳️ *Oylama sonuçları: %s*\n%s\n\n🗳️ Toplam %d oy",
 		VoteRow:                "%d. %s — %d oy (%d%%)\n",
-		AliveCard:              "🤖 *Auric çalışıyor!* 🚀\n\n*Çalışma süresi:* %s\n*Komutlar:* %d\n*Mod:* %s\n*Platform:* %s\n*Bellek:* %d MB",
+		AliveDefault:           "Buradayım ve hazırım! 🚀\nÇalışma süresi : %s",
 		FancyUsage:             "Kullanım: .fancy <text> — 47 stilin tümünü gösterir.\nBir mesaja .fancy <1-47> ile yanıt vererek stil uygulayın.",
 		FancyInvalid:           "1 ile 47 arasında bir stil numarası seçin.",
 		ReactUsage:             "Bir mesaja .react <emoji> ile yanıt verin",

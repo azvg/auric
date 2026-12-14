@@ -553,7 +553,7 @@ type Strings struct {
 	VoteNoActive           string
 	VoteResult             string
 	VoteRow                string
-	AliveCard              string
+	AliveDefault           string
 	FancyUsage             string
 	FancyInvalid           string
 	ReactUsage             string

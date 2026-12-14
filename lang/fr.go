@@ -509,7 +509,7 @@ func FR() *Strings {
 		VoteNoActive:           "Aucun vote actif dans ce chat. Lancez-en un avec .vote",
 		VoteResult:             "🗳️ *Résultats du vote : %s*\n%s\n\n🗳️ %d vote(s) au total",
 		VoteRow:                "%d. %s — %d vote(s) (%d%%)\n",
-		AliveCard:              "🤖 *Auric est en vie !* 🚀\n\n*Temps de fonctionnement :* %s\n*Commandes :* %d\n*Mode :* %s\n*Plateforme :* %s\n*Mémoire :* %d Mo",
+		AliveDefault:           "Je suis là et prêt ! 🚀\nEn ligne : %s",
 		FancyUsage:             "Utilisation : .fancy <text> — affiche les 47 styles.\nRépondez à un message avec .fancy <1-47> pour le styliser.",
 		FancyInvalid:           "Choisissez un numéro de style de 1 à 47.",
 		ReactUsage:             "Répondez à un message avec .react <emoji>",

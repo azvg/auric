@@ -509,7 +509,7 @@ func HI() *Strings {
 		VoteNoActive:           "इस चैट में कोई सक्रिय वोट नहीं है। .vote से शुरू करें।",
 		VoteResult:             "🗳️ *वोट परिणाम: %s*\n%s\n\n🗳️ कुल %d वोट",
 		VoteRow:                "%d. %s — %d वोट (%d%%)\n",
-		AliveCard:              "🤖 *Auric चालू है!* 🚀\n\n*अपटाइम:* %s\n*कमांड:* %d\n*मोड:* %s\n*प्लेटफ़ॉर्म:* %s\n*मेमोरी:* %d MB",
+		AliveDefault:           "मैं यहाँ हूँ और तैयार हूँ! 🚀\nअपटाइम : %s",
 		FancyUsage:             "उपयोग: .fancy <text> — सभी 47 शैलियाँ दिखाता है।\nकिसी संदेश का उत्तर .fancy <1-47> से देकर उसे स्टाइल करें।",
 		FancyInvalid:           "1 से 47 तक कोई शैली संख्या चुनें।",
 		ReactUsage:             "किसी संदेश का उत्तर .react <emoji> से दें",

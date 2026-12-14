@@ -509,7 +509,7 @@ func AR() *Strings {
 		VoteNoActive:           "لا يوجد تصويت نشط في هذه المحادثة. ابدأ واحدًا باستخدام .vote",
 		VoteResult:             "🗳️ *نتائج التصويت: %s*\n%s\n\n🗳️ %d صوتًا إجمالًا",
 		VoteRow:                "%d. %s — %d صوت (%d%%)\n",
-		AliveCard:              "🤖 *Auric يعمل!* 🚀\n\n*مدة التشغيل:* %s\n*الأوامر:* %d\n*الوضع:* %s\n*المنصة:* %s\n*الذاكرة:* %d MB",
+		AliveDefault:           "أنا هنا وجاهز! 🚀\nمدة التشغيل : %s",
 		FancyUsage:             "الاستخدام: .fancy <text> — يعرض جميع الأنماط الـ 47.\nرد على رسالة بـ .fancy <1-47> لتنسيقها.",
 		FancyInvalid:           "اختر رقم نمط من 1 إلى 47.",
 		ReactUsage:             "رد على رسالة بـ .react <emoji>",

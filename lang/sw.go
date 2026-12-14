@@ -509,7 +509,7 @@ func SW() *Strings {
 		VoteNoActive:           "Hakuna kura inayoendelea kwenye chat hii. Anza moja kwa .vote",
 		VoteResult:             "🗳️ *Matokeo ya kura: %s*\n%s\n\n🗳️ Kura %d kwa jumla",
 		VoteRow:                "%d. %s — kura %d (%d%%)\n",
-		AliveCard:              "🤖 *Auric iko hai!* 🚀\n\n*Muda wa kazi:* %s\n*Amri:* %d\n*Hali:* %s\n*Jukwaa:* %s\n*Kumbukumbu:* %d MB",
+		AliveDefault:           "Niko hapa na tayari! 🚀\nMuda : %s",
 		FancyUsage:             "Matumizi: .fancy <text> — inaonyesha mitindo yote 47.\nJibu ujumbe kwa .fancy <1-47> ili kuupamba.",
 		FancyInvalid:           "Chagua nambari ya mtindo kuanzia 1 hadi 47.",
 		ReactUsage:             "Jibu ujumbe kwa .react <emoji>",
