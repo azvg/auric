@@ -58,6 +58,8 @@ func (w *dbWrapper) translate(query string) string {
 	if w.dialect != "postgres" {
 		return query
 	}
+	query = strings.ReplaceAll(query, "BLOB", "BYTEA")
+	query = strings.ReplaceAll(query, "INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
 	var sb strings.Builder
 	n := 0
 	for _, r := range query {
@@ -101,6 +103,8 @@ func (t *txWrapper) translate(query string) string {
 	if t.dialect != "postgres" {
 		return query
 	}
+	query = strings.ReplaceAll(query, "BLOB", "BYTEA")
+	query = strings.ReplaceAll(query, "INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
 	var sb strings.Builder
 	n := 0
 	for _, r := range query {
