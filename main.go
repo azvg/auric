@@ -82,8 +82,13 @@ func cliProgress(pct int, label string) {
 	}
 }
 
+const (
+	colorGreen = "\033[32m"
+	colorReset = "\033[0m"
+)
+
 func printBanner() {
-	fmt.Println("Auric")
+	fmt.Println(colorGreen + "Auric" + colorReset)
 	if version != "dev" {
 		fmt.Println("Version  : " + version)
 	}
@@ -104,7 +109,7 @@ func shortDBAddr(dialect, addr string) string {
 }
 
 func printSessionSummary(phone, dialect, dbAddr string) {
-	fmt.Println("Connected: " + phone)
+	fmt.Println(colorGreen + "Connected: " + phone + colorReset)
 	fmt.Println("Mode     : " + string(core.BotSettings.GetMode()))
 	fmt.Println("Prefix   : " + strings.Join(core.BotSettings.GetPrefixes(), " "))
 	fmt.Println("Lang     : " + core.BotSettings.GetLanguage())
