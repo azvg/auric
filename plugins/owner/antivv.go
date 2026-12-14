@@ -282,6 +282,8 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if relayed := relayViewOnceMedia(media); relayed != nil {
 		if dest == evt.Info.Chat {
 			setMediaContextInfo(relayed, antiVVContextInfo(evt))
+		} else {
+			setMediaContextInfo(relayed, nil)
 		}
 		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
 			ID:      client.GenerateMessageID(),
@@ -316,6 +318,8 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	if dest == evt.Info.Chat {
 		setMediaContextInfo(rebuilt, antiVVContextInfo(evt))
+	} else {
+		setMediaContextInfo(rebuilt, nil)
 	}
 	id := client.GenerateMessageID()
 	if !core.EnqueueSend(core.SendTask{
