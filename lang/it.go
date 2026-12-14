@@ -5,7 +5,6 @@ func IT() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric avviato 🎐",
-		MetaUsage:           "Fornisci una domanda da inviare a Meta AI.\nUso: meta <domanda>",
 		GroupOnly:           "Questo comando è riservato alle chat di gruppo.",
 		SudoOnly:            "*Errore:* questo comando è riservato agli utenti autorizzati ❌",
 		SetPrefixUsage:      "Specifica uno o più prefissi.\nUso: setprefix <p1> <p2> ...\nUsa il token \"empty\" per nessun prefisso.\nEsempio: setprefix . / #",

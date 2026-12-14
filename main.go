@@ -19,7 +19,6 @@ import (
 	"auric/plugins/group"
 	"auric/plugins/owner"
 
-	_ "auric/plugins/ai"
 	_ "auric/plugins/download"
 	_ "auric/plugins/ext"
 	_ "auric/plugins/games"

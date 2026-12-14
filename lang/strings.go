@@ -5,8 +5,6 @@ type Strings struct {
 	PongLatency  string
 	StartMessage string
 
-	MetaUsage string
-
 	GroupOnly string
 	SudoOnly  string
 

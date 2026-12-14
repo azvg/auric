@@ -25,7 +25,7 @@ func newTestContainer(t *testing.T) *sqlstore.Container {
 }
 
 func TestContainer_Upgrade(t *testing.T) {
-	
+
 	newTestContainer(t)
 }
 

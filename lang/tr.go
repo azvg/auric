@@ -5,7 +5,6 @@ func TR() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric başlatıldı 🎐",
-		MetaUsage:           "Meta AI'ya göndermek için bir sorgu girin.\nKullanım: meta <soru>",
 		GroupOnly:           "Bu komut yalnızca grup sohbetleriyle sınırlıdır.",
 		SudoOnly:            "*Hata:* bu komut yalnızca yetkili kullanıcılarla sınırlıdır ❌",
 		SetPrefixUsage:      "Bir veya daha fazla komut öneki belirtin.\nKullanım: setprefix <ö1> <ö2> ...\nÖneksiz giriş için \"empty\" sembolünü kullanın.\nÖrnek: setprefix . / #",

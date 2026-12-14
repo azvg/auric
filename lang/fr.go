@@ -5,7 +5,6 @@ func FR() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric démarré 🎐",
-		MetaUsage:           "Veuillez saisir une requête à envoyer à Meta AI.\nUtilisation : meta <question>",
 		GroupOnly:           "Cette commande est réservée aux conversations de groupe.",
 		SudoOnly:            "*Erreur:* cette commande est réservée aux utilisateurs autorisés ❌",
 		SetPrefixUsage:      "Indiquez un ou plusieurs préfixes de commande.\nUtilisation : setprefix <p1> <p2> ...\nUtilisez le symbole \"empty\" pour une entrée sans préfixe.\nExemple : setprefix . / #",

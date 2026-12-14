@@ -5,7 +5,6 @@ func EN() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric started 🎐",
-		MetaUsage:           "Provide a query to send to Meta AI.\nUsage: meta <question>",
 		GroupOnly:           "This command is restricted to group chats.",
 		SudoOnly:            "*Error:* this command is restricted to authorized users ❌",
 		SetPrefixUsage:      "Specify one or more command prefixes.\nUsage: setprefix <p1> <p2> ...\nUse the token \"empty\" for a prefix-free entry.\nExample: setprefix . / #",

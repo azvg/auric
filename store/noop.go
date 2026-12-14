@@ -291,7 +291,9 @@ func (n *NoopStore) AddOutgoingEvent(ctx context.Context, chatJID types.JID, id 
 	return nil
 }
 
-func (n *NoopStore) DeleteExpiredPrivacyTokens(ctx context.Context, before time.Time) (int64, error) { return 0, n.Error }
+func (n *NoopStore) DeleteExpiredPrivacyTokens(ctx context.Context, before time.Time) (int64, error) {
+	return 0, n.Error
+}
 
 func (n *NoopStore) DeleteNCTSalt(ctx context.Context) error { return n.Error }
 

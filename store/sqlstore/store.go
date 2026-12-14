@@ -81,7 +81,7 @@ func (s *SQLStore) IsTrustedIdentity(ctx context.Context, address string, key [3
 	var existingIdentity []byte
 	err := s.db.QueryRow(ctx, getIdentityQuery, s.JID, address).Scan(&existingIdentity)
 	if errors.Is(err, sql.ErrNoRows) {
-		
+
 		return true, nil
 	} else if err != nil {
 		return false, err
@@ -494,17 +494,17 @@ func (s *SQLStore) GetAppStateVersion(ctx context.Context, name string) (version
 	var uncheckedHash []byte
 	err = s.db.QueryRow(ctx, getAppStateVersionQuery, s.JID, name).Scan(&version, &uncheckedHash)
 	if errors.Is(err, sql.ErrNoRows) {
-		
+
 		err = nil
 	} else if err != nil {
-		
+
 	} else if len(uncheckedHash) != 128 {
-		
+
 		err = ErrInvalidLength
 	} else if version == 0 {
 		err = fmt.Errorf("invalid saved app state version 0 for name %s (hash %x)", name, uncheckedHash)
 	} else {
-		
+
 		hash = *(*[128]byte)(uncheckedHash)
 	}
 	return
@@ -703,7 +703,7 @@ func (s *SQLStore) PutAllContactNames(ctx context.Context, contacts []store.Cont
 		return err
 	}
 	s.contactCacheLock.Lock()
-	
+
 	s.contactCache = make(map[types.JID]*types.ContactInfo)
 	s.contactCacheLock.Unlock()
 	return nil
@@ -1019,8 +1019,7 @@ func (s *SQLStore) ClearBufferedEventPlaintext(ctx context.Context, ciphertextHa
 }
 
 func (s *SQLStore) DeleteOldBufferedHashes(ctx context.Context) error {
-	
-	
+
 	_, err := s.db.Exec(ctx, deleteOldBufferedHashesQuery, time.Now().Add(-14*24*time.Hour).UnixMilli())
 	return err
 }
@@ -1056,7 +1055,7 @@ func (s *SQLStore) DeleteOldOutgoingEvents(ctx context.Context) error {
 }
 
 func (s *SQLStore) DeleteExpiredPrivacyTokens(ctx context.Context, cutoff time.Time) (int64, error) {
-return 0, nil
+	return 0, nil
 }
 
 const (

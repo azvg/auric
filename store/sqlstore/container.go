@@ -44,7 +44,7 @@ func New(ctx context.Context, dialect, address string, log waLog.Logger) (*Conta
 func NewWithDB(db *sql.DB, dialect string, log waLog.Logger) *Container {
 	wrapped, err := dbutil.NewWithDB(db, dialect)
 	if err != nil {
-		
+
 		panic(err)
 	}
 	wrapped.UpgradeTable = upgrades.Table

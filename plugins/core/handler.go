@@ -1,18 +1,13 @@
 package core
 
 import (
-	"context"
 	"fmt"
 	"os"
 
 	"go.mau.fi/whatsmeow"
-	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
-	"google.golang.org/protobuf/proto"
 )
-
-var MetaJID = types.NewMetaAIJID
 
 type MessageHook func(client *whatsmeow.Client, evt *events.Message)
 
@@ -25,7 +20,6 @@ type CallHook func(client *whatsmeow.Client, evt *events.CallOffer)
 var (
 	messageHooks       []MessageHook
 	statusHooks        []MessageHook
-	metaHooks          []MessageHook
 	modHooks           []MessageHook
 	groupInfoHooks     []GroupInfoHook
 	undecryptableHooks []UndecryptableHook
@@ -38,10 +32,6 @@ func RegisterMessageHook(fn MessageHook) {
 
 func RegisterStatusHook(fn MessageHook) {
 	statusHooks = append(statusHooks, fn)
-}
-
-func RegisterMetaHook(fn MessageHook) {
-	metaHooks = append(metaHooks, fn)
 }
 
 func RegisterModerationHook(fn MessageHook) {
@@ -75,21 +65,6 @@ func ExtractMsgText(evt *events.Message) string {
 	return ExtractText(evt)
 }
 
-func MetaDebug(client *whatsmeow.Client, text string) {
-	target := types.JID{}
-	if OwnerPhone != "" {
-		target = types.NewJID(OwnerPhone, types.DefaultUserServer)
-	} else if client.Store.ID != nil {
-		target = client.Store.ID.ToNonAD()
-	}
-	if target.IsEmpty() {
-		return
-	}
-	client.SendMessage(context.Background(), target, &waProto.Message{
-		Conversation: proto.String("Meta debug: " + text),
-	})
-}
-
 func runMessageHooks(hooks []MessageHook, client *whatsmeow.Client, v *events.Message) {
 	for _, hook := range hooks {
 		h := hook
@@ -111,11 +86,6 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 				SafeGo(func() { h(client, v) })
 			}
 		case *events.UndecryptableMessage:
-			if v.Info.Chat.Server == types.BotServer || v.Info.Sender.Server == types.BotServer {
-				SafeGo(func() {
-					MetaDebug(client, "undecryptable chat="+v.Info.Chat.String()+" sender="+v.Info.Sender.String()+" type="+string(v.UnavailableType))
-				})
-			}
 			for _, hook := range undecryptableHooks {
 				h := hook
 				SafeGo(func() { h(client, v) })
@@ -127,20 +97,6 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 			runMessageHooks(messageHooks, client, v)
 			if v.Info.Chat == types.StatusBroadcastJID {
 				runMessageHooks(statusHooks, client, v)
-				return
-			}
-			if v.Info.Chat.Server == types.BotServer || v.Info.Sender.Server == types.BotServer || v.Info.Sender.User == MetaJID.User || v.Info.Sender.User == types.MetaAIJID.User {
-				SafeGo(func() {
-					MetaDebug(client, fmt.Sprintf("incoming chat=%s sender=%s fromMe=%v conv=%v ext=%v rich=%v img=%v proto=%v resID=%q",
-						v.Info.Chat, v.Info.Sender, v.Info.IsFromMe,
-						v.Message.GetConversation() != "",
-						v.Message.GetExtendedTextMessage() != nil,
-						v.Message.GetRichResponseMessage() != nil,
-						v.Message.GetImageMessage() != nil,
-						v.Message.GetProtocolMessage() != nil,
-						v.Message.GetMessageContextInfo().GetBotMetadata().GetBotResponseID()))
-				})
-				runMessageHooks(metaHooks, client, v)
 				return
 			}
 			runMessageHooks(modHooks, client, v)

@@ -3,7 +3,6 @@ package core_test
 import (
 	"auric/plugins/core"
 
-	_ "auric/plugins/ai"
 	_ "auric/plugins/download"
 	_ "auric/plugins/games"
 	_ "auric/plugins/group"
@@ -121,7 +120,7 @@ func TestRegister_MapsPopulated(t *testing.T) {
 }
 
 func TestCategoryMap_ContainsKnownCategories(t *testing.T) {
-	for _, cat := range []string{"utility", "ai", "owner", "games"} {
+	for _, cat := range []string{"utility", "owner", "games"} {
 		if len(core.CategoryMap[cat]) == 0 {
 			t.Errorf("core.CategoryMap missing category %q", cat)
 		}

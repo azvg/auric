@@ -5,7 +5,6 @@ func AR() *Strings {
 		Pong:                "*بونغ* 🏓",
 		PongLatency:         "*بونغ* 🏓\n> `%.2fms`",
 		StartMessage:        "تم تشغيل Auric 🎐",
-		MetaUsage:           "أدخل استفساراً لإرساله إلى Meta AI.\nالاستخدام: meta <سؤال>",
 		GroupOnly:           "هذا الأمر مقتصر على المجموعات.",
 		SudoOnly:            "*خطأ:* هذا الأمر مقيد بالمستخدمين المصرح لهم ❌",
 		SetPrefixUsage:      "حدِّد بادئة واحدة أو أكثر.\nالاستخدام: setprefix <ب1> <ب2> ...\nاستخدم الرمز \"empty\" لإدخال بدون بادئة.\nمثال: setprefix . / #",

@@ -5,7 +5,6 @@ func ES() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric iniciado 🎐",
-		MetaUsage:           "Proporcione una consulta para enviar a Meta AI.\nUso: meta <pregunta>",
 		GroupOnly:           "Este comando está restringido a conversaciones de grupo.",
 		SudoOnly:            "*Error:* este comando está restringido a usuarios autorizados ❌",
 		SetPrefixUsage:      "Especifique uno o más prefijos de comando.\nUso: setprefix <p1> <p2> ...\nUtilice el símbolo \"empty\" para una entrada sin prefijo.\nEjemplo: setprefix . / #",

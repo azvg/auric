@@ -5,7 +5,6 @@ func SW() *Strings {
 		Pong:                "*Pong* 🏓",
 		PongLatency:         "*Pong* 🏓\n> `%.2fms`",
 		StartMessage:        "Auric imeanza 🎐",
-		MetaUsage:           "Ingiza swali la kutuma kwa Meta AI.\nMatumizi: meta <swali>",
 		GroupOnly:           "Amri hii imezuiliwa kwa mazungumzo ya kikundi.",
 		SudoOnly:            "*Hitilafu:* amri hii ni kwa watumiaji walioidhinishwa tu ❌",
 		SetPrefixUsage:      "Taja kiambishi awali kimoja au zaidi cha amri.\nMatumizi: setprefix <k1> <k2> ...\nTumia neno \"empty\" kwa ingizo lisilo na kiambishi awali.\nMfano: setprefix . / #",

@@ -3,7 +3,6 @@ package core_test
 import (
 	"auric/plugins/core"
 
-	_ "auric/plugins/ai"
 	_ "auric/plugins/download"
 	_ "auric/plugins/games"
 	_ "auric/plugins/group"
