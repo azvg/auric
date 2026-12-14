@@ -375,12 +375,10 @@ type Strings struct {
 	ClearFailed          string
 	ChatClearUnsupported string
 
-	ReportUsage      string
-	ReportDone       string
-	ReportDoneNoID   string
-	ReportFailed     string
-	MsgdumpError     string
-	MsgdumpTruncated string
+	ReportUsage    string
+	ReportDone     string
+	ReportDoneNoID string
+	ReportFailed   string
 
 	MediaNoReply    string
 	MediaProcessing string
@@ -601,6 +599,8 @@ type Strings struct {
 	MuteAtUnmuteLine       string
 	ScheduleMuted          string
 	ScheduleUnmuted        string
+	RunUsage               string
+	RunDone                string
 	RebootStarting         string
 	RebootUnavailable      string
 	AllVarEmpty            string
