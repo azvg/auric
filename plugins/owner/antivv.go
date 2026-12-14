@@ -78,7 +78,7 @@ func setvvCmd(ctx *core.Context) error {
 		}
 		return nil
 	}
-	if err := core.SetAntiVV(chatKey, mode); err != nil {
+	if err := core.SetAntiVV("global", mode); err != nil {
 		fmt.Fprintf(os.Stderr, "[AntiVV] setvv save failed for %s mode %q: %v\n", chatKey, mode, err)
 		if _, err := ctx.ReplySync(core.T().AntiVVSaveFailed); err != nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
@@ -86,7 +86,7 @@ func setvvCmd(ctx *core.Context) error {
 		return nil
 	}
 
-	if saved := core.GetAntiVV(chatKey); saved != mode {
+	if saved := core.GetAntiVV("global"); saved != mode {
 		fmt.Fprintf(os.Stderr, "[AntiVV] setvv verify failed for %s: saved %q, want %q\n", chatKey, saved, mode)
 		if _, err := ctx.ReplySync(core.T().AntiVVSaveFailed); err != nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)

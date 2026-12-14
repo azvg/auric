@@ -377,6 +377,11 @@ func GetAntiVV(chatJID string) string {
 	var mode string
 	if err := SettingsDB.QueryRow(
 		`SELECT mode FROM antivv_settings WHERE chat_jid = ?`, chatJID,
+	).Scan(&mode); err == nil && mode != "" {
+		return mode
+	}
+	if err := SettingsDB.QueryRow(
+		`SELECT mode FROM antivv_settings WHERE chat_jid = 'global'`,
 	).Scan(&mode); err != nil {
 		return ""
 	}
