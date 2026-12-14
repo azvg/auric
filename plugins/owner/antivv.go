@@ -4,7 +4,6 @@ import (
 	"auric/plugins/core"
 	"context"
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -67,29 +66,23 @@ func setvvCmd(ctx *core.Context) error {
 			mode = "g (automatic)"
 		}
 		if _, err := ctx.ReplySync(fmt.Sprintf(core.T().GetVVValue, mode) + "\n" + core.T().SetVVUsage); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
 		}
 		return nil
 	}
 	mode, ok := parseVVMode(arg)
 	if !ok {
 		if _, err := ctx.ReplySync(core.T().SetVVInvalid); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
 		}
 		return nil
 	}
 	if err := core.SetAntiVV("global", mode); err != nil {
-		fmt.Fprintf(os.Stderr, "[AntiVV] setvv save failed for %s mode %q: %v\n", chatKey, mode, err)
 		if _, err := ctx.ReplySync(core.T().AntiVVSaveFailed); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
 		}
 		return nil
 	}
 
 	if saved := core.GetAntiVV("global"); saved != mode {
-		fmt.Fprintf(os.Stderr, "[AntiVV] setvv verify failed for %s: saved %q, want %q\n", chatKey, saved, mode)
 		if _, err := ctx.ReplySync(core.T().AntiVVSaveFailed); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
 		}
 		return nil
 	}
@@ -100,7 +93,6 @@ func setvvCmd(ctx *core.Context) error {
 		reply = fmt.Sprintf(core.T().SetVVUpdated, mode)
 	}
 	if _, err := ctx.ReplySync(reply); err != nil {
-		fmt.Fprintf(os.Stderr, "[AntiVV] setvv reply failed: %v\n", err)
 	}
 	return nil
 }
@@ -109,19 +101,16 @@ func getvvCmd(ctx *core.Context) error {
 	mode := core.GetAntiVV(antiVVChatKey(ctx.Event.Info.Chat))
 	if mode == "off" {
 		if _, err := ctx.ReplySync(core.T().SetVVDisabled); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
 		}
 		return nil
 	}
 	if mode == "" {
 
 		if _, err := ctx.ReplySync(fmt.Sprintf(core.T().GetVVValue, "g (automatic)")); err != nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
 		}
 		return nil
 	}
 	if _, err := ctx.ReplySync(fmt.Sprintf(core.T().GetVVValue, mode)); err != nil {
-		fmt.Fprintf(os.Stderr, "[AntiVV] getvv reply failed: %v\n", err)
 	}
 	return nil
 }
@@ -194,7 +183,6 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 	if mode == "off" {
 		return
 	}
-	fmt.Fprintf(os.Stderr, "[AntiVV] view-once arrived as <unavailable> in %s, requesting it from the phone\n", chat)
 	if shouldRequestViewOnce(evt.Info.ID) {
 
 		client.DangerousInternals().ImmediateRequestMessageFromPhone(context.Background(), &evt.Info)
@@ -261,12 +249,10 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	if !ok {
 		if evt.IsViewOnce {
 
-			fmt.Fprintf(os.Stderr, "[AntiVV] view-once flag set but no media in %s fromMe=%v raw=%v\n", evt.Info.Chat, evt.Info.IsFromMe, evt.RawMessage != nil)
 		}
 		return
 	}
 	mode := core.GetAntiVV(antiVVChatKey(evt.Info.Chat))
-	fmt.Fprintf(os.Stderr, "[AntiVV] view-once %s in %s mode=%q fromMe=%v downloadable=%v\n", core.VVMediaKind(media), evt.Info.Chat, mode, evt.Info.IsFromMe, core.VVMediaHasDownloadInfo(media))
 	if mode == "off" {
 		return
 	}
@@ -276,7 +262,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}
 	dest, ok := resolveVVDestination(client, evt, mode)
 	if !ok {
-		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
 	}
 
@@ -289,28 +274,23 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 			Timeout: core.SendTimeout,
 		})
 		if err == nil {
-			fmt.Fprintf(os.Stderr, "[AntiVV] relayed view-once to %s\n", dest)
 			return
 		}
-		fmt.Fprintf(os.Stderr, "[AntiVV] relay failed (%v), falling back to download+upload\n", err)
 	}
 
 	if !core.VVMediaHasDownloadInfo(media) {
 
-		fmt.Fprintf(os.Stderr, "[AntiVV] view-once has no download info (own-sent? fromMe=%v)\n", evt.Info.IsFromMe)
 		notifyAntiVVFailure(client, dest, "no download info from WhatsApp")
 		return
 	}
 	rebuilt, _, err := rebuildViewOnceMedia(client, media.Img, media.Vid, media.Aud)
 	if err != nil || rebuilt == nil {
 
-		fmt.Fprintf(os.Stderr, "[AntiVV] live rebuild failed (%v), trying stored media\n", err)
 		if stored, ok := core.GetStoredViewOnceMedia(evt.Info.ID); ok {
 			rebuilt, _, err = rebuildViewOnceMedia(client, stored.Img, stored.Vid, stored.Aud)
 		}
 	}
 	if err != nil || rebuilt == nil {
-		fmt.Fprintf(os.Stderr, "[AntiVV] rebuild failed: %v\n", err)
 		notifyAntiVVFailure(client, dest, err.Error())
 		return
 	}
@@ -324,7 +304,6 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	}) {
 		return
 	}
-	fmt.Fprintf(os.Stderr, "[AntiVV] forwarded to %s\n", dest)
 }
 
 func notifyAntiVVFailure(client *whatsmeow.Client, dest types.JID, reason string) {
