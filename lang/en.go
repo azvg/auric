@@ -467,7 +467,6 @@ func EN() *Strings {
 		NoteDeleted:          "Note '%s' deleted.",
 		NoteSaveUsage:        "Usage: .note save <name> <text>",
 		NoteBadName:          "Note names must be 1-32 characters: letters, numbers, _ or -.",
-		TriviaUsage:          "Usage: .trivia — start a question\n.triviascore — show the leaderboard",
 		WeatherUsage:         "Usage: .weather <city>",
 		WeatherNotFound:      "Could not find a place named '%s'.",
 		WeatherFailed:        "Weather lookup failed: %s",

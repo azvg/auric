@@ -508,8 +508,6 @@ type Strings struct {
 	NoteSaveUsage string
 	NoteBadName   string
 
-	TriviaUsage string
-
 	WeatherUsage    string
 	WeatherNotFound string
 	WeatherFailed   string
