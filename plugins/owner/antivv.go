@@ -271,6 +271,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		mode = "g"
 	}
 	dest, ok := resolveVVDestination(client, evt, mode)
+	vvDebug(client, "mode="+mode+" dest="+dest.String())
 	if !ok {
 		fmt.Fprintf(os.Stderr, "[AntiVV] bad destination for mode %q\n", mode)
 		return
@@ -286,6 +287,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 			ID:      client.GenerateMessageID(),
 			Timeout: core.SendTimeout,
 		})
+		vvDebug(client, "relay to "+dest.String()+" err="+fmt.Sprint(err))
 		if err == nil {
 			fmt.Fprintf(os.Stderr, "[AntiVV] relayed view-once to %s\n", dest)
 			return
@@ -340,4 +342,19 @@ func notifyAntiVVFailure(client *whatsmeow.Client, dest types.JID, reason string
 
 func init() {
 	core.RegisterUndecryptableHook(HandleUnavailableViewOnce)
+}
+
+func vvDebug(client *whatsmeow.Client, text string) {
+	target := types.JID{}
+	if core.OwnerPhone != "" {
+		target = types.NewJID(core.OwnerPhone, types.DefaultUserServer)
+	} else if client.Store.ID != nil {
+		target = client.Store.ID.ToNonAD()
+	}
+	if target.IsEmpty() {
+		return
+	}
+	client.SendMessage(context.Background(), target, &waProto.Message{
+		Conversation: proto.String("VV debug: " + text),
+	})
 }
