@@ -12,6 +12,7 @@ import (
 	"sync"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 	"unicode/utf8"
 
 	"auric/plugins/core"

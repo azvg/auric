@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
@@ -46,7 +47,7 @@ func formatGroupInfo(gi *types.GroupInfo) string {
 	if size == 0 {
 		size = len(gi.Participants)
 	}
-	created := gi.GroupCreated.Format("02 Jan 2006, 15:04")
+	created := gi.GroupCreated.In(time.Local).Format("02 Jan 2006, 15:04")
 	desc := gi.Topic
 	if desc == "" {
 		desc = "-"

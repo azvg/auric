@@ -2,6 +2,7 @@ package core
 
 import (
 	"testing"
+	"time"
 )
 
 func newSettings() *Settings {
@@ -139,5 +140,20 @@ func TestSetLanguage(t *testing.T) {
 	s.SetLanguage("ar")
 	if s.GetLanguage() != "ar" {
 		t.Fatalf("expected 'ar', got %q", s.GetLanguage())
+	}
+}
+
+func TestApplyTimezone(t *testing.T) {
+	old := time.Local
+	defer func() { time.Local = old }()
+	t.Setenv("TZ", "Asia/Karachi")
+	applyTimezone()
+	if time.Local.String() != "Asia/Karachi" {
+		t.Fatalf("time.Local = %v, want Asia/Karachi", time.Local)
+	}
+	t.Setenv("TZ", "Invalid/Zone")
+	applyTimezone()
+	if time.Local.String() != "Asia/Karachi" {
+		t.Fatalf("invalid TZ changed time.Local to %v", time.Local)
 	}
 }

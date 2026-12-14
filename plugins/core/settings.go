@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 var AutoViewStatus atomic.Bool
@@ -560,7 +561,16 @@ func SetCallReject(v bool) {
 	AutoRejectCalls.Store(v)
 }
 
+func applyTimezone() {
+	if tz := os.Getenv("TZ"); tz != "" {
+		if loc, err := time.LoadLocation(tz); err == nil {
+			time.Local = loc
+		}
+	}
+}
+
 func ApplyEnvDefaults() {
+	applyTimezone()
 	if prefix := os.Getenv("BOT_PREFIX"); prefix != "" {
 		BotSettings.SetPrefixes(prefix)
 		SaveSettings()

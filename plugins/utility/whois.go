@@ -63,7 +63,7 @@ func whoisCmd(ctx *core.Context) error {
 		if desc == "" {
 			desc = core.T().WhoisNoDescription
 		}
-		created := gi.GroupCreated.Format("02 Jan 2006, 15:04")
+		created := gi.GroupCreated.In(time.Local).Format("02 Jan 2006, 15:04")
 		ctx.Reply(fmt.Sprintf(core.T().WhoisGroupCaption, gi.Name, owner, len(gi.Participants), created, desc))
 		return nil
 	}
