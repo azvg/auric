@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"flag"
 	"fmt"
 	"os"
@@ -284,6 +285,7 @@ func main() {
 	}
 
 	dialect, dbAddr := dbConfig()
+	restoreSessionID(dialect, dbAddr)
 
 	if *listFlag {
 		runListSessions(ctx, dialect, dbAddr)
@@ -711,4 +713,28 @@ func printQRCode(code string) {
 		}
 		fmt.Println()
 	}
+}
+
+func restoreSessionID(dialect, dbAddr string) {
+	sessionID := os.Getenv("SESSION_ID")
+	if sessionID == "" || dialect != "sqlite" {
+		return
+	}
+	path := strings.TrimPrefix(dbAddr, "file:")
+	if i := strings.Index(path, "?"); i != -1 {
+		path = path[:i]
+	}
+	if info, err := os.Stat(path); err == nil && info.Size() > 0 {
+		return
+	}
+	data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(sessionID, "AURIC~"))
+	if err != nil {
+		fmt.Println("Invalid SESSION_ID:", err)
+		return
+	}
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		fmt.Println("Could not restore SESSION_ID:", err)
+		return
+	}
+	fmt.Println("Session restored from SESSION_ID.")
 }
