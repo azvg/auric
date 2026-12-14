@@ -229,6 +229,10 @@ func quoteParticipant(evt *events.Message) string {
 }
 
 func antiVVContextInfo(evt *events.Message) *waProto.ContextInfo {
+	return antiVVContextInfoFor(evt, evt.Info.Chat)
+}
+
+func antiVVContextInfoFor(evt *events.Message, dest types.JID) *waProto.ContextInfo {
 	quoted := evt.RawMessage
 	if quoted == nil {
 		quoted = evt.Message
@@ -236,7 +240,7 @@ func antiVVContextInfo(evt *events.Message) *waProto.ContextInfo {
 	return &waProto.ContextInfo{
 		StanzaID:      proto.String(evt.Info.ID),
 		Participant:   proto.String(quoteParticipant(evt)),
-		RemoteJID:     proto.String(evt.Info.Chat.String()),
+		RemoteJID:     proto.String(dest.String()),
 		QuotedMessage: quoted,
 	}
 }
@@ -280,11 +284,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 	core.SaveVV(evt.Info.ID, evt.Message, media)
 
 	if relayed := relayViewOnceMedia(media); relayed != nil {
-		if dest == evt.Info.Chat {
-			setMediaContextInfo(relayed, antiVVContextInfo(evt))
-		} else {
-			setMediaContextInfo(relayed, nil)
-		}
+		setMediaContextInfo(relayed, antiVVContextInfoFor(evt, dest))
 		_, err := client.SendMessage(context.Background(), dest, relayed, whatsmeow.SendRequestExtra{
 			ID:      client.GenerateMessageID(),
 			Timeout: core.SendTimeout,
@@ -316,11 +316,7 @@ func handleAntiVV(client *whatsmeow.Client, evt *events.Message) {
 		notifyAntiVVFailure(client, dest, err.Error())
 		return
 	}
-	if dest == evt.Info.Chat {
-		setMediaContextInfo(rebuilt, antiVVContextInfo(evt))
-	} else {
-		setMediaContextInfo(rebuilt, nil)
-	}
+	setMediaContextInfo(rebuilt, antiVVContextInfoFor(evt, dest))
 	id := client.GenerateMessageID()
 	if !core.EnqueueSend(core.SendTask{
 		Client: client,
