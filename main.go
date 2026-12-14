@@ -293,7 +293,6 @@ func main() {
 	}
 
 	dbLog := waLog.Stdout("Database", "ERROR", true)
-	printBanner()
 	container, err := sqlstore.New(ctx, dialect, dbAddr, dbLog)
 	if err != nil {
 		panic(err)
