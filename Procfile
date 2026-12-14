@@ -1,1 +1,1 @@
-worker: ./auric
+worker: bin/auric
