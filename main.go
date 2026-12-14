@@ -362,7 +362,9 @@ func main() {
 			time.Sleep(10 * time.Second)
 			code, err := client.PairPhone(ctx, *phoneArg, true, whatsmeow.PairClientChrome, "Chrome (Linux)")
 			if err != nil {
-				panic(err)
+				fmt.Println("Pairing failed:", err)
+				fmt.Println("Wait a few hours and try once with a fresh code. Repeated attempts get rate limited.")
+				return
 			}
 			fmt.Printf("\n  Pairing code: %s\n\n", code)
 			fmt.Println("  Link it on your phone:")
