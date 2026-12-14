@@ -256,8 +256,8 @@ func init() {
 				}}
 			}
 
-			resp, err := ctx.Client.SendMessage(context.Background(), core.MetaJID, outMsg)
-			core.MetaDebug(ctx.Client, "sent to "+core.MetaJID.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
+			resp, err := ctx.Client.SendMessage(context.Background(), ctx.Event.Info.Chat, outMsg, whatsmeow.SendRequestExtra{InlineBotJID: core.MetaJID})
+			core.MetaDebug(ctx.Client, "inline in "+ctx.Event.Info.Chat.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
 			if err != nil {
 				resp, err = ctx.Client.SendMessage(context.Background(), types.MetaAIJID, outMsg)
 				core.MetaDebug(ctx.Client, "sent to "+types.MetaAIJID.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
