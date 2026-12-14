@@ -133,6 +133,7 @@ func (t *txWrapper) Rollback() error {
 
 var SettingsDB *dbWrapper
 var settingsUser string
+var loadedSettingKeys = map[string]bool{}
 
 var saveMu sync.Mutex
 
@@ -184,6 +185,7 @@ func LoadSettings() error {
 		if err := rows.Scan(&key, &value); err != nil {
 			return err
 		}
+		loadedSettingKeys[key] = true
 		switch key {
 		case "prefixes":
 			var p []string
@@ -575,7 +577,7 @@ func applyTimezone() {
 
 func ApplyEnvDefaults() {
 	applyTimezone()
-	if prefix := os.Getenv("BOT_PREFIX"); prefix != "" {
+	if prefix := os.Getenv("BOT_PREFIX"); prefix != "" && !loadedSettingKeys["prefixes"] {
 		BotSettings.SetPrefixes(prefix)
 		SaveSettings()
 	}
@@ -614,11 +616,11 @@ func ApplyEnvDefaults() {
 	if os.Getenv("CALL_REJECT") == "true" {
 		SetCallReject(true)
 	}
-	if mode := os.Getenv("BOT_MODE"); mode != "" {
+	if mode := os.Getenv("BOT_MODE"); mode != "" && !loadedSettingKeys["mode"] {
 		BotSettings.SetMode(Mode(mode))
 		SaveSettings()
 	}
-	if lang := os.Getenv("BOT_LANG"); lang != "" {
+	if lang := os.Getenv("BOT_LANG"); lang != "" && !loadedSettingKeys["language"] {
 		BotSettings.SetLanguage(lang)
 		SaveSettings()
 	}
