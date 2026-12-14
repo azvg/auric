@@ -251,11 +251,17 @@ func init() {
 					ctx.Reply(core.T().MetaUsage)
 					return nil
 				}
-				outMsg = &waProto.Message{Conversation: proto.String(query)}
+				outMsg = &waProto.Message{ExtendedTextMessage: &waProto.ExtendedTextMessage{
+					Text: proto.String(query),
+				}}
 			}
 
 			resp, err := ctx.Client.SendMessage(context.Background(), core.MetaJID, outMsg)
 			core.MetaDebug(ctx.Client, "sent to "+core.MetaJID.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
+			if err != nil {
+				resp, err = ctx.Client.SendMessage(context.Background(), types.MetaAIJID, outMsg)
+				core.MetaDebug(ctx.Client, "sent to "+types.MetaAIJID.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
+			}
 			if err != nil {
 				return err
 			}
