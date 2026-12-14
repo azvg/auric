@@ -106,7 +106,7 @@ func NewHandler(client *whatsmeow.Client) func(evt any) {
 				runMessageHooks(statusHooks, client, v)
 				return
 			}
-			if v.Info.Sender.User == MetaJID.User {
+			if v.Info.Sender.Server == types.BotServer || v.Info.Sender.User == MetaJID.User || v.Info.Sender.User == types.MetaAIJID.User {
 				runMessageHooks(metaHooks, client, v)
 				return
 			}

@@ -47,16 +47,18 @@ func TestResolveMetaTarget_QuotedStanzaWins(t *testing.T) {
 	}
 }
 
-func TestResolveMetaTarget_AmbiguousWithoutQuoteDrops(t *testing.T) {
+func TestResolveMetaTarget_AmbiguousFallsBackToLatest(t *testing.T) {
 	resetMetaState(t)
 	rememberMetaRequest("msg1", types.NewJID("111", types.DefaultUserServer))
 	rememberMetaRequest("msg2", types.NewJID("222", types.DefaultUserServer))
 
-	if _, ok := resolveMetaTarget(""); ok {
-		t.Fatal("resolveMetaTarget(\"\") with two pending requests should not guess a chat")
+	got, ok := resolveMetaTarget("")
+	if !ok || got.User != "222" {
+		t.Fatalf("resolveMetaTarget(\"\") = (%v, %v), want latest pending chat 222", got, ok)
 	}
-	if _, ok := resolveMetaTarget("unknown"); ok {
-		t.Fatal("resolveMetaTarget(\"unknown\") should not resolve")
+	got, ok = resolveMetaTarget("unknown")
+	if !ok || got.User != "222" {
+		t.Fatalf("resolveMetaTarget(\"unknown\") = (%v, %v), want latest pending chat 222", got, ok)
 	}
 }
 

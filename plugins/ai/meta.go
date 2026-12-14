@@ -74,6 +74,9 @@ func rememberMetaResponse(resID string, msgID types.MessageID, text string) {
 }
 
 func metaQuotedStanza(v *events.Message) string {
+	if m := v.Message.GetRichResponseMessage(); m != nil {
+		return m.GetContextInfo().GetStanzaID()
+	}
 	if m := v.Message.GetExtendedTextMessage(); m != nil {
 		return m.GetContextInfo().GetStanzaID()
 	}
@@ -110,15 +113,65 @@ func resolveMetaTargetLocked(quotedStanzaID string) (types.JID, bool) {
 			return p.chat, true
 		}
 	}
-	if len(pendingOrder) == 1 {
-		return pendingReplies[pendingOrder[0]].chat, true
+	if len(pendingOrder) > 0 {
+		return pendingReplies[pendingOrder[len(pendingOrder)-1]].chat, true
 	}
 	return types.JID{}, false
 }
 
+func metaResponseText(v *events.Message) string {
+	if rich := v.Message.GetRichResponseMessage(); rich != nil {
+		text := ""
+		for _, sub := range rich.GetSubmessages() {
+			if t := sub.GetMessageText(); t != "" {
+				if text != "" {
+					text += "\n"
+				}
+				text += t
+			}
+		}
+		if text != "" {
+			return text
+		}
+	}
+	if v.Message.Conversation != nil {
+		return v.Message.GetConversation()
+	}
+	if v.Message.ExtendedTextMessage != nil {
+		return v.Message.GetExtendedTextMessage().GetText()
+	}
+	if v.Message.ProtocolMessage != nil &&
+		v.Message.ProtocolMessage.GetType() == waProto.ProtocolMessage_MESSAGE_EDIT {
+		edit := v.Message.ProtocolMessage.EditedMessage
+		if edit != nil {
+			if edit.Conversation != nil {
+				return edit.GetConversation()
+			}
+			if edit.ExtendedTextMessage != nil {
+				return edit.ExtendedTextMessage.GetText()
+			}
+			if rich := edit.GetRichResponseMessage(); rich != nil {
+				text := ""
+				for _, sub := range rich.GetSubmessages() {
+					if t := sub.GetMessageText(); t != "" {
+						if text != "" {
+							text += "\n"
+						}
+						text += t
+					}
+				}
+				return text
+			}
+		}
+	}
+	return ""
+}
+
 func HandleMetaAIResponse(client *whatsmeow.Client, v *events.Message) {
-	var responseText string
 	resID := v.Message.GetMessageContextInfo().GetBotMetadata().GetBotResponseID()
+	if resID == "" {
+		resID = v.Info.ID
+	}
 
 	if img := v.Message.GetImageMessage(); img != nil {
 		targetJID, ok := resolveMetaTarget(metaQuotedStanza(v))
@@ -128,23 +181,8 @@ func HandleMetaAIResponse(client *whatsmeow.Client, v *events.Message) {
 		return
 	}
 
-	if v.Message.Conversation != nil {
-		responseText = v.Message.GetConversation()
-	} else if v.Message.ExtendedTextMessage != nil {
-		responseText = v.Message.GetExtendedTextMessage().GetText()
-	} else if v.Message.ProtocolMessage != nil &&
-		v.Message.ProtocolMessage.GetType() == waProto.ProtocolMessage_MESSAGE_EDIT {
-		edit := v.Message.ProtocolMessage.EditedMessage
-		if edit != nil {
-			if edit.Conversation != nil {
-				responseText = edit.GetConversation()
-			} else if edit.ExtendedTextMessage != nil {
-				responseText = edit.ExtendedTextMessage.GetText()
-			}
-		}
-	}
-
-	if responseText == "" || resID == "" {
+	responseText := metaResponseText(v)
+	if responseText == "" {
 		return
 	}
 
