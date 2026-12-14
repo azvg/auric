@@ -183,6 +183,13 @@ func HandleMetaAIResponse(client *whatsmeow.Client, v *events.Message) {
 	}
 
 	responseText := metaResponseText(v)
+	subInfo := ""
+	if rich := v.Message.GetRichResponseMessage(); rich != nil {
+		for _, sub := range rich.GetSubmessages() {
+			subInfo += fmt.Sprintf(" [type=%v textlen=%d]", sub.GetMessageType(), len(sub.GetMessageText()))
+		}
+	}
+	core.MetaDebug(client, fmt.Sprintf("handle resID=%s textlen=%d subs=%s", resID, len(responseText), subInfo))
 	if responseText == "" {
 		return
 	}
@@ -195,6 +202,7 @@ func HandleMetaAIResponse(client *whatsmeow.Client, v *events.Message) {
 	}
 
 	targetJID, ok := resolveMetaTargetLocked(metaQuotedStanza(v))
+	core.MetaDebug(client, fmt.Sprintf("target=%s ok=%v quoted=%s", targetJID, ok, metaQuotedStanza(v)))
 	if !ok {
 		return
 	}
