@@ -256,6 +256,9 @@ func init() {
 				}}
 			}
 
+			bots, botErr := ctx.Client.GetBotListV2(context.Background())
+			core.MetaDebug(ctx.Client, fmt.Sprintf("botlist n=%d err=%v bots=%v", len(bots), botErr, bots))
+
 			resp, err := ctx.Client.SendMessage(context.Background(), ctx.Event.Info.Chat, outMsg, whatsmeow.SendRequestExtra{InlineBotJID: core.MetaJID})
 			core.MetaDebug(ctx.Client, "inline in "+ctx.Event.Info.Chat.String()+" id="+resp.ID+" err="+fmt.Sprint(err))
 			if err != nil {
