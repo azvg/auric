@@ -127,9 +127,11 @@ func printHelp() {
 
  Pairing:
    auric --phone-number 923001234567   Pair a new device
+   auric --qr                          Pair with a QR code
 
  Flags:
    --phone-number <number>   Pair a new device
+   --qr                      Pair with a QR code
    --update                  Pull the latest code and rebuild
    --list-sessions           List all paired sessions
    --delete-session <number> Delete a session
