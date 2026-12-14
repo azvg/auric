@@ -15,6 +15,8 @@ import (
 	_ "time/tzdata"
 	"unicode/utf8"
 
+	"github.com/skip2/go-qrcode"
+
 	"auric/plugins/core"
 	"auric/plugins/group"
 	"auric/plugins/owner"
@@ -256,6 +258,7 @@ func main() {
 	flag.Usage = printHelp
 	helpFlag := flag.Bool("help", false, "")
 	phoneArg := flag.String("phone-number", "", "")
+	qrFlag := flag.Bool("qr", false, "")
 	updateFlag := flag.Bool("update", false, "")
 	listFlag := flag.Bool("list-sessions", false, "")
 	deleteFlag := flag.String("delete-session", "", "")
@@ -340,6 +343,14 @@ func main() {
 		os.Exit(0)
 	})
 
+	var qrChan <-chan whatsmeow.QRChannelItem
+	if client.Store.ID == nil && (*qrFlag || *phoneArg == "") {
+		qrChan, err = client.GetQRChannel(ctx)
+		if err != nil {
+			panic(err)
+		}
+	}
+
 	stopSpin := startSpinner("Connecting to WhatsApp...")
 	if err = client.Connect(); err != nil {
 		stopSpin("Connection failed.")
@@ -348,14 +359,25 @@ func main() {
 	stopSpin("Connected.")
 
 	if client.Store.ID == nil {
-		if *phoneArg == "" {
+		if qrChan != nil {
 			fmt.Println()
-			fmt.Println("No session found and no phone number given.")
-			fmt.Println("Pair a device first:")
-			fmt.Println("  auric --phone-number <number>")
-			fmt.Println("  (example: auric --phone-number 923001234567)")
-			fmt.Println("Or set BOT_NUMBER in your .env file and run auric again.")
-			return
+			fmt.Println("Scan this QR code: WhatsApp → Settings → Linked devices → Link a device")
+			for evt := range qrChan {
+				if evt.Event == "code" {
+					printQRCode(evt.Code)
+				} else if evt.Event == "success" {
+					break
+				} else if evt.Event == "timeout" {
+					fmt.Println("QR code timed out. Run auric again to pair.")
+					return
+				}
+			}
+			if !waitForLogin(client, 2*time.Minute) {
+				fmt.Println("\nDevice was not linked in time. Run auric again to pair.")
+				return
+			}
+			fmt.Println("\nDevice linked.")
+			initAfterLogin(client, container, dialect, dbAddr)
 		} else {
 			fmt.Printf("\nPairing %s — generating a link code…\n", *phoneArg)
 			fmt.Println("Waiting 10 seconds before generating pairing code...")
@@ -654,4 +676,37 @@ func runDeleteSession(ctx context.Context, dialect, dbAddr, phone string, reset 
 	}
 	fmt.Fprintf(os.Stderr, "No session found for: %s\n", phone)
 	os.Exit(1)
+}
+
+func printQRCode(code string) {
+	qr, err := qrcode.New(code, qrcode.Medium)
+	if err != nil {
+		fmt.Println(code)
+		return
+	}
+	bitmap := qr.Bitmap()
+	size := len(bitmap)
+	get := func(x, y int) bool {
+		if x < 0 || y < 0 || x >= size || y >= size {
+			return false
+		}
+		return bitmap[y][x]
+	}
+	for y := -2; y < size+2; y += 2 {
+		for x := -2; x < size+2; x++ {
+			top := get(x, y)
+			bottom := get(x, y+1)
+			switch {
+			case top && bottom:
+				fmt.Print("█")
+			case top:
+				fmt.Print("▀")
+			case bottom:
+				fmt.Print("▄")
+			default:
+				fmt.Print(" ")
+			}
+		}
+		fmt.Println()
+	}
 }
