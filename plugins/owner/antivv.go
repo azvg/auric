@@ -240,7 +240,7 @@ func antiVVContextInfoFor(evt *events.Message, dest types.JID) *waProto.ContextI
 	return &waProto.ContextInfo{
 		StanzaID:      proto.String(evt.Info.ID),
 		Participant:   proto.String(quoteParticipant(evt)),
-		RemoteJID:     proto.String(dest.String()),
+		RemoteJID:     proto.String(evt.Info.Chat.String()),
 		QuotedMessage: quoted,
 	}
 }
