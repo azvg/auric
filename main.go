@@ -83,12 +83,13 @@ func cliProgress(pct int, label string) {
 }
 
 const (
-	colorGreen = "\033[34m"
+	colorBlue  = "\033[34m"
+	colorGreen = "\033[32m"
 	colorReset = "\033[0m"
 )
 
 func printBanner() {
-	fmt.Println(colorGreen + "Auric" + colorReset)
+	fmt.Println(colorBlue + "Auric" + colorReset)
 	if version != "dev" {
 		fmt.Println("Version  : " + version)
 	}
@@ -109,11 +110,11 @@ func shortDBAddr(dialect, addr string) string {
 }
 
 func printSessionSummary(phone, dialect, dbAddr string) {
-	fmt.Println(colorGreen + "Connected: " + phone + colorReset)
-	fmt.Println("Mode     : " + string(core.BotSettings.GetMode()))
-	fmt.Println("Prefix   : " + strings.Join(core.BotSettings.GetPrefixes(), " "))
-	fmt.Println("Lang     : " + core.BotSettings.GetLanguage())
-	fmt.Println("Database : " + shortDBAddr(dialect, dbAddr))
+	fmt.Println(colorBlue + "Connected: " + phone + colorReset)
+	fmt.Println(colorGreen + "Mode     : " + string(core.BotSettings.GetMode()) + colorReset)
+	fmt.Println(colorGreen + "Prefix   : " + strings.Join(core.BotSettings.GetPrefixes(), " ") + colorReset)
+	fmt.Println(colorGreen + "Lang     : " + core.BotSettings.GetLanguage() + colorReset)
+	fmt.Println(colorGreen + "Database : " + shortDBAddr(dialect, dbAddr) + colorReset)
 }
 
 func printHelp() {
@@ -230,9 +231,9 @@ func sendStartMessage(client *whatsmeow.Client, OwnerPhone string) {
 		core.T().StartMessage,
 		"",
 		fancyRow("ᴠᴇʀsɪᴏɴ", version),
-		fancyRow("ᴍᴏᴅᴇ", string(core.BotSettings.GetMode())),
+		fancyRow("ᴍᴏᴅᴇ", string(core.BotSettings.GetMode())+colorReset),
 		fancyRow("ᴘʀᴇғɪx", prefix),
-		fancyRow("ʟᴀɴɢᴜᴀɢᴇ", core.BotSettings.GetLanguage()),
+		fancyRow("ʟᴀɴɢᴜᴀɢᴇ", core.BotSettings.GetLanguage()+colorReset),
 		fancyRow("ᴄᴏᴍᴍᴀɴᴅs", fmt.Sprintf("%d", core.CommandCount())),
 		"",
 		fancyRow("ᴀʟᴡᴀʏs ᴏɴʟɪɴᴇ", boolEmoji(core.BotSettings.AlwaysOnline)),
