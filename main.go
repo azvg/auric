@@ -82,35 +82,11 @@ func cliProgress(pct int, label string) {
 	}
 }
 
-const boxWidth = 42
-
-func bannerLine(s string) string {
-	r := []rune(s)
-	switch {
-	case len(r) < boxWidth:
-		s += strings.Repeat(" ", boxWidth-len(r))
-	case len(r) > boxWidth:
-		s = string(r[:boxWidth-1]) + "…"
-	}
-	return " ║" + s + "║\n"
-}
-
-func bannerTop() string {
-	return " ╔" + strings.Repeat("═", boxWidth) + "╗\n"
-}
-
-func bannerBottom() string {
-	return " ╚" + strings.Repeat("═", boxWidth) + "╝\n"
-}
-
 func printBanner() {
-	fmt.Print(bannerTop())
-	fmt.Print(bannerLine("  Auric"))
-	fmt.Print(bannerLine("  WhatsApp bot · Go + whatsmeow"))
+	fmt.Println("Auric")
 	if version != "dev" {
-		fmt.Print(bannerLine("  version " + version))
+		fmt.Println("Version  : " + version)
 	}
-	fmt.Print(bannerBottom())
 }
 
 func shortDBAddr(dialect, addr string) string {
@@ -128,14 +104,11 @@ func shortDBAddr(dialect, addr string) string {
 }
 
 func printSessionSummary(phone, dialect, dbAddr string) {
-	fmt.Print(bannerTop())
-	fmt.Print(bannerLine("  ✓ Connected as " + phone))
-	fmt.Print(bannerLine("  Mode: " + string(core.BotSettings.GetMode()) +
-		"   Prefix: " + strings.Join(core.BotSettings.GetPrefixes(), " ") +
-		"   Lang: " + core.BotSettings.GetLanguage()))
-	fmt.Print(bannerLine("  Database: " + shortDBAddr(dialect, dbAddr)))
-	fmt.Print(bannerLine("  Listening — press Ctrl+C to stop."))
-	fmt.Print(bannerBottom())
+	fmt.Println("Connected: " + phone)
+	fmt.Println("Mode     : " + string(core.BotSettings.GetMode()))
+	fmt.Println("Prefix   : " + strings.Join(core.BotSettings.GetPrefixes(), " "))
+	fmt.Println("Lang     : " + core.BotSettings.GetLanguage())
+	fmt.Println("Database : " + shortDBAddr(dialect, dbAddr))
 }
 
 func printHelp() {
