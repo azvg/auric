@@ -138,19 +138,20 @@ func assTime(d time.Duration) string {
 var neonColors = []string{"00FFCC", "00CCFF", "0077FF", "00FFFF", "FF77AA", "AA66FF", "66FF66"}
 
 var codeWrappers = [][2]string{
-	{"println('", "')"},
-	{"try('", "')"},
-	{"return '", "'"},
-	{"await sing('", "')"},
-	{"if (", ") {"},
-	{"const love = '", "'"},
+	{"const ", " = "},
+	{"if (", ") await"},
+	{"await ", "();"},
+	{"let cause = ", " ??"},
+	{"return ", ";"},
+	{"pick.up(", ");"},
 }
 
 func colorWords(text string, seed int) string {
+	text = strings.ReplaceAll(strings.ToLower(text), "'", "")
 	words := strings.Fields(text)
 	var b strings.Builder
 	for i, word := range words {
-		b.WriteString(fmt.Sprintf("{\\c&H00%s&}%s ", neonColors[(seed+i)%len(neonColors)], strings.ReplaceAll(word, ",", " ")))
+		b.WriteString(fmt.Sprintf("{\\c&H00%s&}%s{\\c&H00888888&}.", neonColors[(seed+i)%len(neonColors)], strings.ReplaceAll(word, ",", "")))
 	}
 	return strings.TrimSpace(b.String())
 }
