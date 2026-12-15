@@ -60,25 +60,26 @@ func coverdpCmd(ctx *core.Context) error {
 	}
 	findCover(resp)
 	lines = append(lines, "cover id: "+coverID)
-	for _, picType := range []string{"preview", "image"} {
-		picCtx, picCancel := context.WithTimeout(context.Background(), 15*time.Second)
-		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(picCtx, whatsmeow.DangerousInfoQuery{
-			Namespace: "w:profile:picture",
-			Type:      "get",
-			To:        types.ServerJID,
-			Target:    jid,
-			Content: []waBinary.Node{{
-				Tag:   "picture",
-				Attrs: waBinary.Attrs{"type": picType, "query": "url", "id": coverID},
-			}},
-		})
-		picCancel()
-		lines = append(lines, "--- picture type="+picType)
-		if picErr != nil {
-			lines = append(lines, "error: "+picErr.Error())
-		} else {
-			dumpNode(picResp, 0, &lines)
-		}
+	usyncCtx, usyncCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	usyncResp, usyncErr := ctx.Client.DangerousInternals().SendIQ(usyncCtx, whatsmeow.DangerousInfoQuery{
+		Namespace: "usync",
+		Type:      "get",
+		To:        types.ServerJID,
+		Content: []waBinary.Node{{
+			Tag:   "usync",
+			Attrs: waBinary.Attrs{"sid": "1", "mode": "query", "context": "interactive"},
+			Content: []waBinary.Node{
+				{Tag: "query", Content: []waBinary.Node{{Tag: "business"}, {Tag: "picture"}}},
+				{Tag: "list", Content: []waBinary.Node{{Tag: "user", Attrs: waBinary.Attrs{"jid": jid}}}},
+			},
+		}},
+	})
+	usyncCancel()
+	lines = append(lines, "--- usync business")
+	if usyncErr != nil {
+		lines = append(lines, "error: "+usyncErr.Error())
+	} else {
+		dumpNode(usyncResp, 0, &lines)
 	}
 	text := strings.Join(lines, "\n")
 	if len(text) > 3500 {
