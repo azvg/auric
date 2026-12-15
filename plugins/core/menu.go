@@ -112,6 +112,15 @@ func GetOS() string {
 	if os.Getenv("DYNO") != "" {
 		return "ʜᴇʀᴏᴋᴜ"
 	}
+	if os.Getenv("KOYEB_APP_NAME") != "" || os.Getenv("KOYEB_SERVICE_NAME") != "" {
+		return "ᴋᴏʏᴇʙ"
+	}
+	if os.Getenv("RENDER") != "" {
+		return "ʀᴇɴᴅᴇʀ"
+	}
+	if os.Getenv("RAILWAY_ENVIRONMENT") != "" || os.Getenv("RAILWAY_PROJECT_ID") != "" {
+		return "ʀᴀɪʟᴡᴀʏ"
+	}
 	if os.Getenv("TERMUX_VERSION") != "" {
 		return "ᴛᴇʀᴍᴜx"
 	}
