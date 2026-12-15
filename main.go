@@ -318,10 +318,15 @@ func main() {
 
 	clientLog := waLog.Stdout("Client", "ERROR", true)
 
-	waStore.BaseClientPayload.UserAgent.Platform = waWa6.ClientPayload_UserAgent_ANDROID.Enum()
-	waStore.BaseClientPayload.UserAgent.OsVersion = proto.String("13")
-	waStore.BaseClientPayload.UserAgent.OsBuildNumber = proto.String("13")
-	waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
+	if deviceStore.ID == nil {
+		waStore.BaseClientPayload.UserAgent.Platform = waWa6.ClientPayload_UserAgent_WEB.Enum()
+		waStore.BaseClientPayload.UserAgent.Device = proto.String("Desktop")
+	} else {
+		waStore.BaseClientPayload.UserAgent.Platform = waWa6.ClientPayload_UserAgent_ANDROID.Enum()
+		waStore.BaseClientPayload.UserAgent.OsVersion = proto.String("13")
+		waStore.BaseClientPayload.UserAgent.OsBuildNumber = proto.String("13")
+		waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
+	}
 	waStore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_CHROME.Enum()
 	waStore.DeviceProps.Os = proto.String("Chrome")
 	client := whatsmeow.NewClient(deviceStore, clientLog)
