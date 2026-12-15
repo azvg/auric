@@ -327,8 +327,8 @@ func main() {
 		waStore.BaseClientPayload.UserAgent.OsBuildNumber = proto.String("13")
 		waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
 	}
-	waStore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_CHROME.Enum()
-	waStore.DeviceProps.Os = proto.String("Chrome")
+	waStore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_SAFARI.Enum()
+	waStore.DeviceProps.Os = proto.String("Mac OS")
 	client := whatsmeow.NewClient(deviceStore, clientLog)
 	client.UseRetryMessageStore = true
 
@@ -392,7 +392,7 @@ func main() {
 			fmt.Printf("\nPairing %s — generating a link code…\n", *phoneArg)
 			fmt.Println("Waiting 10 seconds before generating pairing code...")
 			time.Sleep(10 * time.Second)
-			code, err := client.PairPhone(ctx, *phoneArg, true, whatsmeow.PairClientChrome, "Chrome (Linux)")
+			code, err := client.PairPhone(ctx, *phoneArg, true, whatsmeow.PairClientSafari, "Safari (Mac OS)")
 			if err != nil {
 				fmt.Println("Pairing failed:", err)
 				fmt.Println("Wait a few hours and try once with a fresh code. Repeated attempts get rate limited.")
