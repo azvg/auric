@@ -120,7 +120,7 @@ func parseLRC(lrc string) []lyricLine {
 			ms, _ = strconv.Atoi((m[3] + "00")[:3])
 		}
 		at := time.Duration(min)*time.Minute + time.Duration(sec)*time.Second + time.Duration(ms)*time.Millisecond
-		if at > 60*time.Second {
+		if at > 45*time.Second {
 			break
 		}
 		lines = append(lines, lyricLine{at: at, text: text})

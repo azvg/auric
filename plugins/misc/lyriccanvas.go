@@ -5,7 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
-	"image/png"
+	"image/jpeg"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -84,10 +84,10 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		return nil, err
 	}
 	end := lines[len(lines)-1].at + 4*time.Second
-	fps := 10
+	fps := 8
 	totalFrames := int(end.Seconds()) * fps
-	if totalFrames > 600 {
-		totalFrames = 600
+	if totalFrames > 360 {
+		totalFrames = 360
 	}
 	for frame := 0; frame < totalFrames; frame++ {
 		now := time.Duration(frame) * time.Second / time.Duration(fps)
@@ -127,18 +127,18 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		if current+1 < len(lines) {
 			drawCodeLine(img, smallFace, -20, 740, codeify(lines[current+1].text, current+1), current+1, 70)
 		}
-		file, err := os.Create(filepath.Join(tmp, fmt.Sprintf("frame%04d.png", frame)))
+		file, err := os.Create(filepath.Join(tmp, fmt.Sprintf("frame%04d.jpg", frame)))
 		if err != nil {
 			return nil, err
 		}
-		png.Encode(file, img)
+		jpeg.Encode(file, img, &jpeg.Options{Quality: 80})
 		file.Close()
 	}
 	outFile := filepath.Join(tmp, "video.mp4")
 	duration := strconv.Itoa(int(end.Seconds()) + 1)
 	audioFile := filepath.Join(tmp, "audio.m4a")
 	audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, "ytsearch1:"+query)
-	args := []string{"-y", "-framerate", strconv.Itoa(fps), "-i", filepath.Join(tmp, "frame%04d.png")}
+	args := []string{"-y", "-framerate", strconv.Itoa(fps), "-i", filepath.Join(tmp, "frame%04d.jpg")}
 	if audioCmd.Run() == nil {
 		args = append(args, "-i", audioFile, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-shortest")
 	}
