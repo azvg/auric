@@ -252,8 +252,6 @@ func FR() *Strings {
 		StickerNoReply:            "Répondez à une image, vidéo ou gif pour créer un sticker.",
 		StickerFailed:             "Échec de la création du sticker.",
 		AstickerUsage:             "Répondez à une vidéo avec .asticker pour en faire un sticker audio.\nOu répondez à un vocal / une chanson avec .asticker pour enregistrer son audio, puis répondez à un sticker avec .asticker pour l'ajouter.",
-		BratUsage:                 "Usage: .brat <text>",
-		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Aucun audio enregistré. Répondez d'abord à un vocal ou une chanson avec .asticker.",
 		AstickerSaved:             "Audio enregistré. Répondez maintenant à un sticker avec .asticker pour l'ajouter.",
 		AstickerNoVideoAudio:      "Cette vidéo n'a pas d'audio.",

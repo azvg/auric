@@ -252,8 +252,6 @@ func EN() *Strings {
 		StickerNoReply:            "Reply to an image, video or gif to make a sticker.",
 		StickerFailed:             "Failed to create sticker.",
 		AstickerUsage:             "Reply to a video with .asticker to turn it into an audio sticker.\nOr reply to a voice note / song with .asticker to save its audio, then reply to any sticker with .asticker to add it.",
-		BratUsage:                 "Usage: .brat <text>",
-		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "No saved audio. Reply to a voice note or song with .asticker first.",
 		AstickerSaved:             "Audio saved. Now reply to a sticker with .asticker to add it.",
 		AstickerNoVideoAudio:      "That video has no audio.",

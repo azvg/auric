@@ -252,8 +252,6 @@ func TR() *Strings {
 		StickerNoReply:            "Sticker oluşturmak için bir resim, video veya gif'e yanıt verin.",
 		StickerFailed:             "Sticker oluşturulamadı.",
 		AstickerUsage:             "Bir videoya .asticker ile cevap vererek sesli çıkartmaya dönüştürün.\nYa da bir sesli mesaja / şarkıya .asticker ile cevap vererek sesini kaydedin, sonra herhangi bir çıkartmaya .asticker ile cevap vererek ekleyin.",
-		BratUsage:                 "Usage: .brat <text>",
-		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Kayıtlı ses yok. Önce bir sesli mesaja veya şarkıya .asticker ile cevap verin.",
 		AstickerSaved:             "Ses kaydedildi. Şimdi bir çıkartmaya .asticker ile cevap vererek ekleyin.",
 		AstickerNoVideoAudio:      "Bu videoda ses yok.",
