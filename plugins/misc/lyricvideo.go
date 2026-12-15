@@ -28,6 +28,8 @@ func init() {
 	})
 }
 
+var pendingAudio = map[string][]byte{}
+
 type lyricLine struct {
 	at   time.Duration
 	text string
@@ -48,6 +50,17 @@ func lyricVideoCmd(ctx *core.Context) error {
 	}
 	if query == "" && len(providedAudio) > 0 {
 		query = audioTitle(providedAudio)
+	}
+	if len(providedAudio) > 0 && query == "" {
+		pendingAudio[core.SenderKey(ctx.Event)] = providedAudio
+		ctx.Reply(core.T().LyricVideoUsage)
+		return nil
+	}
+	if len(providedAudio) == 0 {
+		if pending, ok := pendingAudio[core.SenderKey(ctx.Event)]; ok {
+			providedAudio = pending
+			delete(pendingAudio, core.SenderKey(ctx.Event))
+		}
 	}
 	if query == "" {
 		ctx.Reply(core.T().LyricVideoUsage)
