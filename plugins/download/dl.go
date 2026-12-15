@@ -102,9 +102,11 @@ func dlCmd(ctx *core.Context) error {
 		"--no-playlist",
 		"--no-warnings", "--quiet",
 		"--concurrent-fragments", "4",
+		"--extractor-retries", "3", "--fragment-retries", "3",
+		"--compat-options", "no-youtube-unavailable-videos",
+		"--min-sleep-interval", "5", "--max-sleep-interval", "20",
 		"--no-part",
 		"--remote-components", "ejs:github",
-		"--extractor-args", "youtube:player_client=android_vr",
 		"--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 	}
 
@@ -117,7 +119,7 @@ func dlCmd(ctx *core.Context) error {
 
 	} else if isURL {
 		args = append([]string{
-			"-f", "18/best[ext=mp4]/best",
+			"-f", "sd/18/bestvideo[height<=720][vcodec*=h264]+bestaudio[acodec*=aac]/bestvideo[height<=720]+bestaudio/bestvideo+bestaudio/best",
 			"--merge-output-format", "mp4",
 		}, baseFlags...)
 		args = append(args, "-o", outTemplate, "--", target)
@@ -125,7 +127,7 @@ func dlCmd(ctx *core.Context) error {
 	} else {
 		isAudio = true
 		args = append([]string{
-			"-f", "18/bestaudio/best",
+			"-f", "ba/best",
 			"-x", "--audio-format", "mp3", "--audio-quality", "0",
 			"--default-search", "ytsearch",
 		}, baseFlags...)
@@ -138,6 +140,16 @@ func dlCmd(ctx *core.Context) error {
 	if runErr != nil && cookieFile != "" {
 		cookieArgs := append(args[:len(args)-2], append([]string{"--cookies", cookieFile}, args[len(args)-2:]...)...)
 		out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", cookieArgs...).CombinedOutput()
+	}
+	if runErr != nil && !isURL {
+		for _, prefix := range []string{"scsearch10:", "nicosearch10:"} {
+			fallback := append([]string{}, args[:len(args)-1]...)
+			fallback = append(fallback, prefix+target)
+			out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", fallback...).CombinedOutput()
+			if runErr == nil {
+				break
+			}
+		}
 	}
 	if runErr != nil {
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
