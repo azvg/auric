@@ -393,7 +393,6 @@ func RU() *Strings {
 		PDMOn:               "ARM включён. Одобрения будут объявляться здесь.",
 		PDMOff:              "ARM выключен.",
 		PDMApproved:         "%s одобрил вступление %s в группу.",
-		DmsgUsage:           "Ответьте на сообщение командой .dmsg",
 		GreetDefaultGoodbye: "&mention покинул(а) &name 👋",
 		UploadUsage:         "Использование: .upload <url>",
 		UploadFetchFailed:   "Не удалось получить URL: %s",

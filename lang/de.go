@@ -393,7 +393,6 @@ func DE() *Strings {
 		PDMOn:               "ARM aktiviert. Genehmigungen werden hier angekündigt.",
 		PDMOff:              "ARM deaktiviert.",
 		PDMApproved:         "%s hat %s für die Gruppe genehmigt.",
-		DmsgUsage:           "Antworte auf eine Nachricht mit .dmsg",
 		GreetDefaultGoodbye: "&mention hat &name verlassen 👋",
 		UploadUsage:         "Verwendung: .upload <url>",
 		UploadFetchFailed:   "URL konnte nicht abgerufen werden: %s",

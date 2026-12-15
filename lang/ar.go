@@ -393,7 +393,6 @@ func AR() *Strings {
 		PDMOn:               "تم تفعيل ARM. سيتم الإعلان عن الموافقات هنا.",
 		PDMOff:              "تم تعطيل ARM.",
 		PDMApproved:         "وافق %s على انضمام %s إلى المجموعة.",
-		DmsgUsage:           "رد على رسالة بـ .dmsg",
 		GreetDefaultGoodbye: "&mention غادر &name 👋",
 		UploadUsage:         "الاستخدام: .upload <رابط>",
 		UploadFetchFailed:   "فشل في جلب الرابط: %s",

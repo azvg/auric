@@ -393,7 +393,6 @@ func TR() *Strings {
 		PDMOn:               "ARM etkin. Onaylar burada duyurulacak.",
 		PDMOff:              "ARM devre dışı.",
 		PDMApproved:         "%s, %s kullanıcısının gruba katılımını onayladı.",
-		DmsgUsage:           "Bir mesaja .dmsg ile yanıt verin",
 		GreetDefaultGoodbye: "&mention, &name grubundan ayrıldı 👋",
 		UploadUsage:         "Kullanım: .upload <url>",
 		UploadFetchFailed:   "URL alınamadı: %s",
