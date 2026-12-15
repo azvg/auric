@@ -90,7 +90,7 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		totalFrames = 360
 	}
 	for frame := 0; frame < totalFrames; frame++ {
-		now := time.Duration(frame) * time.Second / time.Duration(fps)
+		now := lines[0].at + time.Duration(frame)*time.Second/time.Duration(fps)
 		img := image.NewRGBA(image.Rect(0, 0, 720, 1280))
 		draw.Draw(img, img.Bounds(), image.NewUniform(color.RGBA{5, 5, 8, 255}), image.Point{}, draw.Src)
 		current := 0
@@ -117,6 +117,9 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		chars := int(progress * float64(len(full)))
 		if chars > len(full) {
 			chars = len(full)
+		}
+		if chars < 0 {
+			chars = 0
 		}
 		partial := full[:chars]
 		if frame%10 < 6 {
