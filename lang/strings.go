@@ -450,10 +450,6 @@ type Strings struct {
 	PDMOn                  string
 	PDMOff                 string
 	PDMApproved            string
-	OCRUsage               string
-	OCRFailed              string
-	OCRNoTesseract         string
-	OCRNoText              string
 	GreetDefaultGoodbye    string
 	UploadUsage            string
 	UploadFetchFailed      string
