@@ -53,7 +53,8 @@ func coverdpCmd(ctx *core.Context) error {
 		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(picCtx, whatsmeow.DangerousInfoQuery{
 			Namespace: "w:profile:picture",
 			Type:      "get",
-			To:        jid,
+			To:        types.ServerJID,
+			Target:    jid,
 			Content: []waBinary.Node{{
 				Tag:   "picture",
 				Attrs: waBinary.Attrs{"type": picType, "query": "url"},
