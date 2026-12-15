@@ -60,14 +60,39 @@ func coverdpCmd(ctx *core.Context) error {
 	}
 	findCover(resp)
 	lines = append(lines, "cover id: "+coverID)
-	usyncCtx, usyncCancel := context.WithTimeout(context.Background(), 15*time.Second)
-	usyncResp, usyncErr := ctx.Client.DangerousInternals().Usync(usyncCtx, []types.JID{jid}, "query", "interactive", []waBinary.Node{{Tag: "business"}, {Tag: "picture"}})
-	usyncCancel()
-	lines = append(lines, "--- usync business")
-	if usyncErr != nil {
-		lines = append(lines, "error: "+usyncErr.Error())
-	} else {
-		dumpNode(usyncResp, 0, &lines)
+	for _, variant := range []struct {
+		name    string
+		version string
+		cover   bool
+	}{{"v3", "3", false}, {"v244cover", "244", true}, {"v3cover", "3", true}} {
+		profile := waBinary.Node{Tag: "profile", Attrs: waBinary.Attrs{"jid": jid}}
+		if variant.cover {
+			profile.Content = []waBinary.Node{{Tag: "cover_photo"}}
+		}
+		vCtx, vCancel := context.WithTimeout(context.Background(), 15*time.Second)
+		vResp, vErr := ctx.Client.DangerousInternals().SendIQ(vCtx, whatsmeow.DangerousInfoQuery{
+			Namespace: "w:biz",
+			Type:      "get",
+			To:        types.ServerJID,
+			Content: []waBinary.Node{{
+				Tag:     "business_profile",
+				Attrs:   waBinary.Attrs{"v": variant.version},
+				Content: []waBinary.Node{profile},
+			}},
+		})
+		vCancel()
+		lines = append(lines, "--- "+variant.name)
+		if vErr != nil {
+			lines = append(lines, "error: "+vErr.Error())
+		} else {
+			var vLines []string
+			dumpNode(vResp, 0, &vLines)
+			for _, line := range vLines {
+				if strings.Contains(line, "cover") || strings.Contains(line, "url") {
+					lines = append(lines, line)
+				}
+			}
+		}
 	}
 	text := strings.Join(lines, "\n")
 	if len(text) > 3500 {
