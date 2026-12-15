@@ -43,7 +43,7 @@ func lyricVideoCmd(ctx *core.Context) error {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := renderLyricVideo(title, lines, query)
+	video, err := renderLyricVideo(title, lines, title)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
