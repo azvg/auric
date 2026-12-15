@@ -43,7 +43,7 @@ func dmsgCmd(ctx *core.Context) error {
 	if err != nil {
 		return nil
 	}
-	tempID2, err := ctx.Client.SendMessage(bg, chat, &waProto.Message{
+	_, err = ctx.Client.SendMessage(bg, chat, &waProto.Message{
 		ProtocolMessage: &waProto.ProtocolMessage{
 			Key: &waCommon.MessageKey{
 				RemoteJID: proto.String(chat.String()),
@@ -64,6 +64,5 @@ func dmsgCmd(ctx *core.Context) error {
 	}
 	time.Sleep(100 * time.Millisecond)
 	ctx.Client.SendMessage(bg, chat, ctx.Client.BuildRevoke(chat, types.EmptyJID, tempID.ID))
-	ctx.Client.SendMessage(bg, chat, ctx.Client.BuildRevoke(chat, types.EmptyJID, tempID2.ID))
 	return nil
 }
