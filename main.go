@@ -34,6 +34,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"go.mau.fi/whatsmeow"
+	waCompanionReg "go.mau.fi/whatsmeow/proto/waCompanionReg"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	waWa6 "go.mau.fi/whatsmeow/proto/waWa6"
 	waStore "go.mau.fi/whatsmeow/store"
@@ -321,6 +322,8 @@ func main() {
 	waStore.BaseClientPayload.UserAgent.OsVersion = proto.String("13")
 	waStore.BaseClientPayload.UserAgent.OsBuildNumber = proto.String("13")
 	waStore.BaseClientPayload.UserAgent.Device = proto.String("Android")
+	waStore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_CHROME.Enum()
+	waStore.DeviceProps.Os = proto.String("Chrome")
 	client := whatsmeow.NewClient(deviceStore, clientLog)
 	client.UseRetryMessageStore = true
 
