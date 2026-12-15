@@ -48,7 +48,19 @@ func coverdpCmd(ctx *core.Context) error {
 	}
 	var lines []string
 	dumpNode(resp, 0, &lines)
-	for _, picType := range []string{"image", "cover", "biz-cover-photo"} {
+	coverID := ""
+	var findCover func(node *waBinary.Node)
+	findCover = func(node *waBinary.Node) {
+		if node.Tag == "cover_photo" {
+			coverID = node.AttrGetter().String("id")
+		}
+		for _, child := range node.GetChildren() {
+			findCover(&child)
+		}
+	}
+	findCover(resp)
+	lines = append(lines, "cover id: "+coverID)
+	for _, picType := range []string{"image"} {
 		picCtx, picCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(picCtx, whatsmeow.DangerousInfoQuery{
 			Namespace: "w:profile:picture",
@@ -57,7 +69,7 @@ func coverdpCmd(ctx *core.Context) error {
 			Target:    jid,
 			Content: []waBinary.Node{{
 				Tag:   "picture",
-				Attrs: waBinary.Attrs{"type": picType, "query": "url"},
+				Attrs: waBinary.Attrs{"type": picType, "query": "url", "id": coverID},
 			}},
 		})
 		picCancel()
