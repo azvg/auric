@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"go.mau.fi/whatsmeow"
 	waBinary "go.mau.fi/whatsmeow/binary"
@@ -26,7 +27,9 @@ func coverdpCmd(ctx *core.Context) error {
 		return nil
 	}
 	jid := types.NewJID(number, types.DefaultUserServer)
-	resp, err := ctx.Client.DangerousInternals().SendIQ(context.Background(), whatsmeow.DangerousInfoQuery{
+	iqCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	resp, err := ctx.Client.DangerousInternals().SendIQ(iqCtx, whatsmeow.DangerousInfoQuery{
 		Namespace: "w:biz",
 		Type:      "get",
 		To:        types.ServerJID,
@@ -46,7 +49,8 @@ func coverdpCmd(ctx *core.Context) error {
 	var lines []string
 	dumpNode(resp, 0, &lines)
 	for _, picType := range []string{"image", "cover", "biz-cover-photo"} {
-		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(context.Background(), whatsmeow.DangerousInfoQuery{
+		picCtx, picCancel := context.WithTimeout(context.Background(), 15*time.Second)
+		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(picCtx, whatsmeow.DangerousInfoQuery{
 			Namespace: "w:profile:picture",
 			Type:      "get",
 			To:        jid,
@@ -55,6 +59,7 @@ func coverdpCmd(ctx *core.Context) error {
 				Attrs: waBinary.Attrs{"type": picType, "query": "url"},
 			}},
 		})
+		picCancel()
 		lines = append(lines, "--- picture type="+picType)
 		if picErr != nil {
 			lines = append(lines, "error: "+picErr.Error())
