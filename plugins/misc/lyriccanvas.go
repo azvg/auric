@@ -994,13 +994,6 @@ func makeVignette() []uint8 {
 	return vig
 }
 
-func shortTrack(track string) string {
-	if idx := strings.Index(track, " ("); idx >= 0 {
-		track = track[:idx]
-	}
-	return strings.TrimSpace(track)
-}
-
 func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*scene, error) {
 	code, err := loadFace(gomono.TTF, fontSize)
 	if err != nil {

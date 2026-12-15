@@ -19,15 +19,3 @@ func wrapEphemeral(inner *waProto.Message) *waProto.Message {
 		EphemeralMessage: &waProto.FutureProofMessage{Message: inner},
 	}
 }
-
-func wrapViewOnceV2Extension(inner *waProto.Message) *waProto.Message {
-	return &waProto.Message{
-		ViewOnceMessageV2Extension: &waProto.FutureProofMessage{Message: inner},
-	}
-}
-
-func wrapDocumentWithCaption(inner *waProto.Message) *waProto.Message {
-	return &waProto.Message{
-		DocumentWithCaptionMessage: &waProto.FutureProofMessage{Message: inner},
-	}
-}

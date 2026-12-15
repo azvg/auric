@@ -102,12 +102,6 @@ func FormatUptime() string {
 	return fmt.Sprintf("%dʜ %dᴍ %ds", h, m, s)
 }
 
-func GetRamMB() uint64 {
-	var ms runtime.MemStats
-	runtime.ReadMemStats(&ms)
-	return ms.Alloc / 1024 / 1024
-}
-
 func GetOS() string {
 	if os.Getenv("DYNO") != "" {
 		return "ʜᴇʀᴏᴋᴜ"

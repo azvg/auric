@@ -496,8 +496,6 @@ func (s *Settings) SetOnlineMode(v bool) {
 	s.AlwaysOnline = v
 }
 
-func (s *Settings) SetAlwaysOnline(v bool) { s.SetOnlineMode(v) }
-
 func (s *Settings) SetAutoStatusView(v bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

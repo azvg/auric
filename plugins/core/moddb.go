@@ -328,16 +328,6 @@ func SetAntifake(chatJID string, enabled bool, code string) {
 	)
 }
 
-func setAntifakeEnabled(chatJID string, enabled bool) {
-	cfg := GetAntifake(chatJID)
-	SetAntifake(chatJID, enabled, cfg.Code)
-}
-
-func setAntifakeCode(chatJID, code string) {
-	cfg := GetAntifake(chatJID)
-	SetAntifake(chatJID, cfg.Enabled, code)
-}
-
 type AntigmConfig struct {
 	Enabled bool
 	Action  string

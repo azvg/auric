@@ -62,20 +62,6 @@ func SendMentionToChat(client *whatsmeow.Client, chat types.JID, text string, ji
 	client.SendMessage(context.Background(), chat, msg)
 }
 
-func relativeDuration(t time.Time) string {
-	d := time.Since(t)
-	switch {
-	case d < time.Minute:
-		return fmt.Sprintf("%.0fs ago", d.Seconds())
-	case d < time.Hour:
-		return fmt.Sprintf("%.0fm ago", d.Minutes())
-	case d < 24*time.Hour:
-		return fmt.Sprintf("%.0fh ago", d.Hours())
-	default:
-		return fmt.Sprintf("%.0fd ago", d.Hours()/24)
-	}
-}
-
 var (
 	spamTimestamps = map[string][]time.Time{}
 	spamMsgIDs     = map[string][]string{}

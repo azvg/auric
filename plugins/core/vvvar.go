@@ -123,19 +123,6 @@ func DetectViewOnceFromEvent(evt *events.Message) (VVMedia, bool) {
 	return VVMedia{}, false
 }
 
-func VVMediaKind(media VVMedia) string {
-	switch {
-	case media.Img != nil:
-		return "image"
-	case media.Vid != nil:
-		return "video"
-	case media.Aud != nil:
-		return "audio"
-	default:
-		return "none"
-	}
-}
-
 func VVMediaHasDownloadInfo(media VVMedia) bool {
 	switch {
 	case media.Img != nil:

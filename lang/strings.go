@@ -19,7 +19,6 @@ type Strings struct {
 	SudoNotFound      string
 	SudoList          string
 	SudoListEmpty     string
-	UnknownAction     string
 	AllowUsage        string
 	AllowInvalidPhone string
 	AllowAdded        string
@@ -64,7 +63,6 @@ type Strings struct {
 	LangCurrent string
 	LangSet     string
 	LangUnknown string
-	LangUsage   string
 
 	MenuGreeting string
 
@@ -88,10 +86,8 @@ type Strings struct {
 	KickAllStart   string
 	KickAllDone    string
 
-	MuteUsage      string
 	MuteAlready    string
 	MuteOK         string
-	UnmuteUsage    string
 	UnmuteNotMuted string
 	UnmuteOK       string
 
@@ -104,10 +100,9 @@ type Strings struct {
 	InactiveHeader     string
 	InactiveEmpty      string
 
-	WarnUsage   string
-	WarnText    string
-	WarnKicked  string
-	WarnBlocked string
+	WarnUsage  string
+	WarnText   string
+	WarnKicked string
 
 	AntilinkUsage      string
 	AntilinkStatus     string
@@ -168,7 +163,6 @@ type Strings struct {
 	NewGCFetchingLink string
 	NewGCFailed       string
 	NewGCDone         string
-	NewGCDefaultDesc  string
 	NewGCDescTemplate string
 
 	FilterNone     string
@@ -259,10 +253,6 @@ type Strings struct {
 	StatusReset      string
 	StatusFwdTo      string
 	StatusForwarding string
-	StatusAlreadyOn  string
-	StatusOn         string
-	StatusAlreadyOff string
-	StatusOff        string
 	StatusInfo       string
 
 	ReadAlreadyOn  string
@@ -271,14 +261,12 @@ type Strings struct {
 	ReadOff        string
 	ReadStatus     string
 
-	AntiDelAlreadyOn string
-	AntiDelOn        string
-	AntiDelOff       string
-	AntiDelStatus    string
-	AntiDelHeader    string
+	AntiDelOn     string
+	AntiDelOff    string
+	AntiDelStatus string
+	AntiDelHeader string
 
 	StickerNoReply       string
-	StickerFailed        string
 	AstickerUsage        string
 	AstickerNoAudio      string
 	AstickerSaved        string
@@ -307,10 +295,7 @@ type Strings struct {
 	SetVVDisabled        string
 	SetVVInvalid         string
 	GetVVValue           string
-	GetVVNotSet          string
-	SetVVNotSetHint      string
 	AntiVVSaveFailed     string
-	AntiVVUnavailable    string
 	AntiVVDownloadFailed string
 
 	WhoisNotFound      string
@@ -371,8 +356,6 @@ type Strings struct {
 
 	LeaveOK string
 
-	ClearOK              string
-	ClearFailed          string
 	ChatClearUnsupported string
 
 	ReportUsage    string
@@ -531,7 +514,6 @@ type Strings struct {
 	ShortFailed    string
 	ShortResult    string
 
-	BudgetUsage        string
 	BudgetBadAmount    string
 	BudgetIncomeAdded  string
 	BudgetExpenseAdded string
@@ -630,7 +612,6 @@ type Strings struct {
 	BassUsage              string
 	TrebleUsage            string
 	QrUsage                string
-	QrNoImage              string
 	QrNotFound             string
 	QrFailed               string
 	ApkUsage               string

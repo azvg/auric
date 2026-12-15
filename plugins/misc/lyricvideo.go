@@ -128,7 +128,3 @@ func parseLRC(lrc string) []lyricLine {
 	}
 	return lines
 }
-
-func assTime(d time.Duration) string {
-	return fmt.Sprintf("%d:%02d:%02d.%02d", int(d.Hours()), int(d.Minutes())%60, int(d.Seconds())%60, int(d.Milliseconds()/10)%100)
-}
