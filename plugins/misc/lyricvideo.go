@@ -46,7 +46,7 @@ func lyricVideoCmd(ctx *core.Context) error {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := renderLyricVideo(title, lines)
+	video, err := renderLyricVideo(title, lines, query)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
@@ -155,7 +155,7 @@ func colorWords(text string, seed int) string {
 	return strings.TrimSpace(b.String())
 }
 
-func renderLyricVideo(title string, lines []lyricLine) ([]byte, error) {
+func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, error) {
 	tmp, err := os.MkdirTemp("", "auric-lyricvideo-*")
 	if err != nil {
 		return nil, err
@@ -164,8 +164,8 @@ func renderLyricVideo(title string, lines []lyricLine) ([]byte, error) {
 	var b strings.Builder
 	b.WriteString("[Script Info]\nScriptType: v4.00+\nPlayResX: 720\nPlayResY: 1280\n\n")
 	b.WriteString("[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n")
-	b.WriteString("Style: Code,monospace,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,0,4,30,30,0,1\n")
-	b.WriteString("Style: Dim,monospace,46,&H00555555,&H00555555,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,4,30,30,0,1\n")
+	b.WriteString("Style: Code,monospace,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,0,4,30,30,0,1\n")
+	b.WriteString("Style: Dim,monospace,56,&H00555555,&H00555555,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,4,30,30,0,1\n")
 	b.WriteString("Style: Bar,monospace,52,&H00222222,&H00222222,&H00222222,&H00222222,0,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1\n\n")
 	b.WriteString("[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
 	end := lines[len(lines)-1].at + 4*time.Second
@@ -181,7 +181,7 @@ func renderLyricVideo(title string, lines []lyricLine) ([]byte, error) {
 			prev := lines[i-back]
 			wrap := codeWrappers[(i-back)%len(codeWrappers)]
 			y := 640 - back*90
-			b.WriteString(fmt.Sprintf("Dialogue: 0,%s,%s,Dim,,0,0,0,,{\\pos(30,%d)\\frz-4\\alpha&H66&}%s%s%s\n",
+			b.WriteString(fmt.Sprintf("Dialogue: 0,%s,%s,Dim,,0,0,0,,{\\pos(-30,%d)\\frz-4\\alpha&H66&}%s%s%s\n",
 				assTime(line.at), assTime(lineEnd), y, wrap[0], colorWords(prev.text, i-back), wrap[1]))
 		}
 		wrap := codeWrappers[i%len(codeWrappers)]
@@ -196,7 +196,7 @@ func renderLyricVideo(title string, lines []lyricLine) ([]byte, error) {
 				wordEnd = line.at + span*time.Duration(w)/time.Duration(len(words))
 			}
 			partial := colorWords(strings.Join(words[:w], " "), i)
-			b.WriteString(fmt.Sprintf("Dialogue: 1,%s,%s,Code,,0,0,0,,{\\pos(30,640)\\frz-4\\blur2}{\\c&H0000FFCC&}%s%s{\\c&H00FFFFFF&}|{\\c&H0000FFCC&}%s\n",
+			b.WriteString(fmt.Sprintf("Dialogue: 1,%s,%s,Code,,0,0,0,,{\\pos(-30,640)\\frz-4\\blur2}{\\c&H0000FFCC&}%s%s{\\c&H00FFFFFF&}|{\\c&H0000FFCC&}%s\n",
 				assTime(wordStart), assTime(wordEnd), wrap[0], partial, wrap[1]))
 		}
 	}
@@ -206,10 +206,14 @@ func renderLyricVideo(title string, lines []lyricLine) ([]byte, error) {
 	}
 	outFile := filepath.Join(tmp, "video.mp4")
 	duration := strconv.Itoa(int(end.Seconds()) + 1)
-	cmd := exec.Command("ffmpeg", "-y",
-		"-f", "lavfi", "-i", "color=c=black:s=720x1280:r=30:d="+duration,
-		"-vf", "ass="+assFile,
-		"-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", duration, outFile)
+	audioFile := filepath.Join(tmp, "audio.m4a")
+	audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, "ytsearch1:"+query)
+	args := []string{"-y", "-f", "lavfi", "-i", "color=c=black:s=720x1280:r=30:d=" + duration}
+	if audioCmd.Run() == nil {
+		args = append(args, "-i", audioFile, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-shortest")
+	}
+	args = append(args, "-vf", "ass="+assFile, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", duration, outFile)
+	cmd := exec.Command("ffmpeg", args...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 		return nil, fmt.Errorf("ffmpeg: %s", lines[len(lines)-1])
