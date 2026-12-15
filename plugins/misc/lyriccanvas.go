@@ -39,6 +39,13 @@ const (
 	vidFPS     = 40
 )
 
+type lyricTheme int
+
+const (
+	themeDefault lyricTheme = iota
+	themeRed
+)
+
 var palette = map[string][3]uint8{
 	"kw":  {199, 146, 255},
 	"fn":  {95, 180, 255},
@@ -56,6 +63,39 @@ var palette = map[string][3]uint8{
 	"b1":  {227, 140, 255},
 	"b2":  {95, 180, 255},
 	"sp":  {255, 255, 255},
+}
+
+var paletteRed = map[string][3]uint8{
+	"kw":  {255, 45, 45},
+	"fn":  {255, 95, 95},
+	"var": {245, 245, 245},
+	"par": {255, 170, 170},
+	"pr":  {255, 120, 120},
+	"cls": {255, 70, 70},
+	"str": {255, 205, 205},
+	"cm":  {150, 110, 110},
+	"cmt": {170, 125, 125},
+	"num": {255, 140, 140},
+	"op":  {255, 60, 60},
+	"pun": {185, 185, 185},
+	"b0":  {255, 45, 45},
+	"b1":  {255, 110, 110},
+	"b2":  {230, 230, 230},
+	"sp":  {255, 255, 255},
+}
+
+func (s *scene) palette() map[string][3]uint8 {
+	if s.theme == themeRed {
+		return paletteRed
+	}
+	return palette
+}
+
+func (s *scene) accent(def, red [3]uint8) [3]uint8 {
+	if s.theme == themeRed {
+		return red
+	}
+	return def
 }
 
 var adlibWords = map[string]bool{
@@ -877,6 +917,7 @@ type scene struct {
 	bg        *image.RGBA
 	vig       []uint8
 	particles []particle
+	theme     lyricTheme
 	title     string
 	fileTab   string
 	fnName    string
@@ -917,11 +958,16 @@ func nameParts(track string) (fn, file string) {
 	return fnB.String(), strings.Join(fileParts, "-")
 }
 
-func makeBackground() *image.RGBA {
+func makeBackground(theme lyricTheme) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, vidW, vidH))
 	top := [3]float64{11, 9, 34}
 	mid := [3]float64{6, 5, 15}
 	bot := [3]float64{3, 2, 8}
+	if theme == themeRed {
+		top = [3]float64{26, 4, 4}
+		mid = [3]float64{12, 2, 2}
+		bot = [3]float64{4, 1, 1}
+	}
 	for y := 0; y < vidH; y++ {
 		t := float64(y) / vidH
 		var c [3]float64
@@ -952,6 +998,17 @@ func makeBackground() *image.RGBA {
 		{0.88, 0.14, 0.75, [3]float64{120, 70, 255}, 0.2},
 		{0.06, 0.86, 0.65, [3]float64{0, 190, 255}, 0.12},
 		{0.5, 0.5, 0.55, [3]float64{60, 70, 200}, 0.08},
+	}
+	if theme == themeRed {
+		glows = []struct {
+			x, y, r float64
+			col     [3]float64
+			a       float64
+		}{
+			{0.88, 0.14, 0.75, [3]float64{255, 30, 30}, 0.22},
+			{0.06, 0.86, 0.65, [3]float64{200, 0, 0}, 0.14},
+			{0.5, 0.5, 0.55, [3]float64{160, 20, 20}, 0.1},
+		}
 	}
 	for _, g := range glows {
 		cx, cy, rad := g.x*vidW, g.y*vidH, g.r*vidH
@@ -1001,7 +1058,7 @@ func shortTrack(track string) string {
 	return strings.TrimSpace(track)
 }
 
-func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*scene, error) {
+func newScene(title string, src []lyricLine, start, dur float64, seed uint32, theme lyricTheme) (*scene, error) {
 	code, err := loadFace(gomono.TTF, fontSize)
 	if err != nil {
 		return nil, err
@@ -1047,7 +1104,8 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 	s := &scene{
 		doc: doc, units: units, gaps: gaps, cw: cw,
 		faces:    faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud},
-		bg:       makeBackground(),
+		theme:    theme,
+		bg:       makeBackground(theme),
 		vig:      makeVignette(),
 		title:    "@ayazaliofc",
 		fileTab:  fileBase + ".ts",
@@ -1061,6 +1119,9 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 		titleY:   -3.9 * lineHeight,
 		introEnd: clampF(firstBorn-0.1, 0.7, 1.6),
 		dur:      dur,
+	}
+	if theme == themeRed {
+		s.zMacro *= 1.18
 	}
 	r := newRng(seed ^ 0x1234abc)
 	for i := 0; i < 26; i++ {
@@ -1330,7 +1391,7 @@ func (s *scene) lineImage(line *docLine, t float64) *image.RGBA {
 		if n > tok.c1-tok.c0 {
 			n = tok.c1 - tok.c0
 		}
-		col := palette[tok.role]
+		col := s.palette()[tok.role]
 		face := s.faces.code
 		if tok.role == "cm" || tok.role == "cmt" {
 			face = s.faces.codeItalic
@@ -1372,7 +1433,7 @@ func (s *scene) lineImage(line *docLine, t float64) *image.RGBA {
 				break
 			}
 		}
-		col := palette[role]
+		col := s.palette()[role]
 		for i := 0; i < 3; i++ {
 			col[i] = uint8(float64(col[i]) + (255-float64(col[i]))*hot*0.5)
 		}
@@ -1403,15 +1464,18 @@ func (s *scene) drawBand(img *image.RGBA, p projector, cam camera, amt float64) 
 		alpha := amt * 0.22 * math.Sin(mid*math.Pi)
 		y0 := yc - hh*1.25 + k0*2.5*hh
 		y1 := yc - hh*1.25 + k1*2.5*hh
-		fillQuad(img, p, xa, y0, xb, y1, [3]uint8{92, 118, 255}, alpha)
+		fillQuad(img, p, xa, y0, xb, y1, s.accent([3]uint8{92, 118, 255}, [3]uint8{255, 40, 40}), alpha)
 	}
 	for _, y := range []float64{yc - hh*0.82, yc + hh*0.82} {
-		fillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{150, 195, 255}, 0.5*amt)
+		fillQuad(img, p, xa, y-1, xb, y+1, s.accent([3]uint8{150, 195, 255}, [3]uint8{255, 90, 90}), 0.5*amt)
 	}
 }
 
 func (s *scene) drawParticles(img *image.RGBA, t float64, front bool) {
 	cols := [][3]uint8{{90, 200, 255}, {210, 110, 255}}
+	if s.theme == themeRed {
+		cols = [][3]uint8{{255, 50, 50}, {180, 20, 20}}
+	}
 	for _, pt := range s.particles {
 		if pt.front != front {
 			continue
@@ -1451,19 +1515,19 @@ func (s *scene) drawChrome(img *image.RGBA, p projector, cam camera) {
 	if len([]rune(titleShort)) > 30 {
 		titleShort = string([]rune(titleShort)[:30])
 	}
-	s.drawDocText(img, p, titleShort, tx+fileW+sepW, titleY, [3]uint8{199, 146, 255}, amt, s.faces.uiBold, 0.95)
+	s.drawDocText(img, p, titleShort, tx+fileW+sepW, titleY, s.accent([3]uint8{199, 146, 255}, [3]uint8{255, 70, 70}), amt, s.faces.uiBold, 0.95)
 	tabY := -3.3 * lineHeight
 	tabW := float64(font.MeasureString(s.faces.ui, s.fileTab).Ceil()) * 0.8
-	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY+0.38*lineHeight, [3]uint8{30, 34, 80}, 0.6*amt)
-	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY-1.02*lineHeight+3, [3]uint8{95, 180, 255}, 0.95*amt)
-	fillQuad(img, p, tx+0.7*s.cw, tabY-0.68*lineHeight, tx+2.3*s.cw, tabY-0.02*lineHeight, [3]uint8{49, 120, 198}, 0.95*amt)
+	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY+0.38*lineHeight, s.accent([3]uint8{30, 34, 80}, [3]uint8{60, 10, 10}), 0.6*amt)
+	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY-1.02*lineHeight+3, s.accent([3]uint8{95, 180, 255}, [3]uint8{255, 45, 45}), 0.95*amt)
+	fillQuad(img, p, tx+0.7*s.cw, tabY-0.68*lineHeight, tx+2.3*s.cw, tabY-0.02*lineHeight, s.accent([3]uint8{49, 120, 198}, [3]uint8{200, 30, 30}), 0.95*amt)
 	s.drawDocText(img, p, "TS", tx+0.78*s.cw, tabY-0.18*lineHeight, [3]uint8{255, 255, 255}, amt, s.faces.uiBold, 0.62)
 	s.drawDocText(img, p, s.fileTab, tx+2.9*s.cw, tabY-0.14*lineHeight, [3]uint8{223, 230, 255}, amt, s.faces.ui, 0.8)
 	crumbY := -1.7 * lineHeight
 	s.drawDocText(img, p, s.fileTab, tx, crumbY, [3]uint8{135, 145, 196}, amt, s.faces.ui, 0.74)
 	bx := tx + tabW*0.925 + 0.6*s.cw
 	s.drawDocText(img, p, ">", bx, crumbY, [3]uint8{95, 104, 160}, amt, s.faces.code, 0.7)
-	fillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*lineHeight, bx+2.1*s.cw, crumbY-0.14*lineHeight, [3]uint8{190, 140, 255}, 0.9*amt)
+	fillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*lineHeight, bx+2.1*s.cw, crumbY-0.14*lineHeight, s.accent([3]uint8{190, 140, 255}, [3]uint8{255, 60, 60}), 0.9*amt)
 	s.drawDocText(img, p, s.fnName, bx+2.6*s.cw, crumbY, [3]uint8{190, 200, 245}, amt, s.faces.ui, 0.74)
 }
 
@@ -1486,7 +1550,7 @@ func (s *scene) drawGutter(img *image.RGBA, p projector, t float64, cam camera, 
 		}
 		s.drawDocText(img, p, num, -(2+float64(len(num)))*s.cw, yb, col, b, s.faces.code, 1)
 		if li > 0 {
-			fillQuad(img, p, -1.0*s.cw, yb-0.28*fontSize-0.44*lineHeight, -0.84*s.cw, yb-0.28*fontSize+0.44*lineHeight, [3]uint8{63, 224, 138}, 0.75*b)
+			fillQuad(img, p, -1.0*s.cw, yb-0.28*fontSize-0.44*lineHeight, -0.84*s.cw, yb-0.28*fontSize+0.44*lineHeight, s.accent([3]uint8{63, 224, 138}, [3]uint8{255, 45, 45}), 0.75*b)
 		}
 		for k := 0; k < line.ind; k++ {
 			gx := float64(k)*indentCols*s.cw + 0.3*s.cw
@@ -1494,7 +1558,7 @@ func (s *scene) drawGutter(img *image.RGBA, p projector, t float64, cam camera, 
 			if d < 1.2 {
 				a = 0.16 * b
 			}
-			fillQuad(img, p, gx, yb-0.28*fontSize-0.5*lineHeight, gx+1.6, yb-0.28*fontSize+0.5*lineHeight, [3]uint8{150, 165, 255}, a)
+			fillQuad(img, p, gx, yb-0.28*fontSize-0.5*lineHeight, gx+1.6, yb-0.28*fontSize+0.5*lineHeight, s.accent([3]uint8{150, 165, 255}, [3]uint8{255, 120, 120}), a)
 		}
 	}
 }
@@ -1514,10 +1578,10 @@ func (s *scene) drawMinimap(img *image.RGBA, p projector, t float64, lo, hi int,
 				continue
 			}
 			x0 := s.mapX + (line.x0+float64(tok.c0))*s.cw*0.45
-			fillQuad(img, p, x0, yb-0.17*lineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*lineHeight, palette[tok.role], 0.62*amt)
+			fillQuad(img, p, x0, yb-0.17*lineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*lineHeight, s.palette()[tok.role], 0.62*amt)
 		}
 	}
-	fillQuad(img, p, s.mapX-0.6*s.cw, -0.6*lineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*lineHeight, [3]uint8{150, 165, 255}, 0.16*amt)
+	fillQuad(img, p, s.mapX-0.6*s.cw, -0.6*lineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*lineHeight, s.accent([3]uint8{150, 165, 255}, [3]uint8{255, 120, 120}), 0.16*amt)
 }
 
 func (s *scene) drawPopup(img *image.RGBA, p projector, t float64, cam camera, amt float64) {
@@ -1553,9 +1617,9 @@ func (s *scene) drawPopup(img *image.RGBA, p projector, t float64, cam camera, a
 			y0 := float64(li)*lineHeight + 0.48*lineHeight + (1-a)*8
 			x1 := x0 + float64(cols)*s.cw
 			y1 := y0 + float64(len(rows))*rh
-			fillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{60, 90, 255}, 0.1*a)
-			fillQuad(img, p, x0, y0, x1, y1, [3]uint8{13, 12, 32}, 0.98*a)
-			fillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{34, 66, 180}, 0.88*a)
+			fillQuad(img, p, x0-6, y0-6, x1+6, y1+6, s.accent([3]uint8{60, 90, 255}, [3]uint8{255, 40, 40}), 0.1*a)
+			fillQuad(img, p, x0, y0, x1, y1, s.accent([3]uint8{13, 12, 32}, [3]uint8{24, 4, 4}), 0.98*a)
+			fillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, s.accent([3]uint8{34, 66, 180}, [3]uint8{170, 25, 25}), 0.88*a)
 			for i, r := range rows {
 				ry := y0 + float64(i)*rh
 				iconCol := [3]uint8{190, 150, 255}
@@ -1592,13 +1656,13 @@ func (s *scene) drawCaret(img *image.RGBA, p projector, t float64, cam camera, a
 		a   float64
 		col [3]uint8
 	}{
-		{26, 0.035, [3]uint8{80, 150, 255}},
-		{14, 0.07, [3]uint8{90, 170, 255}},
-		{7, 0.14, [3]uint8{130, 200, 255}},
+		{26, 0.035, s.accent([3]uint8{80, 150, 255}, [3]uint8{255, 30, 30})},
+		{14, 0.07, s.accent([3]uint8{90, 170, 255}, [3]uint8{255, 50, 50})},
+		{7, 0.14, s.accent([3]uint8{130, 200, 255}, [3]uint8{255, 90, 90})},
 	} {
 		fillQuad(img, p, x-g.w/2+1.6, yb-0.98*fontSize, x+g.w/2+1.6, yb+0.27*fontSize, g.col, g.a*on*amt*(0.8+0.5*hot))
 	}
-	fillQuad(img, p, x, yb-0.98*fontSize, x+3.4, yb+0.27*fontSize, [3]uint8{255, 255, 255}, 0.98*on*amt)
+	fillQuad(img, p, x, yb-0.98*fontSize, x+3.4, yb+0.27*fontSize, s.accent([3]uint8{255, 255, 255}, [3]uint8{255, 45, 45}), 0.98*on*amt)
 }
 
 func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
@@ -1607,9 +1671,10 @@ func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
 		label = string([]rune(label)[:44])
 	}
 	w := font.MeasureString(s.faces.hud, label).Ceil()
+	hudCol := s.accent([3]uint8{190, 200, 255}, [3]uint8{255, 180, 180})
 	d := &font.Drawer{
 		Dst:  img,
-		Src:  image.NewUniform(color.RGBA{190, 200, 255, uint8(128 * fade)}),
+		Src:  image.NewUniform(color.RGBA{hudCol[0], hudCol[1], hudCol[2], uint8(128 * fade)}),
 		Face: s.faces.hud,
 		Dot:  fixed.P((vidW-w)/2, vidH-78),
 	}
@@ -1625,6 +1690,9 @@ func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
 	for x := x0; x < px; x++ {
 		k := float64(x-x0) / float64(x1-x0)
 		col := [3]uint8{uint8(mixF(199, 95, k)), uint8(mixF(146, 220, k)), 255}
+		if s.theme == themeRed {
+			col = [3]uint8{255, uint8(mixF(45, 110, k)), uint8(mixF(45, 110, k))}
+		}
 		wave := int(math.Sin(float64(x)*0.09-t*14) * 7)
 		for y := vidH - 56 + wave; y < vidH-52+wave; y++ {
 			blendPixel(img, x, y, col, 0.95*fade)
@@ -1832,6 +1900,10 @@ func downloadLyricAudio(query string, duration float64, audioFile string) bool {
 }
 
 func renderLyricVideo(title string, lines []lyricLine, query string, duration float64) ([]byte, error) {
+	return renderLyricVideoStyle(title, lines, query, duration, themeDefault)
+}
+
+func renderLyricVideoStyle(title string, lines []lyricLine, query string, duration float64, theme lyricTheme) ([]byte, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no lyrics")
 	}
@@ -1847,7 +1919,7 @@ func renderLyricVideo(title string, lines []lyricLine, query string, duration fl
 	}
 	dur := end - start
 	seed := hashSeed(title + "|" + query)
-	sc, err := newScene(title, lines, start, dur, seed)
+	sc, err := newScene(title, lines, start, dur, seed, theme)
 	if err != nil {
 		return nil, err
 	}

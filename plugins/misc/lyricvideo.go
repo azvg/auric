@@ -24,6 +24,11 @@ func init() {
 		Category: "misc",
 		Func:     lyricVideoCmd,
 	})
+	core.Register(&core.Command{
+		Pattern:  "lyric2",
+		Category: "misc",
+		Func:     lyric2Cmd,
+	})
 }
 
 type lyricLine struct {
@@ -32,9 +37,21 @@ type lyricLine struct {
 }
 
 func lyricVideoCmd(ctx *core.Context) error {
+	return lyricVideoStyleCmd(ctx, themeDefault)
+}
+
+func lyric2Cmd(ctx *core.Context) error {
+	return lyricVideoStyleCmd(ctx, themeRed)
+}
+
+func lyricVideoStyleCmd(ctx *core.Context, theme lyricTheme) error {
 	query := strings.TrimSpace(ctx.Text)
 	if query == "" {
-		ctx.Reply(core.T().LyricVideoUsage)
+		if theme == themeRed {
+			ctx.Reply(core.T().Lyric2Usage)
+		} else {
+			ctx.Reply(core.T().LyricVideoUsage)
+		}
 		return nil
 	}
 	ctx.Reply(core.T().LyricVideoMaking)
@@ -43,7 +60,7 @@ func lyricVideoCmd(ctx *core.Context) error {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := renderLyricVideo(title, lines, title, duration)
+	video, err := renderLyricVideoStyle(title, lines, title, duration, theme)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
