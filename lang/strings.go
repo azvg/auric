@@ -446,6 +446,10 @@ type Strings struct {
 	GreetSetOK             string
 	GreetUsage             string
 	GreetDefaultWelcome    string
+	PDMUsage               string
+	PDMOn                  string
+	PDMOff                 string
+	PDMApproved            string
 	GreetDefaultGoodbye    string
 	UploadUsage            string
 	UploadFetchFailed      string
