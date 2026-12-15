@@ -94,6 +94,9 @@ func setvvCmd(ctx *core.Context) error {
 	}
 	if _, err := ctx.ReplySync(reply); err != nil {
 	}
+	if restartFunc != nil {
+		go restartFunc()
+	}
 	return nil
 }
 
@@ -200,13 +203,6 @@ func HandleUnavailableViewOnce(client *whatsmeow.Client, evt *events.Undecryptab
 		}
 		client.DangerousInternals().SendRetryReceipt(context.Background(), node, &evt.Info, false)
 	}
-	id := client.GenerateMessageID()
-	core.EnqueueSend(core.SendTask{
-		Client: client,
-		To:     chat,
-		Msg:    &waProto.Message{Conversation: proto.String(core.T().AntiVVUnavailable)},
-		ID:     id,
-	})
 }
 
 func quoteParticipant(evt *events.Message) string {
