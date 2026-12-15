@@ -33,7 +33,7 @@ const (
 	fontSize   = 40.0
 	lineHeight = 69.0
 	indentCols = 4.0
-	vidFPS     = 30
+	vidFPS     = 40
 )
 
 var palette = map[string][3]uint8{
@@ -991,6 +991,13 @@ func makeVignette() []uint8 {
 	return vig
 }
 
+func shortTrack(track string) string {
+	if idx := strings.Index(track, " ("); idx >= 0 {
+		track = track[:idx]
+	}
+	return strings.TrimSpace(track)
+}
+
 func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*scene, error) {
 	code, err := loadFace(gomono.TTF, fontSize)
 	if err != nil {
@@ -1039,7 +1046,7 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 		faces:    faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud},
 		bg:       makeBackground(),
 		vig:      makeVignette(),
-		title:    strings.ToUpper(title),
+		title:    "AYAZ \u2022 " + strings.ToUpper(shortTrack(track)),
 		fileTab:  fileBase + ".ts",
 		fnName:   fnName,
 		mapX:     mapX,
@@ -1795,8 +1802,8 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 			"-t", strconv.FormatFloat(dur, 'f', 2, 64), "-i", audioFile,
 			"-map", "0:v:0", "-map", "1:a:0")
 	}
-	args = append(args, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264",
-		"-preset", "ultrafast", "-crf", "23", "-profile:v", "high", "-g", "60")
+	args = append(args, "-vf", "fps=40,scale=1080:1920:flags=lanczos,format=yuv420p", "-c:v", "libx264",
+		"-preset", "ultrafast", "-crf", "18", "-profile:v", "high", "-g", "60")
 	if hasAudio {
 		args = append(args, "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
 			"-af", fmt.Sprintf("afade=t=in:st=0:d=0.25,afade=t=out:st=%.2f:d=0.6,apad", math.Max(0, dur-0.6)),
