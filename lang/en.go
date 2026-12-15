@@ -617,6 +617,7 @@ func EN() *Strings {
 		TTTWinner:              "Winner",
 		TTTGameTie:             "---Game Tie ⏹---",
 		LyricVideoUsage:        "Usage: .lyricvideo <song name>",
+		Lyric2Usage:            "Usage: .lyric2 <song name>",
 		LyricVideoMaking:       "Making lyric video...",
 		LyricVideoNotFound:     "Lyrics not found for: %s",
 		LyricVideoFailed:       "Video failed: %s",
