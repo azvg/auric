@@ -92,7 +92,8 @@ func fetchGist(gistID string) (filename, content string, err error) {
 	for _, name := range names {
 		file := gist.Files[name]
 		if strings.HasSuffix(name, ".go") || strings.HasSuffix(name, ".txt") {
-			if strings.HasPrefix(strings.TrimSpace(file.Content), "package plugins") {
+			content := strings.TrimSpace(file.Content)
+			if strings.HasPrefix(content, "package plugins") || strings.HasPrefix(content, "package ext") {
 				return file.Filename, file.Content, nil
 			}
 		}
