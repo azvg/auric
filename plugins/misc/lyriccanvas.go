@@ -39,13 +39,6 @@ const (
 	vidFPS     = 40
 )
 
-type lyricStyle int
-
-const (
-	styleDefault lyricStyle = iota
-	styleCinematic
-)
-
 var palette = map[string][3]uint8{
 	"kw":  {199, 146, 255},
 	"fn":  {95, 180, 255},
@@ -62,25 +55,6 @@ var palette = map[string][3]uint8{
 	"b0":  {255, 211, 94},
 	"b1":  {227, 140, 255},
 	"b2":  {95, 180, 255},
-	"sp":  {255, 255, 255},
-}
-
-var redPalette = map[string][3]uint8{
-	"kw":  {255, 64, 64},
-	"fn":  {255, 150, 120},
-	"var": {255, 90, 90},
-	"par": {255, 190, 150},
-	"pr":  {255, 120, 100},
-	"cls": {255, 210, 170},
-	"str": {255, 170, 150},
-	"cm":  {170, 90, 90},
-	"cmt": {190, 105, 105},
-	"num": {255, 190, 150},
-	"op":  {255, 80, 80},
-	"pun": {235, 220, 220},
-	"b0":  {255, 210, 170},
-	"b1":  {255, 90, 90},
-	"b2":  {255, 150, 120},
 	"sp":  {255, 255, 255},
 }
 
@@ -895,7 +869,6 @@ type particle struct {
 }
 
 type scene struct {
-	style     lyricStyle
 	doc       []docLine
 	units     []codeUnit
 	gaps      [][2]float64
@@ -944,16 +917,11 @@ func nameParts(track string) (fn, file string) {
 	return fnB.String(), strings.Join(fileParts, "-")
 }
 
-func makeBackground(style lyricStyle) *image.RGBA {
+func makeBackground() *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, vidW, vidH))
 	top := [3]float64{11, 9, 34}
 	mid := [3]float64{6, 5, 15}
 	bot := [3]float64{3, 2, 8}
-	if style == styleCinematic {
-		top = [3]float64{26, 4, 6}
-		mid = [3]float64{12, 2, 4}
-		bot = [3]float64{4, 1, 2}
-	}
 	for y := 0; y < vidH; y++ {
 		t := float64(y) / vidH
 		var c [3]float64
@@ -984,17 +952,6 @@ func makeBackground(style lyricStyle) *image.RGBA {
 		{0.88, 0.14, 0.75, [3]float64{120, 70, 255}, 0.2},
 		{0.06, 0.86, 0.65, [3]float64{0, 190, 255}, 0.12},
 		{0.5, 0.5, 0.55, [3]float64{60, 70, 200}, 0.08},
-	}
-	if style == styleCinematic {
-		glows = []struct {
-			x, y, r float64
-			col     [3]float64
-			a       float64
-		}{
-			{0.85, 0.12, 0.8, [3]float64{255, 30, 40}, 0.22},
-			{0.08, 0.88, 0.7, [3]float64{200, 20, 30}, 0.14},
-			{0.5, 0.45, 0.6, [3]float64{160, 25, 35}, 0.1},
-		}
 	}
 	for _, g := range glows {
 		cx, cy, rad := g.x*vidW, g.y*vidH, g.r*vidH
@@ -1044,7 +1001,7 @@ func shortTrack(track string) string {
 	return strings.TrimSpace(track)
 }
 
-func newScene(title string, src []lyricLine, start, dur float64, seed uint32, style lyricStyle) (*scene, error) {
+func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*scene, error) {
 	code, err := loadFace(gomono.TTF, fontSize)
 	if err != nil {
 		return nil, err
@@ -1088,10 +1045,9 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32, st
 	top := -5.6 * lineHeight
 	bottom := (float64(len(doc)) + 0.6) * lineHeight
 	s := &scene{
-		style: style,
-		doc:   doc, units: units, gaps: gaps, cw: cw,
+		doc: doc, units: units, gaps: gaps, cw: cw,
 		faces:    faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud},
-		bg:       makeBackground(style),
+		bg:       makeBackground(),
 		vig:      makeVignette(),
 		title:    "@ayazaliofc",
 		fileTab:  fileBase + ".ts",
@@ -1114,16 +1070,6 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32, st
 			ph: r.next() * 6.28, a: 0.05 + r.next()*0.16,
 			sprite: int(r.next() * 2), front: r.next() < 0.3,
 		})
-	}
-	if style == styleCinematic {
-		for i := 0; i < 80; i++ {
-			s.particles = append(s.particles, particle{
-				x: r.next() * vidW, y: r.next() * vidH,
-				r: 1 + r.next()*3, vy: 3 + r.next()*10,
-				ph: r.next() * 6.28, a: 0.1 + r.next()*0.3,
-				sprite: int(r.next() * 2), front: r.next() < 0.5,
-			})
-		}
 	}
 	s.dir.fx = springVal{x: s.titleX}
 	s.dir.fy = springVal{x: s.titleY}
@@ -1185,9 +1131,6 @@ func (s *scene) stepCam(t, dt float64) camera {
 		if line.roll < 0 {
 			sgn = -1
 		}
-		if s.style == styleCinematic {
-			k *= 0.35
-		}
 		s.dir.roll.v += -sgn * 3.6 * k
 		s.dir.pitch.v += (s.dir.rnd.next() - 0.5) * 2.4 * k
 		s.dir.yaw.v += (s.dir.rnd.next() - 0.5) * 3.4 * k
@@ -1195,9 +1138,6 @@ func (s *scene) stepCam(t, dt float64) camera {
 	}
 	bass := 0.5 + 0.3*math.Sin(t*2*math.Pi*1.9)
 	zt := s.zMacro * mixF(1, 0.4, pull) * mixF(1, s.zFit/s.zMacro, out) * mixF(1, 0.5, intro) * (1 + 0.03*bass + 0.012*math.Sin(t*0.9))
-	if s.style == styleCinematic {
-		zt *= 1.12 + 0.1*math.Sin(t*0.32) + 0.05*math.Sin(t*0.11+1.7)
-	}
 	zFocus := s.zMacro * mixF(1, 0.4, pull)
 	lookLine := s.doc[lookLi]
 	cx := (lookLine.x0 + float64(lookCol)) * s.cw
@@ -1209,36 +1149,24 @@ func (s *scene) stepCam(t, dt float64) camera {
 	fyT = mixF(fyT, s.docCy, out)
 	fxT = mixF(fxT, s.titleX, intro)
 	fyT = mixF(fyT, s.titleY, intro)
-	if s.style == styleCinematic {
-		fxT += math.Sin(t*0.21) * 2.2 * s.cw * (1 - out) * (1 - intro)
-		fyT += math.Sin(t*0.16+0.8) * 0.35 * lineHeight * (1 - out)
-	}
 	st := s.doc[carLi]
 	calm := 1 - out
 	rollT := (st.roll*calm - 0.13*intro) * (1 - 0.5*pull)
 	pitchT := st.pitch*calm - 0.05*intro - 0.1*pull
 	yawT := st.yaw*calm + 0.12*intro + 0.2*pull + 0.05*math.Sin(t*0.7)*out
 	errX := math.Abs(fxT-s.dir.fx.x) * math.Exp(s.dir.lz.x)
-	fxW, fyW, lzW := 7.5+7*smoothF((errX-0.3*vidW)/(0.7*vidW)), 8.5, 4.6
-	if s.style == styleCinematic {
-		fxW, fyW, lzW = fxW*0.55, 5.2, 2.4
-	}
-	springStep(&s.dir.fx, fxT, fxW, dt)
-	springStep(&s.dir.fy, fyT, fyW, dt)
-	springStep(&s.dir.lz, math.Log(zt), lzW, dt)
+	springStep(&s.dir.fx, fxT, 7.5+7*smoothF((errX-0.3*vidW)/(0.7*vidW)), dt)
+	springStep(&s.dir.fy, fyT, 8.5, dt)
+	springStep(&s.dir.lz, math.Log(zt), 4.6, dt)
 	springStep(&s.dir.roll, rollT+0.004*math.Sin(t*1.7), 6.2, dt)
 	springStep(&s.dir.pitch, pitchT, 6.2, dt)
 	springStep(&s.dir.yaw, yawT, 6.2, dt)
 	li, col, last := s.caretAt(t)
-	dof := clampF(1-0.78*pull-0.92*out, 0.05, 1)
-	if s.style == styleCinematic {
-		dof = clampF(dof-0.45*math.Max(0, math.Sin(t*0.45))-0.35*pull, 0.05, 1)
-	}
 	return camera{
 		fx: s.dir.fx.x, fy: s.dir.fy.x, z: math.Exp(s.dir.lz.x),
 		roll: s.dir.roll.x, pitch: s.dir.pitch.x, yaw: s.dir.yaw.x,
 		pull: pull, out: out, intro: intro,
-		dof:       dof,
+		dof:       clampF(1-0.78*pull-0.92*out, 0.05, 1),
 		caretLine: li, caretCol: col, caretLast: last,
 	}
 }
@@ -1335,19 +1263,6 @@ func warpImage(dst *image.RGBA, p projector, src *image.RGBA, docX, docY, docW, 
 	xdraw.ApproxBiLinear.Transform(dst, m, src, src.Bounds(), draw.Over, nil)
 }
 
-func (s *scene) dimImage(img *image.RGBA, alpha float64) {
-	if s.style != styleCinematic {
-		scaleAlpha(img, alpha)
-		return
-	}
-	if alpha >= 0.999 {
-		return
-	}
-	for i := 0; i < len(img.Pix); i++ {
-		img.Pix[i] = uint8(float64(img.Pix[i]) * alpha)
-	}
-}
-
 func scaleAlpha(img *image.RGBA, alpha float64) {
 	if alpha >= 0.999 {
 		return
@@ -1379,7 +1294,7 @@ func (s *scene) drawDocText(dst *image.RGBA, p projector, str string, x, yBase f
 		return
 	}
 	img := s.textImage(str, face, col)
-	s.dimImage(img, alpha)
+	scaleAlpha(img, alpha)
 	docW := float64(img.Bounds().Dx()) * scale
 	docH := float64(img.Bounds().Dy()) * scale
 	warpImage(dst, p, img, x, yBase-fontSize*scale, docW, docH)
@@ -1390,15 +1305,6 @@ func brightAt(d float64) float64 {
 		return 1
 	}
 	return 0.38 + 0.62*math.Exp(-(d-0.55)*0.45)
-}
-
-func (s *scene) pal(role string) [3]uint8 {
-	if s.style == styleCinematic {
-		if c, ok := redPalette[role]; ok {
-			return c
-		}
-	}
-	return palette[role]
 }
 
 func (s *scene) lineImage(line *docLine, t float64) *image.RGBA {
@@ -1424,7 +1330,7 @@ func (s *scene) lineImage(line *docLine, t float64) *image.RGBA {
 		if n > tok.c1-tok.c0 {
 			n = tok.c1 - tok.c0
 		}
-		col := s.pal(tok.role)
+		col := palette[tok.role]
 		face := s.faces.code
 		if tok.role == "cm" || tok.role == "cmt" {
 			face = s.faces.codeItalic
@@ -1466,17 +1372,13 @@ func (s *scene) lineImage(line *docLine, t float64) *image.RGBA {
 				break
 			}
 		}
-		col := s.pal(role)
+		col := palette[role]
 		for i := 0; i < 3; i++ {
 			col[i] = uint8(float64(col[i]) + (255-float64(col[i]))*hot*0.5)
 		}
-		hotAlpha := uint8(hot * 255)
-		if s.style == styleCinematic {
-			hotAlpha = 255
-		}
 		d := &font.Drawer{
 			Dst:  img,
-			Src:  image.NewUniform(color.RGBA{col[0], col[1], col[2], hotAlpha}),
+			Src:  image.NewUniform(color.RGBA{col[0], col[1], col[2], uint8(hot * 255)}),
 			Face: s.faces.code,
 			Dot:  fixed.P(int((line.x0+float64(c))*s.cw)+4, int(fontSize)),
 		}
@@ -1501,42 +1403,21 @@ func (s *scene) drawBand(img *image.RGBA, p projector, cam camera, amt float64) 
 		alpha := amt * 0.22 * math.Sin(mid*math.Pi)
 		y0 := yc - hh*1.25 + k0*2.5*hh
 		y1 := yc - hh*1.25 + k1*2.5*hh
-		bandCol := [3]uint8{92, 118, 255}
-		if s.style == styleCinematic {
-			bandCol = [3]uint8{255, 35, 45}
-			alpha *= 0.8 + 0.35*math.Sin(cam.fy*0.01)
-		}
-		fillQuad(img, p, xa, y0, xb, y1, bandCol, alpha)
-	}
-	edgeCol := [3]uint8{150, 195, 255}
-	if s.style == styleCinematic {
-		edgeCol = [3]uint8{255, 90, 90}
+		fillQuad(img, p, xa, y0, xb, y1, [3]uint8{92, 118, 255}, alpha)
 	}
 	for _, y := range []float64{yc - hh*0.82, yc + hh*0.82} {
-		fillQuad(img, p, xa, y-1, xb, y+1, edgeCol, 0.5*amt)
+		fillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{150, 195, 255}, 0.5*amt)
 	}
 }
 
-func (s *scene) drawParticles(img *image.RGBA, t float64, front bool, cam camera) {
+func (s *scene) drawParticles(img *image.RGBA, t float64, front bool) {
 	cols := [][3]uint8{{90, 200, 255}, {210, 110, 255}}
-	if s.style == styleCinematic {
-		cols = [][3]uint8{{255, 90, 90}, {255, 220, 210}}
-	}
 	for _, pt := range s.particles {
 		if pt.front != front {
 			continue
 		}
 		y := math.Mod(math.Mod(pt.y-t*pt.vy, vidH+160)+vidH+160, vidH+160) - 80
 		x := pt.x + math.Sin(t*0.4+pt.ph)*24
-		if s.style == styleCinematic {
-			depth := 0.25
-			if front {
-				depth = 0.8
-			}
-			x -= math.Sin(t*0.21) * 26 * depth
-			y -= (cam.fy / lineHeight) * 2.5 * depth
-			y = math.Mod(math.Mod(y, vidH+160)+vidH+160, vidH+160) - 80
-		}
 		r := pt.r
 		a := pt.a * (0.7 + 0.3*math.Sin(t*0.8+pt.ph))
 		x0 := int(math.Max(0, x-r))
@@ -1570,11 +1451,11 @@ func (s *scene) drawChrome(img *image.RGBA, p projector, cam camera) {
 	if len([]rune(titleShort)) > 30 {
 		titleShort = string([]rune(titleShort)[:30])
 	}
-	s.drawDocText(img, p, titleShort, tx+fileW+sepW, titleY, s.pal("kw"), amt, s.faces.uiBold, 0.95)
+	s.drawDocText(img, p, titleShort, tx+fileW+sepW, titleY, [3]uint8{199, 146, 255}, amt, s.faces.uiBold, 0.95)
 	tabY := -3.3 * lineHeight
 	tabW := float64(font.MeasureString(s.faces.ui, s.fileTab).Ceil()) * 0.8
 	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY+0.38*lineHeight, [3]uint8{30, 34, 80}, 0.6*amt)
-	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY-1.02*lineHeight+3, s.pal("fn"), 0.95*amt)
+	fillQuad(img, p, tx, tabY-1.02*lineHeight, tx+tabW+6.4*s.cw, tabY-1.02*lineHeight+3, [3]uint8{95, 180, 255}, 0.95*amt)
 	fillQuad(img, p, tx+0.7*s.cw, tabY-0.68*lineHeight, tx+2.3*s.cw, tabY-0.02*lineHeight, [3]uint8{49, 120, 198}, 0.95*amt)
 	s.drawDocText(img, p, "TS", tx+0.78*s.cw, tabY-0.18*lineHeight, [3]uint8{255, 255, 255}, amt, s.faces.uiBold, 0.62)
 	s.drawDocText(img, p, s.fileTab, tx+2.9*s.cw, tabY-0.14*lineHeight, [3]uint8{223, 230, 255}, amt, s.faces.ui, 0.8)
@@ -1582,7 +1463,7 @@ func (s *scene) drawChrome(img *image.RGBA, p projector, cam camera) {
 	s.drawDocText(img, p, s.fileTab, tx, crumbY, [3]uint8{135, 145, 196}, amt, s.faces.ui, 0.74)
 	bx := tx + tabW*0.925 + 0.6*s.cw
 	s.drawDocText(img, p, ">", bx, crumbY, [3]uint8{95, 104, 160}, amt, s.faces.code, 0.7)
-	fillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*lineHeight, bx+2.1*s.cw, crumbY-0.14*lineHeight, s.pal("kw"), 0.9*amt)
+	fillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*lineHeight, bx+2.1*s.cw, crumbY-0.14*lineHeight, [3]uint8{190, 140, 255}, 0.9*amt)
 	s.drawDocText(img, p, s.fnName, bx+2.6*s.cw, crumbY, [3]uint8{190, 200, 245}, amt, s.faces.ui, 0.74)
 }
 
@@ -1605,7 +1486,7 @@ func (s *scene) drawGutter(img *image.RGBA, p projector, t float64, cam camera, 
 		}
 		s.drawDocText(img, p, num, -(2+float64(len(num)))*s.cw, yb, col, b, s.faces.code, 1)
 		if li > 0 {
-			fillQuad(img, p, -1.0*s.cw, yb-0.28*fontSize-0.44*lineHeight, -0.84*s.cw, yb-0.28*fontSize+0.44*lineHeight, s.pal("str"), 0.75*b)
+			fillQuad(img, p, -1.0*s.cw, yb-0.28*fontSize-0.44*lineHeight, -0.84*s.cw, yb-0.28*fontSize+0.44*lineHeight, [3]uint8{63, 224, 138}, 0.75*b)
 		}
 		for k := 0; k < line.ind; k++ {
 			gx := float64(k)*indentCols*s.cw + 0.3*s.cw
@@ -1633,7 +1514,7 @@ func (s *scene) drawMinimap(img *image.RGBA, p projector, t float64, lo, hi int,
 				continue
 			}
 			x0 := s.mapX + (line.x0+float64(tok.c0))*s.cw*0.45
-			fillQuad(img, p, x0, yb-0.17*lineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*lineHeight, s.pal(tok.role), 0.62*amt)
+			fillQuad(img, p, x0, yb-0.17*lineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*lineHeight, palette[tok.role], 0.62*amt)
 		}
 	}
 	fillQuad(img, p, s.mapX-0.6*s.cw, -0.6*lineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*lineHeight, [3]uint8{150, 165, 255}, 0.16*amt)
@@ -1672,9 +1553,9 @@ func (s *scene) drawPopup(img *image.RGBA, p projector, t float64, cam camera, a
 			y0 := float64(li)*lineHeight + 0.48*lineHeight + (1-a)*8
 			x1 := x0 + float64(cols)*s.cw
 			y1 := y0 + float64(len(rows))*rh
-			fillQuad(img, p, x0-6, y0-6, x1+6, y1+6, s.pal("fn"), 0.1*a)
+			fillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{60, 90, 255}, 0.1*a)
 			fillQuad(img, p, x0, y0, x1, y1, [3]uint8{13, 12, 32}, 0.98*a)
-			fillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, s.pal("op"), 0.55*a)
+			fillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{34, 66, 180}, 0.88*a)
 			for i, r := range rows {
 				ry := y0 + float64(i)*rh
 				iconCol := [3]uint8{190, 150, 255}
@@ -1705,9 +1586,6 @@ func (s *scene) drawCaret(img *image.RGBA, p projector, t float64, cam camera, a
 	if idle >= 0.5 && int((idle-0.5)*2.3)%2 != 0 {
 		on = 0.1
 	}
-	if s.style == styleCinematic {
-		on = 0.25 + 0.75*math.Abs(math.Sin(t*3.4))
-	}
 	hot := math.Max(0, 1-idle/0.3)
 	for _, g := range []struct {
 		w   float64
@@ -1718,24 +1596,9 @@ func (s *scene) drawCaret(img *image.RGBA, p projector, t float64, cam camera, a
 		{14, 0.07, [3]uint8{90, 170, 255}},
 		{7, 0.14, [3]uint8{130, 200, 255}},
 	} {
-		if s.style == styleCinematic {
-			g.col = [3]uint8{255, 40, 50}
-			g.a *= 2.2
-		}
 		fillQuad(img, p, x-g.w/2+1.6, yb-0.98*fontSize, x+g.w/2+1.6, yb+0.27*fontSize, g.col, g.a*on*amt*(0.8+0.5*hot))
 	}
-	caretCol := [3]uint8{255, 255, 255}
-	if s.style == styleCinematic {
-		caretCol = [3]uint8{255, 60, 70}
-	}
-	fillQuad(img, p, x, yb-0.98*fontSize, x+3.4, yb+0.27*fontSize, caretCol, 0.98*on*amt)
-}
-
-func (s *scene) hudColor(fade float64) color.RGBA {
-	if s.style == styleCinematic {
-		return color.RGBA{255, 170, 170, uint8(255 * fade)}
-	}
-	return color.RGBA{190, 200, 255, uint8(128 * fade)}
+	fillQuad(img, p, x, yb-0.98*fontSize, x+3.4, yb+0.27*fontSize, [3]uint8{255, 255, 255}, 0.98*on*amt)
 }
 
 func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
@@ -1746,7 +1609,7 @@ func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
 	w := font.MeasureString(s.faces.hud, label).Ceil()
 	d := &font.Drawer{
 		Dst:  img,
-		Src:  image.NewUniform(s.hudColor(fade)),
+		Src:  image.NewUniform(color.RGBA{190, 200, 255, uint8(128 * fade)}),
 		Face: s.faces.hud,
 		Dot:  fixed.P((vidW-w)/2, vidH-78),
 	}
@@ -1762,9 +1625,6 @@ func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
 	for x := x0; x < px; x++ {
 		k := float64(x-x0) / float64(x1-x0)
 		col := [3]uint8{uint8(mixF(199, 95, k)), uint8(mixF(146, 220, k)), 255}
-		if s.style == styleCinematic {
-			col = [3]uint8{255, uint8(mixF(50, 140, k)), uint8(mixF(60, 120, k))}
-		}
 		wave := int(math.Sin(float64(x)*0.09-t*14) * 7)
 		for y := vidH - 56 + wave; y < vidH-52+wave; y++ {
 			blendPixel(img, x, y, col, 0.95*fade)
@@ -1859,174 +1719,11 @@ func (s *scene) finalize(img *image.RGBA, fade, gAmt float64) {
 	}
 }
 
-func thickLine(img *image.RGBA, x0, y0, x1, y1, w float64, col [3]uint8, alpha float64) {
-	steps := int(math.Hypot(x1-x0, y1-y0)) + 1
-	for i := 0; i <= steps; i++ {
-		k := float64(i) / float64(steps)
-		cx, cy := mixF(x0, x1, k), mixF(y0, y1, k)
-		r := int(w / 2)
-		for dy := -r; dy <= r; dy++ {
-			for dx := -r; dx <= r; dx++ {
-				if dx*dx+dy*dy <= r*r {
-					blendPixel(img, int(cx)+dx, int(cy)+dy, col, alpha)
-				}
-			}
-		}
-	}
-}
-
-func (s *scene) drawSpider(img *image.RGBA, t float64) {
-	prog := clampF((t-1.2)/math.Max(1, s.dur-2.4), 0, 1)
-	if prog <= 0 || prog >= 1 {
-		return
-	}
-	fade := math.Min(smoothF(prog/0.06), 1-smoothF((prog-0.94)/0.06))
-	cx := mixF(-90, vidW+90, prog)
-	cy := vidH*0.3 + math.Sin(prog*math.Pi*2.2)*vidH*0.16 + math.Sin(t*2.1)*4
-	ang := math.Atan2(math.Cos(prog*math.Pi*2.2)*0.35, 1)
-	bob := math.Sin(t*9) * 2
-	cy += bob
-	for gx := -60; gx <= 60; gx += 4 {
-		for gy := -60; gy <= 60; gy += 4 {
-			d := math.Hypot(float64(gx), float64(gy)) / 60
-			if d < 1 {
-				addPixel(img, int(cx)+gx, int(cy)+gy, [3]uint8{255, 30, 40}, 0.05*fade*(1-d)*(1-d))
-			}
-		}
-	}
-	legCol := [3]uint8{18, 10, 12}
-	rimCol := [3]uint8{255, 70, 80}
-	for side := -1.0; side <= 1; side += 2 {
-		for i := 0; i < 4; i++ {
-			fi := float64(i)
-			phase := t*10 + fi*1.6
-			if side < 0 {
-				phase += math.Pi
-			}
-			swing := math.Sin(phase) * 14
-			lift := math.Max(0, math.Cos(phase)) * 10
-			hipX := cx + math.Cos(ang)*(fi-1.5)*9 - math.Sin(ang)*side*10
-			hipY := cy + math.Sin(ang)*(fi-1.5)*9 + math.Cos(ang)*side*10
-			spread := (fi - 1.5) * 26
-			kneeX := hipX + math.Cos(ang)*spread - math.Sin(ang)*side*(52-lift) + swing*0.4
-			kneeY := hipY + math.Sin(ang)*spread + math.Cos(ang)*side*(52-lift) - 16 - lift
-			footX := kneeX + math.Cos(ang)*(spread*0.7+swing) - math.Sin(ang)*side*46
-			footY := kneeY + math.Sin(ang)*(spread*0.7+swing) + math.Cos(ang)*side*46 + 26
-			thickLine(img, hipX, hipY, kneeX, kneeY, 5, legCol, 0.92*fade)
-			thickLine(img, kneeX, kneeY, footX, footY, 4, legCol, 0.92*fade)
-			thickLine(img, hipX, hipY-2, kneeX, kneeY-2, 1.6, rimCol, 0.35*fade)
-		}
-	}
-	for _, seg := range []struct{ off, rx, ry float64 }{{-16, 24, 18}, {14, 15, 13}} {
-		ex := cx + math.Cos(ang)*seg.off
-		ey := cy + math.Sin(ang)*seg.off
-		for gy := -int(seg.ry) - 3; gy <= int(seg.ry)+3; gy++ {
-			for gx := -int(seg.rx) - 3; gx <= int(seg.rx)+3; gx++ {
-				d := (float64(gx)*float64(gx))/(seg.rx*seg.rx) + (float64(gy)*float64(gy))/(seg.ry*seg.ry)
-				if d <= 1 {
-					shade := 0.75 + 0.25*float64(-gy)/seg.ry
-					blendPixel(img, int(ex)+gx, int(ey)+gy, [3]uint8{uint8(34 * shade), uint8(16 * shade), uint8(20 * shade)}, 0.96*fade)
-				} else if d <= 1.25 {
-					blendPixel(img, int(ex)+gx, int(ey)+gy, rimCol, 0.4*fade)
-				}
-			}
-		}
-	}
-	hx := cx + math.Cos(ang)*26
-	hy := cy + math.Sin(ang)*26
-	for _, side := range []float64{-1, 1} {
-		ex := hx - math.Sin(ang)*side*6
-		ey := hy + math.Cos(ang)*side*6
-		for dy := -3; dy <= 3; dy++ {
-			for dx := -3; dx <= 3; dx++ {
-				if dx*dx+dy*dy <= 9 {
-					addPixel(img, int(ex)+dx, int(ey)+dy, [3]uint8{255, 40, 50}, 0.8*fade)
-				}
-			}
-		}
-	}
-}
-
-func (s *scene) applyCinematic(img *image.RGBA, t float64, cam camera, fade float64) {
-	pulse := 0.5 + 0.5*math.Sin(t*1.8)
-	for y := 0; y < vidH; y += 2 {
-		for x := 0; x < vidW; x += 2 {
-			dx := (float64(x) - vidW/2) / vidW
-			dy := (float64(y) - vidH*0.42) / vidH
-			d := math.Sqrt(dx*dx + dy*dy)
-			k := math.Max(0, 1-d*1.7)
-			addPixel(img, x, y, [3]uint8{255, 25, 35}, (0.012+0.03*pulse)*k*k*fade)
-			addPixel(img, x+1, y, [3]uint8{255, 25, 35}, (0.012+0.03*pulse)*k*k*fade)
-			addPixel(img, x, y+1, [3]uint8{255, 25, 35}, (0.012+0.03*pulse)*k*k*fade)
-			addPixel(img, x+1, y+1, [3]uint8{255, 25, 35}, (0.012+0.03*pulse)*k*k*fade)
-		}
-	}
-	blurAmt := clampF((0.75-cam.dof)*0.85, 0, 0.6)
-	if blurAmt > 0.04 {
-		small := image.NewRGBA(image.Rect(0, 0, vidW/4, vidH/4))
-		xdraw.ApproxBiLinear.Scale(small, small.Bounds(), img, img.Bounds(), draw.Src, nil)
-		blurred := image.NewRGBA(image.Rect(0, 0, vidW, vidH))
-		xdraw.ApproxBiLinear.Scale(blurred, blurred.Bounds(), small, small.Bounds(), draw.Src, nil)
-		for i := 0; i < len(img.Pix); i += 4 {
-			for c := 0; c < 3; c++ {
-				img.Pix[i+c] = uint8(float64(img.Pix[i+c])*(1-blurAmt) + float64(blurred.Pix[i+c])*blurAmt)
-			}
-		}
-	}
-	src := make([]uint8, len(img.Pix))
-	copy(src, img.Pix)
-	for y := 0; y < vidH; y++ {
-		row := y * vidW * 4
-		for x := 1; x < vidW-1; x++ {
-			o := row + x*4
-			for c := 0; c < 3; c++ {
-				v := float64(src[o+c])*0.62 + float64(src[o-4+c])*0.19 + float64(src[o+4+c])*0.19
-				img.Pix[o+c] = uint8(v)
-			}
-		}
-	}
-	glitch := math.Mod(t, 3.7)
-	if glitch < 0.09 && t > 1 {
-		shift := 3 + int(glitch*80)
-		copy(src, img.Pix)
-		for y := 0; y < vidH; y++ {
-			band := 0
-			if (y/90+int(t*40))%3 == 0 {
-				band = shift
-			}
-			for x := 0; x < vidW; x++ {
-				o := (y*vidW + x) * 4
-				rx := clampF(float64(x-shift-band), 0, vidW-1)
-				bx := clampF(float64(x+shift), 0, vidW-1)
-				img.Pix[o] = src[(y*vidW+int(rx))*4]
-				img.Pix[o+2] = src[(y*vidW+int(bx))*4+2]
-			}
-		}
-	}
-	r := newRng(uint32(int(t*vidFPS))*2654435761 + 97)
-	for i := 0; i < 9000; i++ {
-		x := int(r.next() * vidW)
-		y := int(r.next() * vidH)
-		o := (y*vidW + x) * 4
-		n := int((r.next() - 0.5) * 26 * fade)
-		for c := 0; c < 3; c++ {
-			v := int(img.Pix[o+c]) + n
-			if v < 0 {
-				v = 0
-			}
-			if v > 255 {
-				v = 255
-			}
-			img.Pix[o+c] = uint8(v)
-		}
-	}
-}
-
 func (s *scene) renderFrame(t float64, cam camera) *image.RGBA {
 	p := makeProj(cam)
 	img := image.NewRGBA(image.Rect(0, 0, vidW, vidH))
 	draw.Draw(img, img.Bounds(), s.bg, image.Point{}, draw.Src)
-	s.drawParticles(img, t, false, cam)
+	s.drawParticles(img, t, false)
 	span := 0.95 * vidH / cam.z
 	lo := int(clampF(math.Floor((cam.fy-span)/lineHeight), 0, float64(len(s.doc)-1)))
 	hi := int(clampF(math.Ceil((cam.fy+span)/lineHeight), 0, float64(len(s.doc)-1)))
@@ -2048,7 +1745,7 @@ func (s *scene) renderFrame(t float64, cam camera) *image.RGBA {
 		if lineImg == nil {
 			continue
 		}
-		s.dimImage(lineImg, bright)
+		scaleAlpha(lineImg, bright)
 		docW := float64(lineImg.Bounds().Dx())
 		docH := float64(lineImg.Bounds().Dy())
 		strip := 8 * s.cw
@@ -2063,16 +1760,10 @@ func (s *scene) renderFrame(t float64, cam camera) *image.RGBA {
 	s.drawMinimap(img, p, t, lo, hi, math.Max(cam.out, cam.pull*0.45))
 	s.drawPopup(img, p, t, cam, calm)
 	s.drawCaret(img, p, t, cam, 1-0.7*cam.out)
-	s.drawParticles(img, t, true, cam)
-	if s.style == styleCinematic {
-		s.drawSpider(img, t)
-	}
+	s.drawParticles(img, t, true)
 	fade := math.Min(smoothF(t/0.8), 1-smoothF((t-(s.dur-1.0))/1.0))
 	s.drawHud(img, t, fade)
 	s.finalize(img, fade, 0.9*(0.6+0.4*fade))
-	if s.style == styleCinematic {
-		s.applyCinematic(img, t, cam, fade)
-	}
 	return img
 }
 
@@ -2141,10 +1832,6 @@ func downloadLyricAudio(query string, duration float64, audioFile string) bool {
 }
 
 func renderLyricVideo(title string, lines []lyricLine, query string, duration float64) ([]byte, error) {
-	return renderLyricVideoStyle(title, lines, query, duration, styleDefault)
-}
-
-func renderLyricVideoStyle(title string, lines []lyricLine, query string, duration float64, style lyricStyle) ([]byte, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no lyrics")
 	}
@@ -2160,7 +1847,7 @@ func renderLyricVideoStyle(title string, lines []lyricLine, query string, durati
 	}
 	dur := end - start
 	seed := hashSeed(title + "|" + query)
-	sc, err := newScene(title, lines, start, dur, seed, style)
+	sc, err := newScene(title, lines, start, dur, seed)
 	if err != nil {
 		return nil, err
 	}
