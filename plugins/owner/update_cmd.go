@@ -4,6 +4,7 @@ import (
 	"auric/plugins/core"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -145,8 +146,7 @@ func init() {
 		Func: func(ctx *core.Context) error {
 			if botSourceDir == "" {
 				if os.Getenv("DYNO") != "" {
-					herokuUpdate(ctx)
-					return nil
+					return herokuUpdate(ctx)
 				}
 				ctx.Reply(core.T().UpdateNoSource)
 				return nil
@@ -225,35 +225,194 @@ func init() {
 	})
 }
 
-func herokuUpdate(ctx *core.Context) {
-	key := os.Getenv("HEROKU_API_KEY")
-	app := os.Getenv("HEROKU_APP_NAME")
-	if key == "" || app == "" {
-		ctx.Reply(core.T().UpdateHerokuSetup)
-		return
-	}
+func updateRepo() string {
 	repo := os.Getenv("UPDATE_REPO")
 	if repo == "" {
 		repo = "azvg/auric"
 	}
-	body := fmt.Sprintf(`{"source_blob":{"url":"https://github.com/%s/archive/refs/heads/main.tar.gz"}}`, repo)
-	req, err := http.NewRequest("POST", "https://api.heroku.com/apps/"+app+"/builds", bytes.NewBufferString(body))
+	return repo
+}
+
+func githubJSON(url string, out any) error {
+	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, err.Error()))
-		return
+		return err
+	}
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("User-Agent", "Auric")
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		return fmt.Errorf("%s", resp.Status)
+	}
+	return json.NewDecoder(resp.Body).Decode(out)
+}
+
+func latestCommit(repo string) (string, error) {
+	var data struct {
+		SHA string `json:"sha"`
+	}
+	err := githubJSON("https://api.github.com/repos/"+repo+"/commits/main", &data)
+	return data.SHA, err
+}
+
+func pendingHerokuCommits(repo, stored, latest string) (int, error) {
+	if stored == "" {
+		return 1, nil
+	}
+	if stored == latest {
+		return 0, nil
+	}
+	var data struct {
+		AheadBy int `json:"ahead_by"`
+	}
+	err := githubJSON("https://api.github.com/repos/"+repo+"/compare/"+stored+"...main", &data)
+	if err != nil {
+		return 0, err
+	}
+	if data.AheadBy == 0 {
+		return 1, nil
+	}
+	return data.AheadBy, nil
+}
+
+func herokuRequest(method, path, key, body string, out any) error {
+	var reader *bytes.Buffer
+	if body != "" {
+		reader = bytes.NewBufferString(body)
+	} else {
+		reader = bytes.NewBuffer(nil)
+	}
+	req, err := http.NewRequest(method, "https://api.heroku.com"+path, reader)
+	if err != nil {
+		return err
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Accept", "application/vnd.heroku+json; version=3")
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Do(req)
 	if err != nil {
-		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, err.Error()))
-		return
+		return err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 300 {
-		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, resp.Status))
-		return
+		return fmt.Errorf("%s", resp.Status)
 	}
-	ctx.Reply(core.T().UpdateHerokuStarted)
+	if out == nil {
+		return nil
+	}
+	return json.NewDecoder(resp.Body).Decode(out)
+}
+
+func herokuUpdate(ctx *core.Context) error {
+	mode := strings.ToLower(strings.TrimSpace(ctx.Text))
+	repo := updateRepo()
+	chatJID := ctx.Event.Info.Chat
+
+	if mode == "" {
+		resp, err := ctx.ReplySync(core.T().UpdateChecking)
+		if err != nil {
+			return err
+		}
+		latest, err := latestCommit(repo)
+		var n int
+		if err == nil {
+			n, err = pendingHerokuCommits(repo, core.GetBotSetting("update_commit"), latest)
+		}
+		var msg string
+		if err != nil {
+			msg = fmt.Sprintf(core.T().UpdateCheckFail, err.Error())
+		} else if n == 0 {
+			msg = core.T().UpdateUpToDate
+		} else {
+			msg = fmt.Sprintf(core.T().UpdateAvailable, n)
+		}
+		edit := ctx.Client.BuildEdit(chatJID, resp.ID, &waProto.Message{
+			Conversation: proto.String(msg),
+		})
+		ctx.Client.SendMessage(context.Background(), chatJID, edit)
+		return nil
+	}
+
+	if mode != "now" && mode != "rebuild" {
+		ctx.Reply(core.T().UpdateUsage)
+		return nil
+	}
+
+	key := os.Getenv("HEROKU_API_KEY")
+	app := os.Getenv("HEROKU_APP_NAME")
+	if key == "" || app == "" {
+		ctx.Reply(core.T().UpdateHerokuSetup)
+		return nil
+	}
+
+	resp, err := ctx.ReplySync(core.T().UpdateStarting + "\n" + updateBar(0) + "\n> " + core.T().UpdateStartingLabel)
+	if err != nil {
+		return err
+	}
+	msgID := resp.ID
+
+	editUpdate(ctx, chatJID, msgID, core.T().UpdateFetching, 5)
+	latest, err := latestCommit(repo)
+	if err != nil {
+		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdateFetchFailed, err.Error()), 5)
+		return nil
+	}
+	editUpdate(ctx, chatJID, msgID, core.T().UpdateFetchDone, 15)
+
+	stored := core.GetBotSetting("update_commit")
+	if mode == "now" && stored != "" && stored == latest {
+		text := core.T().UpdateAlready + "\n" + updateBar(100)
+		edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
+		ctx.Client.SendMessage(context.Background(), chatJID, edit)
+		return nil
+	}
+
+	editUpdate(ctx, chatJID, msgID, core.T().UpdatePulling, 20)
+	body := fmt.Sprintf(`{"source_blob":{"url":"https://github.com/%s/archive/refs/heads/main.tar.gz"}}`, repo)
+	var build struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+	}
+	if err := herokuRequest("POST", "/apps/"+app+"/builds", key, body, &build); err != nil {
+		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdatePullFailed, err.Error()), 20)
+		return nil
+	}
+	core.SetBotSetting("update_commit", latest)
+	editUpdate(ctx, chatJID, msgID, core.T().UpdatePullDone, 45)
+	editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, 50)
+
+	pct := 52
+	deadline := time.Now().Add(15 * time.Minute)
+	for build.Status == "pending" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Second)
+		if pct < 88 {
+			pct += 3
+			editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, pct)
+		}
+		var status struct {
+			Status string `json:"status"`
+		}
+		if err := herokuRequest("GET", "/apps/"+app+"/builds/"+build.ID, key, "", &status); err == nil {
+			build.Status = status.Status
+		}
+	}
+
+	if build.Status != "succeeded" {
+		core.SetBotSetting("update_commit", stored)
+		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdateBuildFailed, build.Status), pct)
+		return nil
+	}
+	editUpdate(ctx, chatJID, msgID, core.T().UpdateBuildDone, 90)
+	editUpdate(ctx, chatJID, msgID, core.T().UpdateBinaryReplaced, 95)
+
+	text := core.T().UpdateDone + "\n" + updateBar(100)
+	edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
+	ctx.Client.SendMessage(context.Background(), chatJID, edit)
+	return nil
 }

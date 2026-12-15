@@ -661,3 +661,24 @@ func (s *Settings) Lock()    { s.mu.Lock() }
 func (s *Settings) Unlock()  { s.mu.Unlock() }
 func (s *Settings) RLock()   { s.mu.RLock() }
 func (s *Settings) RUnlock() { s.mu.RUnlock() }
+
+func GetBotSetting(key string) string {
+	if SettingsDB == nil || settingsUser == "" {
+		return ""
+	}
+	var value string
+	err := SettingsDB.QueryRow(
+		`SELECT value FROM bot_settings WHERE owner = ? AND key = ?`, settingsUser, key).Scan(&value)
+	if err != nil {
+		return ""
+	}
+	return value
+}
+
+func SetBotSetting(key, value string) {
+	if SettingsDB == nil || settingsUser == "" {
+		return
+	}
+	SettingsDB.Exec(`INSERT INTO bot_settings (owner, key, value) VALUES (?, ?, ?)
+		ON CONFLICT(owner, key) DO UPDATE SET value = excluded.value`, settingsUser, key, value)
+}
