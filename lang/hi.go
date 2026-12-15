@@ -389,7 +389,7 @@ func HI() *Strings {
 		GreetSetOK:          "*%s संदेश अपडेट किया गया* ✅",
 		GreetUsage:          "_उपयोग: .%s on|off|set <संदेश>_",
 		GreetDefaultWelcome: "&mention आपका &name में स्वागत है 🎉",
-		PDMUsage:            "उपयोग: .pdm on/off",
+		PDMUsage:            "उपयोग: .approval on/off",
 		PDMOn:               "PDM चालू है। approvals यहाँ बताए जाएँगे।",
 		PDMOff:              "PDM बंद है।",
 		PDMApproved:         "%s ने %s को group में शामिल होने की approval दी।",

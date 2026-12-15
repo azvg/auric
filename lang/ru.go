@@ -389,7 +389,7 @@ func RU() *Strings {
 		GreetSetOK:          "*Сообщение %s Обновлено* ✅",
 		GreetUsage:          "_Использование: .%s on|off|set <сообщение>_",
 		GreetDefaultWelcome: "&mention добро пожаловать в &name 🎉",
-		PDMUsage:            "Использование: .pdm on/off",
+		PDMUsage:            "Использование: .approval on/off",
 		PDMOn:               "PDM включён. Одобрения будут объявляться здесь.",
 		PDMOff:              "PDM выключен.",
 		PDMApproved:         "%s одобрил вступление %s в группу.",

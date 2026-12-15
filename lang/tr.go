@@ -389,7 +389,7 @@ func TR() *Strings {
 		GreetSetOK:          "*%s Mesajı Güncellendi* ✅",
 		GreetUsage:          "_Kullanım: .%s on|off|set <mesaj>_",
 		GreetDefaultWelcome: "&mention, &name grubuna hoş geldin 🎉",
-		PDMUsage:            "Kullanım: .pdm on/off",
+		PDMUsage:            "Kullanım: .approval on/off",
 		PDMOn:               "PDM etkin. Onaylar burada duyurulacak.",
 		PDMOff:              "PDM devre dışı.",
 		PDMApproved:         "%s, %s kullanıcısının gruba katılımını onayladı.",

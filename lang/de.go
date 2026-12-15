@@ -389,7 +389,7 @@ func DE() *Strings {
 		GreetSetOK:          "*%s-Nachricht Aktualisiert* ✅",
 		GreetUsage:          "_Verwendung: .%s on|off|set <Nachricht>_",
 		GreetDefaultWelcome: "&mention willkommen bei &name 🎉",
-		PDMUsage:            "Verwendung: .pdm on/off",
+		PDMUsage:            "Verwendung: .approval on/off",
 		PDMOn:               "PDM aktiviert. Genehmigungen werden hier angekündigt.",
 		PDMOff:              "PDM deaktiviert.",
 		PDMApproved:         "%s hat %s für die Gruppe genehmigt.",
