@@ -104,6 +104,7 @@ func dlCmd(ctx *core.Context) error {
 		"--concurrent-fragments", "4",
 		"--no-part",
 		"--remote-components", "ejs:github",
+		"--extractor-args", "youtube:player_client=android,ios,web",
 		"--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 	}
 
