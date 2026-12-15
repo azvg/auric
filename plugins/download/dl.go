@@ -132,14 +132,14 @@ func dlCmd(ctx *core.Context) error {
 		args = append(args, "-o", outTemplate, "--", target)
 	}
 
-	if cookieFile != "" {
-		args = append(args[:len(args)-2], append([]string{"--cookies", cookieFile}, args[len(args)-2:]...)...)
-	}
-
 	cmdCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, "yt-dlp", args...)
-	if out, runErr := cmd.CombinedOutput(); runErr != nil {
+	out, runErr := exec.CommandContext(cmdCtx, "yt-dlp", args...).CombinedOutput()
+	if runErr != nil && cookieFile != "" {
+		cookieArgs := append(args[:len(args)-2], append([]string{"--cookies", cookieFile}, args[len(args)-2:]...)...)
+		out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", cookieArgs...).CombinedOutput()
+	}
+	if runErr != nil {
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 		ctx.Reply(core.T().DlFailed + "\n> " + lines[len(lines)-1])
 		return nil
