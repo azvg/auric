@@ -69,7 +69,7 @@ func init() {
 			}
 			os.Setenv(key, value)
 			applySettingFromEnv(key, value, ctx.Client)
-			ctx.Reply(fmt.Sprintf(core.T().SetVarOK, key, value))
+			ctx.Reply(fmt.Sprintf(core.T().SetVarOK, key, maskEnvValue(key, value)))
 			return nil
 		},
 	})
@@ -161,6 +161,7 @@ func init() {
 				return nil
 			}
 			os.Unsetenv(key)
+			applySettingFromEnv(key, "", ctx.Client)
 			ctx.Reply(fmt.Sprintf(core.T().DelVarOK, key))
 			return nil
 		},
@@ -218,6 +219,10 @@ func updateEnvFile(key, value string) error {
 }
 
 func applySettingFromEnv(key, value string, client *whatsmeow.Client) {
+	if key == "YT_COOKIE" {
+		core.InitDLCookie()
+		return
+	}
 	if key == "TZ" {
 		if loc, err := time.LoadLocation(value); err == nil {
 			time.Local = loc

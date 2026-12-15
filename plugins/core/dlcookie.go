@@ -8,10 +8,14 @@ import (
 var DLCookieFile string
 
 func InitDLCookie() {
-	if cookieStr := os.Getenv("YT_COOKIE"); cookieStr != "" {
-		if err := saveCookieFile(cookieStr); err == nil {
-			DLCookieFile = "cookies.txt"
-		}
+	cookieStr := os.Getenv("YT_COOKIE")
+	if cookieStr == "" {
+		DLCookieFile = ""
+		os.Remove("cookies.txt")
+		return
+	}
+	if err := saveCookieFile(cookieStr); err == nil {
+		DLCookieFile = "cookies.txt"
 	}
 }
 
