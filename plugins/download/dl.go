@@ -117,7 +117,7 @@ func dlCmd(ctx *core.Context) error {
 
 	} else if isURL {
 		args = append([]string{
-			"-f", "best[ext=mp4]/best",
+			"-f", "18/best[ext=mp4]/best",
 			"--merge-output-format", "mp4",
 		}, baseFlags...)
 		args = append(args, "-o", outTemplate, "--", target)
@@ -125,7 +125,7 @@ func dlCmd(ctx *core.Context) error {
 	} else {
 		isAudio = true
 		args = append([]string{
-			"-f", "bestaudio/best",
+			"-f", "18/bestaudio/best",
 			"-x", "--audio-format", "mp3", "--audio-quality", "0",
 			"--default-search", "ytsearch",
 		}, baseFlags...)
