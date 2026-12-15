@@ -38,12 +38,12 @@ func lyricVideoCmd(ctx *core.Context) error {
 		return nil
 	}
 	ctx.Reply(core.T().LyricVideoMaking)
-	title, lines, err := fetchSyncedLyrics(query)
+	title, lines, duration, err := fetchSyncedLyrics(query)
 	if err != nil || len(lines) == 0 {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := renderLyricVideo(title, lines, title)
+	video, err := renderLyricVideo(title, lines, title, duration)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
@@ -73,20 +73,21 @@ func lyricVideoCmd(ctx *core.Context) error {
 	return nil
 }
 
-func fetchSyncedLyrics(query string) (string, []lyricLine, error) {
+func fetchSyncedLyrics(query string) (string, []lyricLine, float64, error) {
 	api := "https://lrclib.net/api/search?q=" + url.QueryEscape(query)
 	resp, err := http.Get(api)
 	if err != nil {
-		return "", nil, err
+		return "", nil, 0, err
 	}
 	defer resp.Body.Close()
 	var results []struct {
-		TrackName    string `json:"trackName"`
-		ArtistName   string `json:"artistName"`
-		SyncedLyrics string `json:"syncedLyrics"`
+		TrackName    string  `json:"trackName"`
+		ArtistName   string  `json:"artistName"`
+		Duration     float64 `json:"duration"`
+		SyncedLyrics string  `json:"syncedLyrics"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
-		return "", nil, err
+		return "", nil, 0, err
 	}
 	for _, r := range results {
 		if r.SyncedLyrics == "" {
@@ -94,10 +95,10 @@ func fetchSyncedLyrics(query string) (string, []lyricLine, error) {
 		}
 		lines := parseLRC(r.SyncedLyrics)
 		if len(lines) > 0 {
-			return r.TrackName + " - " + r.ArtistName, lines, nil
+			return r.TrackName + " - " + r.ArtistName, lines, r.Duration, nil
 		}
 	}
-	return "", nil, fmt.Errorf("no synced lyrics")
+	return "", nil, 0, fmt.Errorf("no synced lyrics")
 }
 
 var lrcRe = regexp.MustCompile(`\[(\d+):(\d+)(?:\.(\d+))?\](.*)`)

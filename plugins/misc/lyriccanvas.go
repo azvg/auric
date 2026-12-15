@@ -1,6 +1,7 @@
 package misc
 
 import (
+	"encoding/json"
 	"fmt"
 	"hash/fnv"
 	"image"
@@ -11,9 +12,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 
 	xdraw "golang.org/x/image/draw"
@@ -1025,7 +1028,7 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 		track = title[:idx]
 	}
 	fnName, fileBase := nameParts(track)
-	compiled := compileDoc(src, start, fnName, seed)
+	compiled := compileDoc(src, start, "ayaz", seed)
 	doc := compiled.lines
 	units := compiled.units
 	if len(units) == 0 {
@@ -1650,8 +1653,8 @@ func (s *scene) finalize(img *image.RGBA, fade, gAmt float64) {
 				if b > v {
 					v = b
 				}
-				if v > 58 {
-					k := (v - 58) * 255 / 150
+				if v > 90 {
+					k := (v - 90) * 255 / 140
 					if k > 255 {
 						k = 255
 					}
@@ -1666,7 +1669,7 @@ func (s *scene) finalize(img *image.RGBA, fade, gAmt float64) {
 			}
 		}
 	}
-	for pass := 0; pass < 2; pass++ {
+	for pass := 0; pass < 1; pass++ {
 		tmp := make([][3]int32, gw*gh)
 		for y := 0; y < gh; y++ {
 			for x := 0; x < gw; x++ {
@@ -1716,8 +1719,7 @@ func (s *scene) finalize(img *image.RGBA, fade, gAmt float64) {
 	}
 }
 
-func (s *scene) renderFrame(t float64) *image.RGBA {
-	cam := s.stepCam(t, 1.0/vidFPS)
+func (s *scene) renderFrame(t float64, cam camera) *image.RGBA {
 	p := makeProj(cam)
 	img := image.NewRGBA(image.Rect(0, 0, vidW, vidH))
 	draw.Draw(img, img.Bounds(), s.bg, image.Point{}, draw.Src)
@@ -1759,13 +1761,77 @@ func (s *scene) renderFrame(t float64) *image.RGBA {
 	s.drawPopup(img, p, t, cam, calm)
 	s.drawCaret(img, p, t, cam, 1-0.7*cam.out)
 	s.drawParticles(img, t, true)
-	fade := math.Min(smoothF(t/0.4), 1-smoothF((t-(s.dur-0.5))/0.5))
+	fade := math.Min(smoothF(t/0.8), 1-smoothF((t-(s.dur-1.0))/1.0))
 	s.drawHud(img, t, fade)
-	s.finalize(img, fade, 0.75*(0.6+0.4*fade))
+	s.finalize(img, fade, 0.9*(0.6+0.4*fade))
 	return img
 }
 
-func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, error) {
+type lyricAudioCandidate struct {
+	ID       string  `json:"id"`
+	Title    string  `json:"title"`
+	Channel  string  `json:"channel"`
+	Uploader string  `json:"uploader"`
+	Duration float64 `json:"duration"`
+}
+
+func pickLyricAudio(candidates []lyricAudioCandidate, duration float64) string {
+	best := ""
+	bestScore := math.Inf(1)
+	for _, c := range candidates {
+		if c.ID == "" {
+			continue
+		}
+		score := 0.0
+		if duration > 0 && c.Duration > 0 {
+			score = math.Abs(c.Duration - duration)
+		}
+		text := strings.ToLower(c.Title + " " + c.Channel + " " + c.Uploader)
+		for _, word := range []string{"live", "remix", "cover", "sped up", "slowed", "karaoke", "instrumental", "reaction", "nightcore", "8d audio"} {
+			if strings.Contains(text, word) {
+				score += 30
+			}
+		}
+		if strings.Contains(text, "official audio") || strings.Contains(text, "- topic") {
+			score -= 5
+		}
+		if score < bestScore {
+			bestScore = score
+			best = c.ID
+		}
+	}
+	return best
+}
+
+func downloadLyricAudio(query string, duration float64, audioFile string) bool {
+	if _, err := exec.LookPath("yt-dlp"); err != nil {
+		return false
+	}
+	target := "ytsearch1:" + query
+	if duration > 0 {
+		out, err := exec.Command("yt-dlp", "--dump-json", "--no-playlist", "--flat-playlist", "ytsearch5:"+query).Output()
+		if err == nil {
+			var candidates []lyricAudioCandidate
+			for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+				var c lyricAudioCandidate
+				if json.Unmarshal([]byte(line), &c) == nil {
+					candidates = append(candidates, c)
+				}
+			}
+			if id := pickLyricAudio(candidates, duration); id != "" {
+				target = "https://www.youtube.com/watch?v=" + id
+			}
+		}
+	}
+	audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, target)
+	if audioCmd.Run() != nil {
+		return false
+	}
+	_, err := os.Stat(audioFile)
+	return err == nil
+}
+
+func renderLyricVideo(title string, lines []lyricLine, query string, duration float64) ([]byte, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no lyrics")
 	}
@@ -1786,15 +1852,7 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		return nil, err
 	}
 	audioFile := filepath.Join(tmp, "audio.m4a")
-	hasAudio := false
-	if _, err := exec.LookPath("yt-dlp"); err == nil {
-		audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, "ytsearch1:"+query)
-		if audioCmd.Run() == nil {
-			if _, err := os.Stat(audioFile); err == nil {
-				hasAudio = true
-			}
-		}
-	}
+	hasAudio := downloadLyricAudio(query, duration, audioFile)
 	outFile := filepath.Join(tmp, "video.mp4")
 	args := []string{"-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
 		"-s", fmt.Sprintf("%dx%d", vidW, vidH), "-r", strconv.Itoa(vidFPS), "-i", "pipe:0"}
@@ -1822,10 +1880,56 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		return nil, err
 	}
 	frames := int(math.Round(dur * vidFPS))
+	cams := make([]camera, frames)
 	for f := 0; f < frames; f++ {
-		img := sc.renderFrame(float64(f) / vidFPS)
-		if _, err := stdin.Write(img.Pix); err != nil {
-			break
+		cams[f] = sc.stepCam(float64(f)/vidFPS, 1.0/vidFPS)
+	}
+	workers := runtime.NumCPU()
+	if workers > 4 {
+		workers = 4
+	}
+	workerScenes := make([]*scene, workers)
+	for w := 0; w < workers; w++ {
+		clone := *sc
+		code, err := loadFace(gomono.TTF, fontSize)
+		if err != nil {
+			return nil, err
+		}
+		codeItalic, err := loadFace(gomonoitalic.TTF, fontSize)
+		if err != nil {
+			return nil, err
+		}
+		ui, err := loadFace(goregular.TTF, fontSize)
+		if err != nil {
+			return nil, err
+		}
+		uiBold, err := loadFace(gobold.TTF, fontSize)
+		if err != nil {
+			return nil, err
+		}
+		hud, err := loadFace(goregular.TTF, 21)
+		if err != nil {
+			return nil, err
+		}
+		clone.faces = faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud}
+		workerScenes[w] = &clone
+	}
+	rendered := make([]*image.RGBA, workers)
+writeLoop:
+	for base := 0; base < frames; base += workers {
+		var wg sync.WaitGroup
+		for w := 0; w < workers && base+w < frames; w++ {
+			wg.Add(1)
+			go func(w int) {
+				defer wg.Done()
+				rendered[w] = workerScenes[w].renderFrame(float64(base+w)/vidFPS, cams[base+w])
+			}(w)
+		}
+		wg.Wait()
+		for w := 0; w < workers && base+w < frames; w++ {
+			if _, err := stdin.Write(rendered[w].Pix); err != nil {
+				break writeLoop
+			}
 		}
 	}
 	stdin.Close()
