@@ -33,7 +33,7 @@ const (
 	fontSize   = 40.0
 	lineHeight = 69.0
 	indentCols = 4.0
-	vidFPS     = 10
+	vidFPS     = 30
 )
 
 var palette = map[string][3]uint8{
