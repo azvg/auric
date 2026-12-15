@@ -59,11 +59,14 @@ func drawCodeLine(img *image.RGBA, face font.Face, x, y int, text string, seed i
 	words := strings.Split(text, ".")
 	for i, word := range words {
 		c := neonRGB[(seed+i)%len(neonRGB)]
-		c.A = alpha
+		c.R = uint8(int(c.R) * int(alpha) / 255)
+		c.G = uint8(int(c.G) * int(alpha) / 255)
+		c.B = uint8(int(c.B) * int(alpha) / 255)
+		c.A = 255
 		d.Src = image.NewUniform(c)
 		d.DrawString(word)
 		if i < len(words)-1 {
-			d.Src = image.NewUniform(color.RGBA{120, 120, 120, alpha})
+			d.Src = image.NewUniform(color.RGBA{120, 120, 120, 255})
 			d.DrawString(".")
 		}
 	}
@@ -110,7 +113,7 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 			if current-back < 0 {
 				continue
 			}
-			drawCodeLine(img, smallFace, -20, 640-back*80, codeify(lines[current-back].text, current-back), current-back, 110)
+			drawCodeLine(img, smallFace, 70, 640-back*80, codeify(lines[current-back].text, current-back), current-back, 110)
 		}
 		full := codeify(line.text, current)
 		progress := float64(now-line.at) / float64(lineEnd-line.at)
@@ -126,9 +129,9 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 			partial += "|"
 		}
 		pan := int(progress * 160)
-		drawCodeLine(img, face, -10-pan, 652, partial, current, 255)
+		drawCodeLine(img, face, 70-pan, 652, partial, current, 255)
 		if current+1 < len(lines) {
-			drawCodeLine(img, smallFace, -20, 740, codeify(lines[current+1].text, current+1), current+1, 70)
+			drawCodeLine(img, smallFace, 70, 740, codeify(lines[current+1].text, current+1), current+1, 70)
 		}
 		header := image.Rect(0, 300, 720, 380)
 		draw.Draw(img, header, image.NewUniform(color.RGBA{16, 20, 28, 255}), image.Point{}, draw.Src)
