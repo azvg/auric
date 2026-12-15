@@ -45,6 +45,23 @@ func coverdpCmd(ctx *core.Context) error {
 	}
 	var lines []string
 	dumpNode(resp, 0, &lines)
+	for _, picType := range []string{"image", "cover", "biz-cover-photo"} {
+		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(context.Background(), whatsmeow.DangerousInfoQuery{
+			Namespace: "w:profile:picture",
+			Type:      "get",
+			To:        jid,
+			Content: []waBinary.Node{{
+				Tag:   "picture",
+				Attrs: waBinary.Attrs{"type": picType, "query": "url"},
+			}},
+		})
+		lines = append(lines, "--- picture type="+picType)
+		if picErr != nil {
+			lines = append(lines, "error: "+picErr.Error())
+		} else {
+			dumpNode(picResp, 0, &lines)
+		}
+	}
 	text := strings.Join(lines, "\n")
 	if len(text) > 3500 {
 		text = text[:3500]
