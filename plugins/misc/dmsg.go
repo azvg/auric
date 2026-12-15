@@ -41,6 +41,7 @@ func dmsgCmd(ctx *core.Context) error {
 		},
 	})
 	if err != nil {
+		ctx.Reply("dmsg1: " + err.Error())
 		return nil
 	}
 	_, err = ctx.Client.SendMessage(bg, chat, &waProto.Message{
@@ -60,6 +61,7 @@ func dmsgCmd(ctx *core.Context) error {
 		},
 	}, whatsmeow.SendRequestExtra{ID: types.MessageID(stanzaID)})
 	if err != nil {
+		ctx.Reply("dmsg2: " + err.Error())
 		return nil
 	}
 	time.Sleep(100 * time.Millisecond)
