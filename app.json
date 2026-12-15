@@ -35,19 +35,6 @@
     "SUDO": {
       "description": "Comma-separated phone numbers (international format) with owner rights",
       "required": false
-    },
-    "TG_TOKEN": {
-      "description": "Optional Telegram bot token, needed for the Telegram sticker-pack import command",
-      "required": false
-    },
-    "TZ": {
-      "description": "Timezone for time-based features, e.g. Asia/Karachi",
-      "required": false,
-      "value": "Asia/Karachi"
-    },
-    "YT_COOKIE": {
-      "description": "Optional YouTube cookies (Netscape format) for age-restricted / login-gated downloads",
-      "required": false
     }
   },
   "formation": {
