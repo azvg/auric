@@ -676,4 +676,8 @@ type Strings struct {
 	TTTGameFinish          string
 	TTTWinner              string
 	TTTGameTie             string
+	LyricVideoUsage        string
+	LyricVideoMaking       string
+	LyricVideoNotFound     string
+	LyricVideoFailed       string
 }

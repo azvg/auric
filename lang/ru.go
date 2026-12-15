@@ -632,5 +632,9 @@ func RU() *Strings {
 		TTTGameFinish:          "Конец игры 🏁",
 		TTTWinner:              "Победитель",
 		TTTGameTie:             "---Ничья ⏹---",
+		LyricVideoUsage:        "Использование: .lyricvideo <песня>",
+		LyricVideoMaking:       "Создание видео с текстом...",
+		LyricVideoNotFound:     "Текст не найден для: %s",
+		LyricVideoFailed:       "Видео не удалось: %s",
 	}
 }

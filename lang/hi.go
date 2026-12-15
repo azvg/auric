@@ -632,5 +632,9 @@ func HI() *Strings {
 		TTTGameFinish:          "खेल समाप्त 🏁",
 		TTTWinner:              "विजेता",
 		TTTGameTie:             "---बराबरी ⏹---",
+		LyricVideoUsage:        "Usage: .lyricvideo <song name>",
+		LyricVideoMaking:       "Lyric video ban raha hai...",
+		LyricVideoNotFound:     "Lyrics nahi mile: %s",
+		LyricVideoFailed:       "Video fail: %s",
 	}
 }

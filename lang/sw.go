@@ -632,5 +632,9 @@ func SW() *Strings {
 		TTTGameFinish:          "Mwisho wa mchezo 🏁",
 		TTTWinner:              "Mshindi",
 		TTTGameTie:             "---Sare ⏹---",
+		LyricVideoUsage:        "Matumizi: .lyricvideo <wimbo>",
+		LyricVideoMaking:       "Inatengeneza video ya maneno...",
+		LyricVideoNotFound:     "Maneno hayakupatikana kwa: %s",
+		LyricVideoFailed:       "Video imeshindwa: %s",
 	}
 }
