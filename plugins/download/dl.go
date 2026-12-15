@@ -104,7 +104,6 @@ func dlCmd(ctx *core.Context) error {
 		"--concurrent-fragments", "4",
 		"--extractor-retries", "3", "--fragment-retries", "3",
 		"--no-part",
-		"--remote-components", "ejs:github",
 		"--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 	}
 
