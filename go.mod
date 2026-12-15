@@ -10,7 +10,7 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	go.mau.fi/util v0.11.1
-	go.mau.fi/whatsmeow v0.0.0-20261202155347-f9f3b1a41006
+	go.mau.fi/whatsmeow v0.0.0-20261214203855-46e3a362c919
 	golang.org/x/image v0.49.0
 	golang.org/x/net v0.62.0
 	google.golang.org/protobuf v1.36.12
