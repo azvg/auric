@@ -252,6 +252,8 @@ func DE() *Strings {
 		StickerNoReply:            "Antworte auf ein Bild, Video oder GIF um einen Sticker zu erstellen.",
 		StickerFailed:             "Sticker konnte nicht erstellt werden.",
 		AstickerUsage:             "Antworte auf ein Video mit .asticker, um es in einen Audio-Sticker zu verwandeln.\nOder antworte auf eine Sprachnachricht / einen Song mit .asticker, um das Audio zu speichern, und antworte dann auf einen Sticker mit .asticker, um es hinzuzufügen.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Kein gespeichertes Audio. Antworte zuerst auf eine Sprachnachricht oder einen Song mit .asticker.",
 		AstickerSaved:             "Audio gespeichert. Antworte jetzt auf einen Sticker mit .asticker, um es hinzuzufügen.",
 		AstickerNoVideoAudio:      "Dieses Video hat kein Audio.",

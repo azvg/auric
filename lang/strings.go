@@ -280,6 +280,8 @@ type Strings struct {
 	StickerNoReply       string
 	StickerFailed        string
 	AstickerUsage        string
+	BratUsage            string
+	BratFailed           string
 	AstickerNoAudio      string
 	AstickerSaved        string
 	AstickerNoVideoAudio string

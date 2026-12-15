@@ -252,6 +252,8 @@ func AR() *Strings {
 		StickerNoReply:            "رد على صورة أو فيديو أو gif لإنشاء ملصق.",
 		StickerFailed:             "فشل إنشاء الملصق.",
 		AstickerUsage:             "رد على فيديو بـ .asticker لتحويله إلى ملصق صوتي.\nأو رد على رسالة صوتية / أغنية بـ .asticker لحفظ صوتها، ثم رد على أي ملصق بـ .asticker لإضافته.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "لا يوجد صوت محفوظ. رد أولاً على رسالة صوتية أو أغنية بـ .asticker.",
 		AstickerSaved:             "تم حفظ الصوت. الآن رد على ملصق بـ .asticker لإضافته.",
 		AstickerNoVideoAudio:      "هذا الفيديو ليس فيه صوت.",

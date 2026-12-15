@@ -252,6 +252,8 @@ func SW() *Strings {
 		StickerNoReply:            "Jibu picha, video au gif kutengeneza stika.",
 		StickerFailed:             "Imeshindwa kutengeneza stika.",
 		AstickerUsage:             "Jibu video kwa .asticker kuigeuza kuwa stika yenye sauti.\nAu jibu ujumbe wa sauti / wimbo kwa .asticker kuhifadhi sauti yake, kisha jibu stika yoyote kwa .asticker kuiongeza.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Hakuna sauti iliyohifadhiwa. Kwanza jibu ujumbe wa sauti au wimbo kwa .asticker.",
 		AstickerSaved:             "Sauti imehifadhiwa. Sasa jibu stika kwa .asticker kuiongeza.",
 		AstickerNoVideoAudio:      "Video hiyo haina sauti.",

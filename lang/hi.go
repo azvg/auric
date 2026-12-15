@@ -252,6 +252,8 @@ func HI() *Strings {
 		StickerNoReply:            "स्टिकर बनाने के लिए किसी इमेज, वीडियो या gif का जवाब दें।",
 		StickerFailed:             "स्टिकर बनाने में विफल।",
 		AstickerUsage:             "वीडियो पर .asticker से जवाब दें और उसे ऑडियो स्टिकर बनाएं।\nया वॉइस नोट / गाने पर .asticker से जवाब देकर उसका ऑडियो सेव करें, फिर किसी स्टिकर पर .asticker से जवाब देकर उसे जोड़ें।",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "कोई सेव किया ऑडियो नहीं है। पहले वॉइस नोट या गाने पर .asticker से जवाब दें।",
 		AstickerSaved:             "ऑडियो सेव हो गया। अब किसी स्टिकर पर .asticker से जवाब देकर उसे जोड़ें।",
 		AstickerNoVideoAudio:      "उस वीडियो में ऑडियो नहीं है।",

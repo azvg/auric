@@ -252,6 +252,8 @@ func PT() *Strings {
 		StickerNoReply:            "Responda a uma imagem, vídeo ou gif para criar um sticker.",
 		StickerFailed:             "Falha ao criar o sticker.",
 		AstickerUsage:             "Responda a um vídeo com .asticker para transformá-lo em figurinha com áudio.\nOu responda a um áudio / música com .asticker para salvar o som e depois responda a qualquer figurinha com .asticker para adicionar.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Nenhum áudio salvo. Primeiro responda a um áudio ou música com .asticker.",
 		AstickerSaved:             "Áudio salvo. Agora responda a uma figurinha com .asticker para adicionar.",
 		AstickerNoVideoAudio:      "Esse vídeo não tem áudio.",

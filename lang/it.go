@@ -271,6 +271,8 @@ func IT() *Strings {
 		StickerNoReply:            "Rispondi a un'immagine, video o gif per creare uno sticker.",
 		StickerFailed:             "Impossibile creare lo sticker.",
 		AstickerUsage:             "Rispondi a un video con .asticker per trasformarlo in uno sticker audio.\nOppure rispondi a un vocale / una canzone con .asticker per salvare l'audio, poi rispondi a uno sticker con .asticker per aggiungerlo.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Nessun audio salvato. Prima rispondi a un vocale o a una canzone con .asticker.",
 		AstickerSaved:             "Audio salvato. Ora rispondi a uno sticker con .asticker per aggiungerlo.",
 		AstickerNoVideoAudio:      "Quel video non ha audio.",

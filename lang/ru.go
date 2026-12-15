@@ -252,6 +252,8 @@ func RU() *Strings {
 		StickerNoReply:            "Ответьте на изображение, видео или gif для создания стикера.",
 		StickerFailed:             "Не удалось создать стикер.",
 		AstickerUsage:             "Ответьте на видео командой .asticker, чтобы сделать аудио-стикер.\nИли ответьте на голосовое / песню командой .asticker, чтобы сохранить аудио, затем ответьте на любой стикер командой .asticker, чтобы добавить его.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "Нет сохранённого аудио. Сначала ответьте на голосовое или песню командой .asticker.",
 		AstickerSaved:             "Аудио сохранено. Теперь ответьте на стикер командой .asticker, чтобы добавить его.",
 		AstickerNoVideoAudio:      "В этом видео нет звука.",

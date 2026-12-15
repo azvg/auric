@@ -252,6 +252,8 @@ func ES() *Strings {
 		StickerNoReply:            "Responde a una imagen, video o gif para crear un sticker.",
 		StickerFailed:             "Error al crear el sticker.",
 		AstickerUsage:             "Responde a un video con .asticker para convertirlo en un sticker con audio.\nO responde a una nota de voz / canción con .asticker para guardar su audio y luego responde a cualquier sticker con .asticker para agregarlo.",
+		BratUsage:                 "Usage: .brat <text>",
+		BratFailed:                "Failed to create brat sticker.",
 		AstickerNoAudio:           "No hay audio guardado. Primero responde a una nota de voz o canción con .asticker.",
 		AstickerSaved:             "Audio guardado. Ahora responde a un sticker con .asticker para agregarlo.",
 		AstickerNoVideoAudio:      "Ese video no tiene audio.",
