@@ -132,7 +132,7 @@ func dlCmd(ctx *core.Context) error {
 	}
 
 	if cookieFile != "" {
-		args = append(args, "--cookies", cookieFile)
+		args = append(args[:len(args)-2], append([]string{"--cookies", cookieFile}, args[len(args)-2:]...)...)
 	}
 
 	cmdCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
