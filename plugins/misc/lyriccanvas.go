@@ -1765,7 +1765,7 @@ func (s *scene) renderFrame(t float64) *image.RGBA {
 	return img
 }
 
-func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, error) {
+func renderLyricVideo(title string, lines []lyricLine, query string, providedAudio []byte) ([]byte, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no lyrics")
 	}
@@ -1787,7 +1787,11 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 	}
 	audioFile := filepath.Join(tmp, "audio.m4a")
 	hasAudio := false
-	if _, err := exec.LookPath("yt-dlp"); err == nil {
+	if len(providedAudio) > 0 {
+		if os.WriteFile(audioFile, providedAudio, 0600) == nil {
+			hasAudio = true
+		}
+	} else if _, err := exec.LookPath("yt-dlp"); err == nil {
 		audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, "ytsearch1:"+query)
 		if audioCmd.Run() == nil {
 			if _, err := os.Stat(audioFile); err == nil {
