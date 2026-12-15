@@ -60,7 +60,7 @@ func coverdpCmd(ctx *core.Context) error {
 	}
 	findCover(resp)
 	lines = append(lines, "cover id: "+coverID)
-	for _, picType := range []string{"image"} {
+	for _, picType := range []string{"preview", "image"} {
 		picCtx, picCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		picResp, picErr := ctx.Client.DangerousInternals().SendIQ(picCtx, whatsmeow.DangerousInfoQuery{
 			Namespace: "w:profile:picture",
