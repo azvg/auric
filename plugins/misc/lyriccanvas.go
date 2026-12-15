@@ -1046,7 +1046,7 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 		faces:    faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud},
 		bg:       makeBackground(),
 		vig:      makeVignette(),
-		title:    "AYAZ \u2022 " + strings.ToUpper(shortTrack(track)),
+		title:    "@ayazaliofc",
 		fileTab:  fileBase + ".ts",
 		fnName:   fnName,
 		mapX:     mapX,
@@ -1622,8 +1622,9 @@ func (s *scene) drawHud(img *image.RGBA, t, fade float64) {
 	for x := x0; x < px; x++ {
 		k := float64(x-x0) / float64(x1-x0)
 		col := [3]uint8{uint8(mixF(199, 95, k)), uint8(mixF(146, 220, k)), 255}
-		for y := vidH - 56; y < vidH-53; y++ {
-			blendPixel(img, x, y, col, 0.9*fade)
+		wave := int(math.Sin(float64(x)*0.09-t*14) * 7)
+		for y := vidH - 56 + wave; y < vidH-52+wave; y++ {
+			blendPixel(img, x, y, col, 0.95*fade)
 		}
 	}
 	for x := px - 1; x < px+2; x++ {
