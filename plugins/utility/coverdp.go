@@ -61,19 +61,7 @@ func coverdpCmd(ctx *core.Context) error {
 	findCover(resp)
 	lines = append(lines, "cover id: "+coverID)
 	usyncCtx, usyncCancel := context.WithTimeout(context.Background(), 15*time.Second)
-	usyncResp, usyncErr := ctx.Client.DangerousInternals().SendIQ(usyncCtx, whatsmeow.DangerousInfoQuery{
-		Namespace: "usync",
-		Type:      "get",
-		To:        types.ServerJID,
-		Content: []waBinary.Node{{
-			Tag:   "usync",
-			Attrs: waBinary.Attrs{"sid": "1", "mode": "query", "context": "interactive"},
-			Content: []waBinary.Node{
-				{Tag: "query", Content: []waBinary.Node{{Tag: "business"}, {Tag: "picture"}}},
-				{Tag: "list", Content: []waBinary.Node{{Tag: "user", Attrs: waBinary.Attrs{"jid": jid}}}},
-			},
-		}},
-	})
+	usyncResp, usyncErr := ctx.Client.DangerousInternals().Usync(usyncCtx, []types.JID{jid}, "query", "interactive", []waBinary.Node{{Tag: "business"}, {Tag: "picture"}})
 	usyncCancel()
 	lines = append(lines, "--- usync business")
 	if usyncErr != nil {
