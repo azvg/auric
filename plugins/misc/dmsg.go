@@ -5,7 +5,6 @@ import (
 	"context"
 	"time"
 
-	"go.mau.fi/whatsmeow"
 	waCommon "go.mau.fi/whatsmeow/proto/waCommon"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
@@ -49,7 +48,7 @@ func dmsgCmd(ctx *core.Context) error {
 			Key: &waCommon.MessageKey{
 				RemoteJID: proto.String(chat.String()),
 				FromMe:    proto.Bool(true),
-				ID:        proto.String(tempID.ID),
+				ID:        proto.String(stanzaID),
 			},
 			Type: waProto.ProtocolMessage_MESSAGE_EDIT.Enum(),
 			EditedMessage: &waProto.Message{
@@ -59,7 +58,7 @@ func dmsgCmd(ctx *core.Context) error {
 				},
 			},
 		},
-	}, whatsmeow.SendRequestExtra{ID: types.MessageID(stanzaID)})
+	})
 	if err != nil {
 		ctx.Reply("dmsg2: " + err.Error())
 		return nil
