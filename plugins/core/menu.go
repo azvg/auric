@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"os"
 	"runtime"
 	"strings"
 	"time"
@@ -108,6 +109,12 @@ func GetRamMB() uint64 {
 }
 
 func GetOS() string {
+	if os.Getenv("DYNO") != "" {
+		return "ʜᴇʀᴏᴋᴜ"
+	}
+	if os.Getenv("TERMUX_VERSION") != "" {
+		return "ᴛᴇʀᴍᴜx"
+	}
 	switch runtime.GOOS {
 	case "linux":
 		return "ᴠᴘs (Linux)"
