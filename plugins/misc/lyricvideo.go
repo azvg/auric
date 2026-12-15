@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
-	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
@@ -35,20 +33,6 @@ type lyricLine struct {
 
 func lyricVideoCmd(ctx *core.Context) error {
 	query := strings.TrimSpace(ctx.Text)
-	var providedAudio []byte
-	if quoted := core.QuotedMsg(ctx); quoted != nil {
-		if audio := quoted.GetAudioMessage(); audio != nil {
-			providedAudio, _ = ctx.Client.Download(context.Background(), audio)
-		} else if doc := quoted.GetDocumentMessage(); doc != nil && strings.HasPrefix(doc.GetMimetype(), "audio/") {
-			providedAudio, _ = ctx.Client.Download(context.Background(), doc)
-			if query == "" {
-				query = strings.TrimSuffix(doc.GetFileName(), ".mp3")
-			}
-		}
-	}
-	if query == "" && len(providedAudio) > 0 {
-		query = audioTitle(providedAudio)
-	}
 	if query == "" {
 		ctx.Reply(core.T().LyricVideoUsage)
 		return nil
@@ -59,7 +43,7 @@ func lyricVideoCmd(ctx *core.Context) error {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := renderLyricVideo(title, lines, query, providedAudio)
+	video, err := renderLyricVideo(title, lines, query)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
@@ -146,28 +130,4 @@ func parseLRC(lrc string) []lyricLine {
 
 func assTime(d time.Duration) string {
 	return fmt.Sprintf("%d:%02d:%02d.%02d", int(d.Hours()), int(d.Minutes())%60, int(d.Seconds())%60, int(d.Milliseconds()/10)%100)
-}
-
-func audioTitle(data []byte) string {
-	tmp, err := os.CreateTemp("", "auric-audio-*")
-	if err != nil {
-		return ""
-	}
-	defer os.Remove(tmp.Name())
-	tmp.Write(data)
-	tmp.Close()
-	out, err := exec.Command("ffprobe", "-v", "quiet", "-show_entries", "format_tags=title,artist", "-of", "default=noprint_wrappers=1", tmp.Name()).Output()
-	if err != nil {
-		return ""
-	}
-	var title, artist string
-	for _, line := range strings.Split(string(out), "\n") {
-		if strings.HasPrefix(line, "TAG:title=") {
-			title = strings.TrimPrefix(line, "TAG:title=")
-		}
-		if strings.HasPrefix(line, "TAG:artist=") {
-			artist = strings.TrimPrefix(line, "TAG:artist=")
-		}
-	}
-	return strings.TrimSpace(title + " " + artist)
 }
