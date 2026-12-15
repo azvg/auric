@@ -389,7 +389,7 @@ func SW() *Strings {
 		GreetSetOK:          "*Ujumbe wa %s Umesasishwa* ✅",
 		GreetUsage:          "_Matumizi: .%s on|off|set <ujumbe>_",
 		GreetDefaultWelcome: "&mention karibu katika &name 🎉",
-		PDMUsage:            "Matumizi: .approval on/off",
+		PDMUsage:            "Matumizi: .arm on/off",
 		PDMOn:               "PDM imewashwa. Idhini zitatangazwa hapa.",
 		PDMOff:              "PDM imezimwa.",
 		PDMApproved:         "%s ameidhinisha %s kujiunga na kikundi.",

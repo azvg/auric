@@ -390,7 +390,7 @@ func EN() *Strings {
 		GreetSetOK:          "*%s Message Updated* ✅",
 		GreetUsage:          "_Usage: .%s on|off|set <message>_",
 		GreetDefaultWelcome: "&mention welcome to &name 🎉",
-		PDMUsage:            "Usage: .approval on/off",
+		PDMUsage:            "Usage: .arm on/off",
 		PDMOn:               "PDM enabled. Approvals will be announced here.",
 		PDMOff:              "PDM disabled.",
 		PDMApproved:         "%s approved %s to join the group.",

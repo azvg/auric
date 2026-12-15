@@ -389,7 +389,7 @@ func AR() *Strings {
 		GreetSetOK:          "*تم تحديث رسالة %s* ✅",
 		GreetUsage:          "_الاستخدام: .%s on|off|set <رسالة>_",
 		GreetDefaultWelcome: "&mention أهلًا بك في &name 🎉",
-		PDMUsage:            "الاستخدام: .approval on/off",
+		PDMUsage:            "الاستخدام: .arm on/off",
 		PDMOn:               "تم تفعيل PDM. سيتم الإعلان عن الموافقات هنا.",
 		PDMOff:              "تم تعطيل PDM.",
 		PDMApproved:         "وافق %s على انضمام %s إلى المجموعة.",

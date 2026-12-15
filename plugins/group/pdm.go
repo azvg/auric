@@ -34,7 +34,7 @@ func pdmEnabled(chatJID string) bool {
 
 func init() {
 	core.Register(&core.Command{
-		Pattern:  "approval",
+		Pattern:  "arm",
 		IsGroup:  true,
 		IsAdmin:  true,
 		Category: "group",

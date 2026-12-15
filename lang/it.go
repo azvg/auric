@@ -385,7 +385,7 @@ func IT() *Strings {
 		GreetSetOK:          "*Messaggio di %s Aggiornato* ✅",
 		GreetUsage:          "_Uso: .%s on|off|set <messaggio>_",
 		GreetDefaultWelcome: "&mention benvenuto in &name 🎉",
-		PDMUsage:            "Uso: .approval on/off",
+		PDMUsage:            "Uso: .arm on/off",
 		PDMOn:               "PDM attivato. Le approvazioni saranno annunciate qui.",
 		PDMOff:              "PDM disattivato.",
 		PDMApproved:         "%s ha approvato l'ingresso di %s nel gruppo.",
