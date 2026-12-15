@@ -170,6 +170,8 @@ func FR() *Strings {
 		FullppUsage:               "Répondez à une image pour la définir comme photo de profil.",
 		FullppUpdated:             "Photo de profil mise à jour.",
 		FullppFailed:              "Impossible de mettre à jour la photo de profil : %s",
+		SetCoverUsage:             "Réponds à une image pour la mettre en photo de couverture.",
+		SetCoverResult:            "Résultat du test de couverture :\n%s",
 		ResetUsage:                "Exemple : .reset all OU .reset (répondez/mentionnez un membre)",
 		ResetAll:                  "Compteurs de messages de tout le monde supprimés.",
 		ResetOne:                  "Compteurs de messages de @%s supprimés.",

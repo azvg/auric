@@ -170,6 +170,8 @@ func EN() *Strings {
 		FullppUsage:               "Reply to an image to set it as the profile picture.",
 		FullppUpdated:             "Profile picture updated.",
 		FullppFailed:              "Couldn't update the profile picture: %s",
+		SetCoverUsage:             "Reply to an image to set it as the cover photo.",
+		SetCoverResult:            "Cover photo test result:\n%s",
 		ResetUsage:                "Example: .reset all OR .reset (reply/mention a member)",
 		ResetAll:                  "Everyone's message counts deleted.",
 		ResetOne:                  "@%s message counts deleted.",

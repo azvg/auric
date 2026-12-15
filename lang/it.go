@@ -170,6 +170,8 @@ func IT() *Strings {
 		FullppUsage:               "Rispondi a un'immagine per impostarla come foto del profilo.",
 		FullppUpdated:             "Foto del profilo aggiornata.",
 		FullppFailed:              "Impossibile aggiornare la foto del profilo: %s",
+		SetCoverUsage:             "Rispondi a un'immagine per impostarla come foto di copertina.",
+		SetCoverResult:            "Risultato foto di copertina:\n%s",
 		ResetUsage:                "Esempio: .reset all OPPURE .reset (rispondi/menziona un membro)",
 		ResetAll:                  "Conteggi dei messaggi di tutti eliminati.",
 		ResetOne:                  "Conteggi dei messaggi di @%s eliminati.",

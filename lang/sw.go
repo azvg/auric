@@ -170,6 +170,8 @@ func SW() *Strings {
 		FullppUsage:               "Jibu picha ili kuiweka kama picha ya wasifu.",
 		FullppUpdated:             "Picha ya wasifu imesasishwa.",
 		FullppFailed:              "Imeshindwa kusasisha picha ya wasifu: %s",
+		SetCoverUsage:             "Jibu picha ili kuiweka kama picha ya jalada.",
+		SetCoverResult:            "Matokeo ya jaribio la jalada:\n%s",
 		ResetUsage:                "Mfano: .reset all AU .reset (jibu/mtaje mwanachama)",
 		ResetAll:                  "Idadi za ujumbe za kila mtu zimefutwa.",
 		ResetOne:                  "Idadi za ujumbe za @%s zimefutwa.",

@@ -170,6 +170,8 @@ func PT() *Strings {
 		FullppUsage:               "Responda a uma imagem para defini-la como foto de perfil.",
 		FullppUpdated:             "Foto de perfil atualizada.",
 		FullppFailed:              "Não foi possível atualizar a foto de perfil: %s",
+		SetCoverUsage:             "Responda a uma imagem para defini-la como foto de capa.",
+		SetCoverResult:            "Resultado da foto de capa:\n%s",
 		ResetUsage:                "Exemplo: .reset all OU .reset (responda/mencione um membro)",
 		ResetAll:                  "Contagens de mensagens de todos apagadas.",
 		ResetOne:                  "Contagens de mensagens de @%s apagadas.",

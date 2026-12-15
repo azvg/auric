@@ -170,6 +170,8 @@ func ES() *Strings {
 		FullppUsage:               "Responde a una imagen para establecerla como foto de perfil.",
 		FullppUpdated:             "Foto de perfil actualizada.",
 		FullppFailed:              "No se pudo actualizar la foto de perfil: %s",
+		SetCoverUsage:             "Responde a una imagen para ponerla como foto de portada.",
+		SetCoverResult:            "Resultado de la foto de portada:\n%s",
 		ResetUsage:                "Ejemplo: .reset all O .reset (responde o menciona a un miembro)",
 		ResetAll:                  "Se eliminaron los conteos de mensajes de todos.",
 		ResetOne:                  "Se eliminaron los conteos de mensajes de @%s.",

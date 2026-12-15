@@ -170,6 +170,8 @@ func DE() *Strings {
 		FullppUsage:               "Antworte auf ein Bild, um es als Profilbild festzulegen.",
 		FullppUpdated:             "Profilbild aktualisiert.",
 		FullppFailed:              "Profilbild konnte nicht aktualisiert werden: %s",
+		SetCoverUsage:             "Antworte auf ein Bild, um es als Titelbild zu setzen.",
+		SetCoverResult:            "Titelbild-Test:\n%s",
 		ResetUsage:                "Beispiel: .reset all ODER .reset (auf ein Mitglied antworten/erwähnen)",
 		ResetAll:                  "Nachrichtenzähler aller gelöscht.",
 		ResetOne:                  "Nachrichtenzähler von @%s gelöscht.",

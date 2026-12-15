@@ -192,6 +192,8 @@ type Strings struct {
 	FullppUsage               string
 	FullppUpdated             string
 	FullppFailed              string
+	SetCoverUsage             string
+	SetCoverResult            string
 	ResetUsage                string
 	ResetAll                  string
 	ResetOne                  string

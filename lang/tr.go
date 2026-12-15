@@ -170,6 +170,8 @@ func TR() *Strings {
 		FullppUsage:               "Profil fotoğrafı olarak ayarlamak için bir görsele yanıt verin.",
 		FullppUpdated:             "Profil fotoğrafı güncellendi.",
 		FullppFailed:              "Profil fotoğrafı güncellenemedi: %s",
+		SetCoverUsage:             "Kapak fotoğrafı yapmak için bir görsele yanıt ver.",
+		SetCoverResult:            "Kapak fotoğrafı testi:\n%s",
 		ResetUsage:                "Örnek: .reset all VEYA .reset (bir üyeye yanıt verin/etiketleyin)",
 		ResetAll:                  "Herkesin mesaj sayıları silindi.",
 		ResetOne:                  "@%s mesaj sayıları silindi.",

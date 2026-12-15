@@ -170,6 +170,8 @@ func AR() *Strings {
 		FullppUsage:               "رد على صورة لتعيينها كصورة للملف الشخصي.",
 		FullppUpdated:             "تم تحديث صورة الملف الشخصي.",
 		FullppFailed:              "تعذر تحديث صورة الملف الشخصي: %s",
+		SetCoverUsage:             "رد على صورة لتعيينها كصورة غلاف.",
+		SetCoverResult:            "نتيجة اختبار صورة الغلاف:\n%s",
 		ResetUsage:                "مثال: .reset all أو .reset (الرد على عضو أو الإشارة إليه)",
 		ResetAll:                  "تم حذف عدادات رسائل الجميع.",
 		ResetOne:                  "تم حذف عدادات رسائل @%s.",
