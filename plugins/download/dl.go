@@ -103,8 +103,6 @@ func dlCmd(ctx *core.Context) error {
 		"--no-warnings", "--quiet",
 		"--concurrent-fragments", "4",
 		"--extractor-retries", "3", "--fragment-retries", "3",
-		"--compat-options", "no-youtube-unavailable-videos",
-		"--min-sleep-interval", "5", "--max-sleep-interval", "20",
 		"--no-part",
 		"--remote-components", "ejs:github",
 		"--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
