@@ -434,6 +434,8 @@ func RU() *Strings {
 		PluginNone:           "*Нет Внешних Плагинов* 📭\n> Пока не установлено ни одного.",
 		PluginList:           "*『Установленные Плагины』*\n\n%s",
 		UpdateNoSource:       "*Ошибка:* обновление недоступно ❌\n> Исходная директория не встроена в этот бинарный файл.\n> Переустановите с помощью скрипта установки.",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*Проверка Обновлений...* 🔍",
 		UpdateCheckFail:      "*Ошибка:* не удалось проверить обновления ❌\n> %s",
 		UpdateUpToDate:       "*Уже Актуально* ✅\n> Новых коммитов не найдено.",

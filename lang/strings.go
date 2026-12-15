@@ -473,6 +473,8 @@ type Strings struct {
 	JoinFailed             string
 	JoinOK                 string
 	UpdateNoSource         string
+	UpdateHerokuSetup      string
+	UpdateHerokuStarted    string
 	UpdateChecking         string
 	UpdateCheckFail        string
 	UpdateUpToDate         string

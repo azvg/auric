@@ -434,6 +434,8 @@ func TR() *Strings {
 		PluginNone:           "*Harici Eklenti Yok* 📭\n> Henüz hiçbiri yüklenmedi.",
 		PluginList:           "*『Yüklü Eklentiler』*\n\n%s",
 		UpdateNoSource:       "*Hata:* güncelleme mevcut değil ❌\n> Kaynak dizin bu ikili dosyaya gömülmemiş.\n> Kurulum betiğini kullanarak yeniden yükleyin.",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*Güncellemeler Aranıyor...* 🔍",
 		UpdateCheckFail:      "*Hata:* güncellemeler kontrol edilemedi ❌\n> %s",
 		UpdateUpToDate:       "*Zaten Güncel* ✅\n> Yeni commit bulunamadı.",

@@ -434,6 +434,8 @@ func SW() *Strings {
 		PluginNone:           "*Hakuna Programu-Jalizi za Nje* 📭\n> Hakuna iliyosakinishwa bado.",
 		PluginList:           "*『Programu-Jalizi Zilizosakinishwa』*\n\n%s",
 		UpdateNoSource:       "*Hitilafu:* sasisho halipatikani ❌\n> Saraka ya chanzo haijajumuishwa katika faili hili tendaji.\n> Sakinisha upya ukitumia hati ya usakinishaji.",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*Inatafuta Masasisho...* 🔍",
 		UpdateCheckFail:      "*Hitilafu:* imeshindwa kuangalia masasisho ❌\n> %s",
 		UpdateUpToDate:       "*Tayari Imesasishwa* ✅\n> Hakuna commit mpya zilizopatikana.",

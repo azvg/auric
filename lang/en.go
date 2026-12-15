@@ -435,6 +435,8 @@ func EN() *Strings {
 		PluginNone:           "*No External Plugins* 📭\n> None installed yet.",
 		PluginList:           "*『Installed Plugins』*\n\n%s",
 		UpdateNoSource:       "*Error:* update not available ❌\n> Source directory not embedded in this binary.\n> Reinstall using the install script.",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*Checking for Updates...* 🔍",
 		UpdateCheckFail:      "*Error:* failed to check for updates ❌\n> %s",
 		UpdateUpToDate:       "*Already Up to Date* ✅\n> No new commits found.",

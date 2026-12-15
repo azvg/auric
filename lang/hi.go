@@ -434,6 +434,8 @@ func HI() *Strings {
 		PluginNone:           "*कोई एक्सटर्नल प्लगइन नहीं* 📭\n> अभी तक कोई इंस्टॉल नहीं किया गया।",
 		PluginList:           "*『इंस्टॉल किए गए प्लगइन』*\n\n%s",
 		UpdateNoSource:       "*त्रुटि:* अपडेट उपलब्ध नहीं ❌\n> इस बाइनरी में सोर्स डायरेक्टरी एम्बेड नहीं है।\n> इंस्टॉल स्क्रिप्ट का उपयोग करके पुनः इंस्टॉल करें।",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*अपडेट जांचा जा रहा है...* 🔍",
 		UpdateCheckFail:      "*त्रुटि:* अपडेट जांचने में विफल ❌\n> %s",
 		UpdateUpToDate:       "*पहले से अपडेट है* ✅\n> कोई नया commit नहीं मिला।",

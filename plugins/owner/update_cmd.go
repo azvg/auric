@@ -2,8 +2,10 @@ package owner
 
 import (
 	"auric/plugins/core"
+	"bytes"
 	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -142,6 +144,10 @@ func init() {
 		Category: "owner",
 		Func: func(ctx *core.Context) error {
 			if botSourceDir == "" {
+				if os.Getenv("DYNO") != "" {
+					herokuUpdate(ctx)
+					return nil
+				}
 				ctx.Reply(core.T().UpdateNoSource)
 				return nil
 			}
@@ -217,4 +223,37 @@ func init() {
 			return nil
 		},
 	})
+}
+
+func herokuUpdate(ctx *core.Context) {
+	key := os.Getenv("HEROKU_API_KEY")
+	app := os.Getenv("HEROKU_APP_NAME")
+	if key == "" || app == "" {
+		ctx.Reply(core.T().UpdateHerokuSetup)
+		return
+	}
+	repo := os.Getenv("UPDATE_REPO")
+	if repo == "" {
+		repo = "azvg/auric"
+	}
+	body := fmt.Sprintf(`{"source_blob":{"url":"https://github.com/%s/archive/refs/heads/main.tar.gz"}}`, repo)
+	req, err := http.NewRequest("POST", "https://api.heroku.com/apps/"+app+"/builds", bytes.NewBufferString(body))
+	if err != nil {
+		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, err.Error()))
+		return
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("Accept", "application/vnd.heroku+json; version=3")
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, err.Error()))
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		ctx.Reply(fmt.Sprintf(core.T().UpdateCheckFail, resp.Status))
+		return
+	}
+	ctx.Reply(core.T().UpdateHerokuStarted)
 }

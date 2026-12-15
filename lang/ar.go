@@ -434,6 +434,8 @@ func AR() *Strings {
 		PluginNone:           "*لا توجد إضافات خارجية* 📭\n> لم يتم تثبيت أي منها بعد.",
 		PluginList:           "*『الإضافات المثبتة』*\n\n%s",
 		UpdateNoSource:       "*خطأ:* التحديث غير متاح ❌\n> مجلد المصدر غير مضمّن في هذا الملف التنفيذي.\n> أعد التثبيت باستخدام سكريبت التثبيت.",
+		UpdateHerokuSetup:    "*Heroku update setup:*\n> Set HEROKU_API_KEY and HEROKU_APP_NAME in Heroku config vars, then .update will redeploy the latest code.",
+		UpdateHerokuStarted:  "*Updating on Heroku* 🚀\n> Rebuilding with the latest code. Bot will restart in a few minutes.",
 		UpdateChecking:       "*جاري البحث عن تحديثات...* 🔍",
 		UpdateCheckFail:      "*خطأ:* فشل في التحقق من التحديثات ❌\n> %s",
 		UpdateUpToDate:       "*النسخة محدّثة* ✅\n> لم يتم العثور على commits جديدة.",
