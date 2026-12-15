@@ -138,8 +138,9 @@ func dlCmd(ctx *core.Context) error {
 	cmdCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(cmdCtx, "yt-dlp", args...)
-	if _, runErr := cmd.CombinedOutput(); runErr != nil {
-		ctx.Reply(core.T().DlFailed)
+	if out, runErr := cmd.CombinedOutput(); runErr != nil {
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		ctx.Reply(core.T().DlFailed + "\n> " + lines[len(lines)-1])
 		return nil
 	}
 
