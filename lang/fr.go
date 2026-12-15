@@ -173,6 +173,7 @@ func FR() *Strings {
 		SetCoverUsage:             "Réponds à une image pour la mettre en photo de couverture.",
 		SetCoverDone:              "Photo de couverture définie ✅",
 		SetCoverFailed:            "Échec de la photo de couverture ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Exemple : .reset all OU .reset (répondez/mentionnez un membre)",
 		ResetAll:                  "Compteurs de messages de tout le monde supprimés.",
 		ResetOne:                  "Compteurs de messages de @%s supprimés.",

@@ -173,6 +173,7 @@ func EN() *Strings {
 		SetCoverUsage:             "Reply to an image to set it as the cover photo.",
 		SetCoverDone:              "Cover photo set ✅",
 		SetCoverFailed:            "Failed to set cover photo ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Example: .reset all OR .reset (reply/mention a member)",
 		ResetAll:                  "Everyone's message counts deleted.",
 		ResetOne:                  "@%s message counts deleted.",

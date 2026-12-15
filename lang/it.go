@@ -173,6 +173,7 @@ func IT() *Strings {
 		SetCoverUsage:             "Rispondi a un'immagine per impostarla come foto di copertina.",
 		SetCoverDone:              "Foto di copertina impostata ✅",
 		SetCoverFailed:            "Impossibile impostare la foto di copertina ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Esempio: .reset all OPPURE .reset (rispondi/menziona un membro)",
 		ResetAll:                  "Conteggi dei messaggi di tutti eliminati.",
 		ResetOne:                  "Conteggi dei messaggi di @%s eliminati.",

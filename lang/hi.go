@@ -183,6 +183,7 @@ func HI() *Strings {
 		SetCoverUsage:             "कवर फ़ोटो लगाने के लिए किसी इमेज पर रिप्लाई करो।",
 		SetCoverDone:              "कवर फ़ोटो लग गई ✅",
 		SetCoverFailed:            "कवर फ़ोटो नहीं लगी ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "उदाहरण: .reset all या .reset (किसी सदस्य को उत्तर/मेंशन करें)",
 		ResetAll:                  "सभी के संदेश गिनती हटा दी गई।",
 		ResetOne:                  "@%s के संदेश गिनती हटा दी गई।",

@@ -173,6 +173,7 @@ func AR() *Strings {
 		SetCoverUsage:             "رد على صورة لتعيينها كصورة غلاف.",
 		SetCoverDone:              "تم تعيين صورة الغلاف ✅",
 		SetCoverFailed:            "تعذر تعيين صورة الغلاف ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "مثال: .reset all أو .reset (الرد على عضو أو الإشارة إليه)",
 		ResetAll:                  "تم حذف عدادات رسائل الجميع.",
 		ResetOne:                  "تم حذف عدادات رسائل @%s.",

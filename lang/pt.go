@@ -173,6 +173,7 @@ func PT() *Strings {
 		SetCoverUsage:             "Responda a uma imagem para defini-la como foto de capa.",
 		SetCoverDone:              "Foto de capa definida ✅",
 		SetCoverFailed:            "Falha ao definir foto de capa ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Exemplo: .reset all OU .reset (responda/mencione um membro)",
 		ResetAll:                  "Contagens de mensagens de todos apagadas.",
 		ResetOne:                  "Contagens de mensagens de @%s apagadas.",

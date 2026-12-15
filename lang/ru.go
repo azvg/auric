@@ -173,6 +173,7 @@ func RU() *Strings {
 		SetCoverUsage:             "Ответьте на изображение, чтобы установить его как фото обложки.",
 		SetCoverDone:              "Фото обложки установлено ✅",
 		SetCoverFailed:            "Не удалось установить фото обложки ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Пример: .reset all ИЛИ .reset (ответьте/упомяните участника)",
 		ResetAll:                  "Счётчики сообщений всех удалены.",
 		ResetOne:                  "Счётчики сообщений @%s удалены.",

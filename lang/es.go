@@ -173,6 +173,7 @@ func ES() *Strings {
 		SetCoverUsage:             "Responde a una imagen para ponerla como foto de portada.",
 		SetCoverDone:              "Foto de portada puesta ✅",
 		SetCoverFailed:            "No se pudo poner la foto de portada ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Ejemplo: .reset all O .reset (responde o menciona a un miembro)",
 		ResetAll:                  "Se eliminaron los conteos de mensajes de todos.",
 		ResetOne:                  "Se eliminaron los conteos de mensajes de @%s.",

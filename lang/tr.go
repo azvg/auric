@@ -173,6 +173,7 @@ func TR() *Strings {
 		SetCoverUsage:             "Kapak fotoğrafı yapmak için bir görsele yanıt ver.",
 		SetCoverDone:              "Kapak fotoğrafı ayarlandı ✅",
 		SetCoverFailed:            "Kapak fotoğrafı ayarlanamadı ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Örnek: .reset all VEYA .reset (bir üyeye yanıt verin/etiketleyin)",
 		ResetAll:                  "Herkesin mesaj sayıları silindi.",
 		ResetOne:                  "@%s mesaj sayıları silindi.",

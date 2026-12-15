@@ -195,6 +195,7 @@ type Strings struct {
 	SetCoverUsage             string
 	SetCoverDone              string
 	SetCoverFailed            string
+	SetCoverDebug             string
 	ResetUsage                string
 	ResetAll                  string
 	ResetOne                  string

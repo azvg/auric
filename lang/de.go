@@ -173,6 +173,7 @@ func DE() *Strings {
 		SetCoverUsage:             "Antworte auf ein Bild, um es als Titelbild zu setzen.",
 		SetCoverDone:              "Titelbild gesetzt ✅",
 		SetCoverFailed:            "Titelbild konnte nicht gesetzt werden ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Beispiel: .reset all ODER .reset (auf ein Mitglied antworten/erwähnen)",
 		ResetAll:                  "Nachrichtenzähler aller gelöscht.",
 		ResetOne:                  "Nachrichtenzähler von @%s gelöscht.",

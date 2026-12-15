@@ -173,6 +173,7 @@ func SW() *Strings {
 		SetCoverUsage:             "Jibu picha ili kuiweka kama picha ya jalada.",
 		SetCoverDone:              "Picha ya jalada imewekwa ✅",
 		SetCoverFailed:            "Imeshindwa kuweka picha ya jalada ❌",
+		SetCoverDebug:             "Cover photo test result:\n%s",
 		ResetUsage:                "Mfano: .reset all AU .reset (jibu/mtaje mwanachama)",
 		ResetAll:                  "Idadi za ujumbe za kila mtu zimefutwa.",
 		ResetOne:                  "Idadi za ujumbe za @%s zimefutwa.",
