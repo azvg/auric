@@ -1024,7 +1024,8 @@ func newScene(title string, src []lyricLine, start, dur float64, seed uint32) (*
 	if idx := strings.Index(title, " - "); idx >= 0 {
 		track = title[:idx]
 	}
-	fnName, fileBase := nameParts(track)
+	_, fileBase := nameParts(track)
+	fnName := "ayaz"
 	compiled := compileDoc(src, start, fnName, seed)
 	doc := compiled.lines
 	units := compiled.units
