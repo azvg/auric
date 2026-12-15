@@ -130,6 +130,18 @@ func renderLyricVideo(title string, lines []lyricLine, query string) ([]byte, er
 		if current+1 < len(lines) {
 			drawCodeLine(img, smallFace, -20, 740, codeify(lines[current+1].text, current+1), current+1, 70)
 		}
+		header := image.Rect(0, 300, 720, 380)
+		draw.Draw(img, header, image.NewUniform(color.RGBA{16, 20, 28, 255}), image.Point{}, draw.Src)
+		drawCodeLine(img, smallFace, 30, 345, title+".ts", 1, 200)
+		terminal := image.Rect(0, 900, 720, 1010)
+		draw.Draw(img, terminal, image.NewUniform(color.RGBA{12, 16, 22, 255}), image.Point{}, draw.Src)
+		drawCodeLine(img, smallFace, 30, 945, "TERMINAL", 6, 255)
+		drawCodeLine(img, smallFace, 30, 985, "warn  ln 04: ts(6133) never fades", 2, 180)
+		for n := 0; n < 8; n++ {
+			drawCodeLine(img, smallFace, 8, 470+n*80, fmt.Sprintf("%02d", n+1), 6, 160)
+			gutter := image.Rect(52, 440+n*80, 55, 480+n*80)
+			draw.Draw(img, gutter, image.NewUniform(color.RGBA{0, 200, 90, 255}), image.Point{}, draw.Src)
+		}
 		file, err := os.Create(filepath.Join(tmp, fmt.Sprintf("frame%04d.jpg", frame)))
 		if err != nil {
 			return nil, err
