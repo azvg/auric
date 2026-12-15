@@ -450,6 +450,7 @@ type Strings struct {
 	PDMOn                  string
 	PDMOff                 string
 	PDMApproved            string
+	DmsgUsage              string
 	GreetDefaultGoodbye    string
 	UploadUsage            string
 	UploadFetchFailed      string

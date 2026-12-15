@@ -394,6 +394,7 @@ func EN() *Strings {
 		PDMOn:               "ARM enabled. Approvals will be announced here.",
 		PDMOff:              "ARM disabled.",
 		PDMApproved:         "%s approved %s to join the group.",
+		DmsgUsage:           "Reply to a message with .dmsg",
 		GreetDefaultGoodbye: "&mention left &name 👋",
 		UploadUsage:         "Usage: .upload <url>",
 		UploadFetchFailed:   "Failed to fetch URL: %s",

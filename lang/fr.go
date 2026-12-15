@@ -393,6 +393,7 @@ func FR() *Strings {
 		PDMOn:               "ARM activé. Les approbations seront annoncées ici.",
 		PDMOff:              "ARM désactivé.",
 		PDMApproved:         "%s a approuvé l'entrée de %s dans le groupe.",
+		DmsgUsage:           "Répondez à un message avec .dmsg",
 		GreetDefaultGoodbye: "&mention a quitté &name 👋",
 		UploadUsage:         "Utilisation: .upload <url>",
 		UploadFetchFailed:   "Échec de récupération de l'URL: %s",

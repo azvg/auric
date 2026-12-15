@@ -393,6 +393,7 @@ func HI() *Strings {
 		PDMOn:               "ARM चालू है। approvals यहाँ बताए जाएँगे।",
 		PDMOff:              "ARM बंद है।",
 		PDMApproved:         "%s ने %s को group में शामिल होने की approval दी।",
+		DmsgUsage:           "Message par .dmsg se reply karo",
 		GreetDefaultGoodbye: "&mention ने &name छोड़ दिया 👋",
 		UploadUsage:         "उपयोग: .upload <url>",
 		UploadFetchFailed:   "URL प्राप्त करने में विफल: %s",

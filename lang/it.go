@@ -389,6 +389,7 @@ func IT() *Strings {
 		PDMOn:               "ARM attivato. Le approvazioni saranno annunciate qui.",
 		PDMOff:              "ARM disattivato.",
 		PDMApproved:         "%s ha approvato l'ingresso di %s nel gruppo.",
+		DmsgUsage:           "Rispondi a un messaggio con .dmsg",
 		GreetDefaultGoodbye: "&mention ha lasciato &name 👋",
 		UploadUsage:         "Uso: .upload <url>",
 		UploadFetchFailed:   "Impossibile recuperare l'URL: %s",

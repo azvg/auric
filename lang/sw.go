@@ -393,6 +393,7 @@ func SW() *Strings {
 		PDMOn:               "ARM imewashwa. Idhini zitatangazwa hapa.",
 		PDMOff:              "ARM imezimwa.",
 		PDMApproved:         "%s ameidhinisha %s kujiunga na kikundi.",
+		DmsgUsage:           "Jibu ujumbe kwa .dmsg",
 		GreetDefaultGoodbye: "&mention ameondoka &name 👋",
 		UploadUsage:         "Matumizi: .upload <url>",
 		UploadFetchFailed:   "Imeshindwa kupata URL: %s",
