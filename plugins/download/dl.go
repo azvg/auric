@@ -157,6 +157,7 @@ func dlCmd(ctx *core.Context) error {
 		out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", cookieArgs...).CombinedOutput()
 	}
 	if runErr != nil && !isURL {
+		firstOut := out
 		for _, prefix := range []string{"scsearch10:", "nicosearch10:"} {
 			fallback := append([]string{}, args[:len(args)-1]...)
 			fallback = append(fallback, prefix+target)
@@ -164,6 +165,9 @@ func dlCmd(ctx *core.Context) error {
 			if runErr == nil {
 				break
 			}
+		}
+		if runErr != nil {
+			out = firstOut
 		}
 	}
 	if runErr != nil {
