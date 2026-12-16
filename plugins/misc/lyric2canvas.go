@@ -779,28 +779,19 @@ func l2BuildTimeline(doc []l2DocLine, units []l2CodeUnit, dur float64) (gaps [][
 
 func l2BuildStyles(doc []l2DocLine, units []l2CodeUnit, seed uint32) {
 	r := l2NewRng(seed ^ 0x2f6b9d)
-	sign := 1.0
-	if r.l2Next() < 0.5 {
-		sign = -1
-	}
-	pitch, yaw, mag := 0.03, 0.1, 0.06
+	pitch, yaw, mag := 0.012, 0.035, 0.018
 	for li := range doc {
 		line := &doc[li]
 		if line.unit >= 0 && !line.closer {
-			sign = -sign
 			if line.unit == 0 || units[line.unit].time-units[line.unit-1].end > 1.8 {
-				pitch = (r.l2Next() - 0.4) * 0.08
-				yawSign := 1.0
-				if r.l2Next() < 0.5 {
-					yawSign = -1
-				}
-				yaw = yawSign * (0.05 + r.l2Next()*0.1)
-				mag = 0.045 + r.l2Next()*0.05
+				pitch = (r.l2Next() - 0.4) * 0.03
+				yaw = 0.02 + r.l2Next()*0.03
+				mag = 0.012 + r.l2Next()*0.014
 			}
 		}
-		line.roll = sign*mag + (r.l2Next()-0.5)*0.03
-		line.pitch = pitch + (r.l2Next()-0.5)*0.025
-		line.yaw = yaw + (r.l2Next()-0.5)*0.05
+		line.roll = mag + (r.l2Next()-0.5)*0.01
+		line.pitch = pitch + (r.l2Next()-0.5)*0.01
+		line.yaw = yaw + (r.l2Next()-0.5)*0.02
 	}
 }
 
@@ -857,37 +848,29 @@ func l2LoadFace(ttf []byte, size float64) (font.Face, error) {
 	return opentype.NewFace(f, &opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})
 }
 
-type l2Particle struct {
-	x, y, r, vy, ph, a float64
-	sprite             int
-	front              bool
-}
-
 type l2Scene struct {
-	doc       []l2DocLine
-	units     []l2CodeUnit
-	gaps      [][2]float64
-	cw        float64
-	l2Faces   l2Faces
-	bg        *image.RGBA
-	vig       []uint8
-	particles []l2Particle
-	title     string
-	fileTab   string
-	fnName    string
-	mapX      float64
-	zMacro    float64
-	zFit      float64
-	docCx     float64
-	docCy     float64
-	titleX    float64
-	titleY    float64
-	introEnd  float64
-	dur       float64
-	dir       struct {
+	doc      []l2DocLine
+	units    []l2CodeUnit
+	gaps     [][2]float64
+	cw       float64
+	l2Faces  l2Faces
+	bg       *image.RGBA
+	vig      []uint8
+	title    string
+	fileTab  string
+	fnName   string
+	mapX     float64
+	zMacro   float64
+	zFit     float64
+	docCx    float64
+	docCy    float64
+	titleX   float64
+	titleY   float64
+	introEnd float64
+	dur      float64
+	dir      struct {
 		fx, fy, lz, roll, pitch, yaw l2SpringVal
 		seen                         int
-		rnd                          *l2Rng
 	}
 }
 
@@ -1062,22 +1045,12 @@ func l2NewScene(title string, src []lyricLine, start, dur float64, seed uint32) 
 		introEnd: l2ClampF(firstBorn-0.1, 0.7, 1.6),
 		dur:      dur,
 	}
-	r := l2NewRng(seed ^ 0x1234abc)
-	for i := 0; i < 26; i++ {
-		s.particles = append(s.particles, l2Particle{
-			x: r.l2Next() * l2VidW, y: r.l2Next() * l2VidH,
-			r: 8 + r.l2Next()*r.l2Next()*70, vy: 6 + r.l2Next()*26,
-			ph: r.l2Next() * 6.28, a: 0.05 + r.l2Next()*0.16,
-			sprite: int(r.l2Next() * 2), front: r.l2Next() < 0.3,
-		})
-	}
 	s.dir.fx = l2SpringVal{x: s.titleX}
 	s.dir.fy = l2SpringVal{x: s.titleY}
 	s.dir.lz = l2SpringVal{x: math.Log(s.zMacro * 0.5)}
-	s.dir.roll = l2SpringVal{x: -0.13}
-	s.dir.pitch = l2SpringVal{x: -0.05}
-	s.dir.yaw = l2SpringVal{x: 0.12}
-	s.dir.rnd = l2NewRng(seed ^ 0x51ed27)
+	s.dir.roll = l2SpringVal{x: -0.04}
+	s.dir.pitch = l2SpringVal{x: -0.02}
+	s.dir.yaw = l2SpringVal{x: 0.04}
 	return s, nil
 }
 
@@ -1122,22 +1095,8 @@ func (s *l2Scene) l2StepCam(t, dt float64) l2Camera {
 	intro := 1 - l2SmoothF(t/s.introEnd)
 	for s.dir.seen+1 < len(s.doc) && s.doc[s.dir.seen+1].born <= t+0.2 {
 		s.dir.seen++
-		line := s.doc[s.dir.seen]
-		k := 1.0
-		if line.closer {
-			k = 0.25
-		}
-		sgn := 1.0
-		if line.roll < 0 {
-			sgn = -1
-		}
-		s.dir.roll.v += -sgn * 3.6 * k
-		s.dir.pitch.v += (s.dir.rnd.l2Next() - 0.5) * 2.4 * k
-		s.dir.yaw.v += (s.dir.rnd.l2Next() - 0.5) * 3.4 * k
-		s.dir.lz.v += 1.4 * k
 	}
-	bass := 0.5 + 0.3*math.Sin(t*2*math.Pi*1.9)
-	zt := s.zMacro * l2MixF(1, 0.4, pull) * l2MixF(1, s.zFit/s.zMacro, out) * l2MixF(1, 0.5, intro) * (1 + 0.03*bass + 0.012*math.Sin(t*0.9))
+	zt := s.zMacro * l2MixF(1, 0.4, pull) * l2MixF(1, s.zFit/s.zMacro, out) * l2MixF(1, 0.5, intro)
 	zFocus := s.zMacro * l2MixF(1, 0.4, pull)
 	lookLine := s.doc[lookLi]
 	cx := (lookLine.x0 + float64(lookCol)) * s.cw
@@ -1151,14 +1110,14 @@ func (s *l2Scene) l2StepCam(t, dt float64) l2Camera {
 	fyT = l2MixF(fyT, s.titleY, intro)
 	st := s.doc[carLi]
 	calm := 1 - out
-	rollT := (st.roll*calm - 0.13*intro) * (1 - 0.5*pull)
-	pitchT := st.pitch*calm - 0.05*intro - 0.1*pull
-	yawT := st.yaw*calm + 0.12*intro + 0.2*pull + 0.05*math.Sin(t*0.7)*out
+	rollT := (st.roll*calm - 0.04*intro) * (1 - 0.5*pull)
+	pitchT := st.pitch*calm - 0.02*intro - 0.04*pull
+	yawT := st.yaw*calm + 0.04*intro + 0.08*pull
 	errX := math.Abs(fxT-s.dir.fx.x) * math.Exp(s.dir.lz.x)
 	l2SpringStep(&s.dir.fx, fxT, 7.5+7*l2SmoothF((errX-0.3*l2VidW)/(0.7*l2VidW)), dt)
 	l2SpringStep(&s.dir.fy, fyT, 8.5, dt)
 	l2SpringStep(&s.dir.lz, math.Log(zt), 4.6, dt)
-	l2SpringStep(&s.dir.roll, rollT+0.004*math.Sin(t*1.7), 6.2, dt)
+	l2SpringStep(&s.dir.roll, rollT, 6.2, dt)
 	l2SpringStep(&s.dir.pitch, pitchT, 6.2, dt)
 	l2SpringStep(&s.dir.yaw, yawT, 6.2, dt)
 	li, col, last := s.l2CaretAt(t)
@@ -1387,7 +1346,7 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 	return img
 }
 
-func (s *l2Scene) l2DrawBand(img *image.RGBA, p l2Projector, cam l2Camera, amt, t float64) {
+func (s *l2Scene) l2DrawBand(img *image.RGBA, p l2Projector, cam l2Camera, amt float64) {
 	if amt < 0.01 {
 		return
 	}
@@ -1407,44 +1366,6 @@ func (s *l2Scene) l2DrawBand(img *image.RGBA, p l2Projector, cam l2Camera, amt, 
 	}
 	for _, y := range []float64{yc - hh*0.82, yc + hh*0.82} {
 		l2FillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{147, 197, 253}, 0.7*amt)
-	}
-	sweep := math.Mod(t, 2.6) / 2.6
-	sx := xa + (xb-xa)*sweep
-	for i := 0; i < 28; i++ {
-		k0 := float64(i) / 28
-		k1 := float64(i+1) / 28
-		mx := xa + (xb-xa)*(k0+k1)/2
-		d := math.Abs(mx-sx) / (0.16 * (xb - xa))
-		if d >= 1 {
-			continue
-		}
-		l2FillQuad(img, p, xa+(xb-xa)*k0, yc-hh*0.82, xa+(xb-xa)*k1, yc+hh*0.82, [3]uint8{255, 255, 255}, 0.16*amt*(1-d)*(1-d))
-	}
-}
-
-func (s *l2Scene) l2DrawParticles(img *image.RGBA, t float64, front bool) {
-	cols := [][3]uint8{{147, 197, 253}, {216, 180, 254}}
-	for _, pt := range s.particles {
-		if pt.front != front {
-			continue
-		}
-		y := math.Mod(math.Mod(pt.y-t*pt.vy, l2VidH+160)+l2VidH+160, l2VidH+160) - 80
-		x := pt.x + math.Sin(t*0.4+pt.ph)*24
-		r := pt.r
-		a := pt.a * (0.7 + 0.3*math.Sin(t*0.8+pt.ph))
-		x0 := int(math.Max(0, x-r))
-		x1 := int(math.Min(l2VidW-1, x+r))
-		y0 := int(math.Max(0, y-r))
-		y1 := int(math.Min(l2VidH-1, y+r))
-		for yy := y0; yy <= y1; yy++ {
-			for xx := x0; xx <= x1; xx++ {
-				d := math.Hypot(float64(xx)-x, float64(yy)-y) / r
-				if d >= 1 {
-					continue
-				}
-				l2BlendPixel(img, xx, yy, cols[pt.sprite], a*(1-d)*(1-d))
-			}
-		}
 	}
 }
 
@@ -1476,8 +1397,6 @@ func (s *l2Scene) l2DrawChrome(img *image.RGBA, p l2Projector, cam l2Camera, t f
 	srcW := float64(font.MeasureString(s.l2Faces.ui, "src").Ceil()) * 0.74
 	s.l2DrawDocText(img, p, ">", tx+srcW+0.5*s.cw, crumbY, [3]uint8{148, 163, 184}, amt, s.l2Faces.code, 0.7)
 	fileX := tx + srcW + 1.7*s.cw
-	sheenX := fileX + tabW*0.925*math.Mod(t*0.4, 1.5)/1.5
-	l2FillQuad(img, p, sheenX-1.6*s.cw, crumbY-0.55*l2LineHeight, sheenX+1.6*s.cw, crumbY+0.08*l2LineHeight, [3]uint8{219, 234, 254}, 0.35*amt)
 	s.l2DrawDocText(img, p, s.fileTab, fileX, crumbY, [3]uint8{71, 85, 105}, amt, s.l2Faces.ui, 0.74)
 	bx := fileX + tabW*0.925 + 0.6*s.cw
 	s.l2DrawDocText(img, p, ">", bx, crumbY, [3]uint8{148, 163, 184}, amt, s.l2Faces.code, 0.7)
@@ -1489,7 +1408,7 @@ func (s *l2Scene) l2DrawChrome(img *image.RGBA, p l2Projector, cam l2Camera, t f
 	}
 	shown := string(fnRunes[:reveal])
 	fnW := float64(font.MeasureString(s.l2Faces.ui, shown).Ceil()) * 0.74
-	pillA := 0.16 + 0.1*math.Sin(t*4)
+	pillA := 0.18
 	l2FillQuad(img, p, bx+2.45*s.cw, crumbY-0.58*l2LineHeight, bx+2.75*s.cw+fnW, crumbY+0.1*l2LineHeight, [3]uint8{147, 197, 253}, pillA*amt)
 	s.l2DrawDocText(img, p, shown, bx+2.6*s.cw, crumbY, [3]uint8{37, 99, 235}, amt, s.l2Faces.ui, 0.74)
 	if reveal < len(fnRunes) && int(t*2.4)%2 == 0 {
@@ -1552,15 +1471,14 @@ func (s *l2Scene) l2DrawMinimap(img *image.RGBA, p l2Projector, t float64, cam l
 	vy0 := cam.fy - span
 	vy1 := cam.fy + span
 	mw := 15 * s.cw
-	pulse := 0.75 + 0.25*math.Sin(t*3.2)
-	l2FillQuad(img, p, s.mapX-0.8*s.cw, vy0, s.mapX+mw, vy1, [3]uint8{147, 197, 253}, 0.14*amt*pulse)
+	l2FillQuad(img, p, s.mapX-0.8*s.cw, vy0, s.mapX+mw, vy1, [3]uint8{147, 197, 253}, 0.12*amt)
 	for _, e := range []struct{ x0, y0, x1, y1 float64 }{
 		{s.mapX - 0.8*s.cw, vy0, s.mapX + mw, vy0 + 3},
 		{s.mapX - 0.8*s.cw, vy1 - 3, s.mapX + mw, vy1},
 		{s.mapX - 0.8*s.cw, vy0, s.mapX - 0.8*s.cw + 3, vy1},
 		{s.mapX + mw - 3, vy0, s.mapX + mw, vy1},
 	} {
-		l2FillQuad(img, p, e.x0, e.y0, e.x1, e.y1, [3]uint8{59, 130, 246}, 0.55*amt*pulse)
+		l2FillQuad(img, p, e.x0, e.y0, e.x1, e.y1, [3]uint8{59, 130, 246}, 0.5*amt)
 	}
 	ay := float64(cam.caretLine)*l2LineHeight - 0.28*l2FontSize
 	l2FillQuad(img, p, s.mapX-1.1*s.cw, ay-0.3*l2LineHeight, s.mapX-0.8*s.cw, ay+0.3*l2LineHeight, [3]uint8{37, 99, 235}, 0.95*amt)
@@ -1604,8 +1522,6 @@ func (s *l2Scene) l2DrawPopup(img *image.RGBA, p l2Projector, t float64, cam l2C
 			l2FillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{147, 197, 253}, 0.25*a)
 			l2FillQuad(img, p, x0, y0, x1, y1, [3]uint8{255, 255, 255}, 0.98*a)
 			l2FillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{219, 234, 254}, 0.95*a)
-			sheen := x0 + (x1-x0)*math.Mod(t*0.55, 1.4)/1.4
-			l2FillQuad(img, p, sheen-2.2*s.cw, y0+1, sheen+2.2*s.cw, y0+rh-1, [3]uint8{255, 255, 255}, 0.22*a)
 			for i, r := range rows {
 				ry := y0 + float64(i)*rh
 				iconCol := [3]uint8{147, 51, 234}
@@ -1707,13 +1623,8 @@ func l2TruncRunes(str string, n int) string {
 	return string(r[:n-1]) + "…"
 }
 
-func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64, cam l2Camera) {
-	introVis := l2SmoothF((t-0.15)/0.85) * (1 - l2SmoothF((t-2.75)/0.75))
-	pullVis := 0.0
-	if t > 3.6 {
-		pullVis = cam.pull
-	}
-	vis := math.Max(introVis, pullVis)
+func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64) {
+	vis := l2SmoothF((t-0.15)/0.8) * (1 - l2SmoothF((t-2.6)/0.7))
 	if vis < 0.01 {
 		return
 	}
@@ -1721,7 +1632,7 @@ func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64, cam l2Camera) {
 	width := 254.0
 	x0 := 8 - (1-ease)*(width+26)
 	x1 := x0 + width
-	y0, y1 := 8.0, 588.0
+	y0, y1 := 8.0, float64(l2VidH)-52
 	l2RoundRect(img, x0+5, y0+7, x1+5, y1+7, 14, [3]uint8{100, 116, 139}, 0.16*vis)
 	l2RoundRect(img, x0, y0, x1, y1, 14, [3]uint8{243, 244, 246}, 0.97*vis)
 	l2FillRect(img, x1-1.5, y0+14, x1, y1-14, [3]uint8{203, 213, 225}, 0.8*vis)
@@ -1747,20 +1658,18 @@ func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64, cam l2Camera) {
 		{1, "file", ".gitignore", false, false},
 	}
 	ry := y0 + 62
-	for i, r := range rows {
-		rowIn := l2SmoothF((t - 0.35 - float64(i)*0.09) / 0.45)
-		a := vis * math.Max(rowIn, pullVis)
+	for _, r := range rows {
+		rowIn := l2SmoothF((t - 0.35) / 0.5)
+		a := vis * rowIn
 		if a < 0.02 {
 			ry += 37
 			continue
 		}
-		slide := (1 - math.Max(rowIn, pullVis)) * 20
+		slide := (1 - rowIn) * 20
 		rx := x0 + 16 + r.indent*20 + slide
 		if r.active {
 			l2RoundRect(img, x0+8, ry-24, x1-8, ry+9, 7, [3]uint8{219, 234, 254}, 0.95*a)
 			l2FillRect(img, x0+8, ry-24, x0+11.5, ry+9, [3]uint8{37, 99, 235}, 0.95*a)
-			sheen := x0 + 8 + (width-16)*math.Mod(t*0.45, 1.6)/1.6
-			l2FillRect(img, sheen-26, ry-24, sheen+26, ry+9, [3]uint8{255, 255, 255}, 0.18*a)
 		}
 		if r.kind == "folder" {
 			chev := ">"
@@ -1794,8 +1703,7 @@ func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64, cam l2Camera) {
 			}
 			s.l2DrawScreenText(img, r.label, rx+46, ry, tcol, a, face)
 			if r.active {
-				dot := 0.6 + 0.4*math.Sin(t*4.5)
-				l2RoundRect(img, x1-26, ry-12, x1-18, ry-4, 4, [3]uint8{37, 99, 235}, a*dot)
+				l2RoundRect(img, x1-26, ry-12, x1-18, ry-4, 4, [3]uint8{37, 99, 235}, a)
 			}
 		}
 		ry += 37
@@ -1837,8 +1745,7 @@ func (s *l2Scene) l2DrawStatusBar(img *image.RGBA, t float64, cam l2Camera) {
 	}
 	right := fmt.Sprintf("Ln %d, Col %d    UTF-8    Rust", cam.caretLine+1, col)
 	rw := float64(font.MeasureString(s.l2Faces.small, right).Ceil())
-	pulse := 0.55 + 0.45*math.Sin(t*4.5)
-	l2RoundRect(img, l2VidW-40-rw, by-13, l2VidW-32-rw, by-5, 4, [3]uint8{74, 222, 128}, a*pulse)
+	l2RoundRect(img, l2VidW-40-rw, by-13, l2VidW-32-rw, by-5, 4, [3]uint8{74, 222, 128}, a)
 	s.l2DrawScreenText(img, right, l2VidW-24-rw, by, white, a, s.l2Faces.small)
 }
 
@@ -1869,18 +1776,6 @@ func (s *l2Scene) l2DrawWindowFrame(img *image.RGBA, t float64) {
 				l2BlendPixel(img, x, y, [3]uint8{203, 213, 225}, 0.85*a)
 			}
 		}
-	}
-	gy := 30.0
-	grey := [3]uint8{148, 163, 184}
-	l2FillRect(img, l2VidW-118, gy, l2VidW-102, gy+2.5, grey, 0.75*a)
-	l2FillRect(img, l2VidW-84, gy-7, l2VidW-68, gy-4.5, grey, 0.75*a)
-	l2FillRect(img, l2VidW-84, gy+4.5, l2VidW-68, gy+7, grey, 0.75*a)
-	l2FillRect(img, l2VidW-84, gy-7, l2VidW-81.5, gy+7, grey, 0.75*a)
-	l2FillRect(img, l2VidW-70.5, gy-7, l2VidW-68, gy+7, grey, 0.75*a)
-	for i := 0; i < 9; i++ {
-		k := float64(i) / 8
-		l2FillRect(img, l2VidW-50+k*14, gy-7+k*14, l2VidW-47+k*14, gy-4+k*14, grey, 0.75*a)
-		l2FillRect(img, l2VidW-50+k*14, gy+4-k*14, l2VidW-47+k*14, gy+7-k*14, grey, 0.75*a)
 	}
 }
 
@@ -1970,13 +1865,11 @@ func (s *l2Scene) l2RenderFrame(t float64, cam l2Camera) *image.RGBA {
 	p := l2MakeProj(cam)
 	img := image.NewRGBA(image.Rect(0, 0, l2VidW, l2VidH))
 	draw.Draw(img, img.Bounds(), s.bg, image.Point{}, draw.Src)
-	s.l2DrawParticles(img, t, false)
 	span := 0.95 * l2VidH / cam.z
 	lo := int(l2ClampF(math.Floor((cam.fy-span)/l2LineHeight), 0, float64(len(s.doc)-1)))
 	hi := int(l2ClampF(math.Ceil((cam.fy+span)/l2LineHeight), 0, float64(len(s.doc)-1)))
 	calm := (1 - 0.8*cam.pull) * (1 - cam.out)
-	bass := 0.5 + 0.3*math.Sin(t*2*math.Pi*1.9)
-	s.l2DrawBand(img, p, cam, (0.85+0.3*bass)*calm, t)
+	s.l2DrawBand(img, p, cam, calm)
 	for li := lo; li <= hi; li++ {
 		line := &s.doc[li]
 		if line.born > t {
@@ -2020,8 +1913,7 @@ func (s *l2Scene) l2RenderFrame(t float64, cam l2Camera) *image.RGBA {
 	s.l2DrawMinimap(img, p, t, cam, lo, hi, math.Max(cam.out, cam.pull*0.45))
 	s.l2DrawPopup(img, p, t, cam, calm)
 	s.l2DrawCaret(img, p, t, cam, 1-0.7*cam.out)
-	s.l2DrawParticles(img, t, true)
-	s.l2DrawSidebar(img, t, cam)
+	s.l2DrawSidebar(img, t)
 	s.l2DrawStatusBar(img, t, cam)
 	s.l2DrawWindowFrame(img, t)
 	fade := math.Min(l2SmoothF(t/0.8), 1-l2SmoothF((t-(s.dur-1.0))/1.0))
