@@ -59,7 +59,7 @@ func fetchDlTitle(input, cookieFile string) string {
 	if !ok {
 		return ""
 	}
-	args := []string{"--get-title", "--no-warnings", "--quiet", "--default-search", "ytsearch"}
+	args := []string{"--get-title", "--default-search", "ytsearch"}
 	if cookieFile != "" {
 		args = append(args, "--cookies", cookieFile)
 	}
@@ -120,9 +120,7 @@ func dlCmd(ctx *core.Context) error {
 
 	baseFlags := []string{
 		"--no-playlist",
-		"--no-warnings", "--quiet",
 		"--concurrent-fragments", "4",
-		"--extractor-retries", "3", "--fragment-retries", "3",
 		"--no-part",
 		"--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 	}
