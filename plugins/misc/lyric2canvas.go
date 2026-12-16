@@ -1927,10 +1927,16 @@ type l2LyricAudioCandidate struct {
 	Channel  string  `json:"channel"`
 	Uploader string  `json:"uploader"`
 	Duration float64 `json:"duration"`
+	URL      string  `json:"webpage_url"`
+	FlatURL  string  `json:"url"`
 }
 
 func l2PickLyricAudio(candidates []l2LyricAudioCandidate, duration float64) string {
-	best := ""
+	return l2PickLyricAudioCandidate(candidates, duration).ID
+}
+
+func l2PickLyricAudioCandidate(candidates []l2LyricAudioCandidate, duration float64) l2LyricAudioCandidate {
+	var best l2LyricAudioCandidate
 	bestScore := math.Inf(1)
 	for _, c := range candidates {
 		if c.ID == "" {
@@ -1941,7 +1947,7 @@ func l2PickLyricAudio(candidates []l2LyricAudioCandidate, duration float64) stri
 			score = math.Abs(c.Duration - duration)
 		}
 		text := strings.ToLower(c.Title + " " + c.Channel + " " + c.Uploader)
-		for _, word := range []string{"live", "remix", "cover", "sped up", "slowed", "karaoke", "instrumental", "reaction", "nightcore", "8d audio"} {
+		for _, word := range []string{"live", "remix", "cover", "sped up", "slowed", "reverb", "karaoke", "instrumental", "reaction", "nightcore", "8d audio"} {
 			if strings.Contains(text, word) {
 				score += 30
 			}
@@ -1951,10 +1957,34 @@ func l2PickLyricAudio(candidates []l2LyricAudioCandidate, duration float64) stri
 		}
 		if score < bestScore {
 			bestScore = score
-			best = c.ID
+			best = c
 		}
 	}
 	return best
+}
+
+func l2SearchLyricAudio(search string) []l2LyricAudioCandidate {
+	out, err := exec.Command("yt-dlp", "--dump-json", "--no-playlist", "--flat-playlist", search).Output()
+	if err != nil {
+		return nil
+	}
+	var candidates []l2LyricAudioCandidate
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		var c l2LyricAudioCandidate
+		if json.Unmarshal([]byte(line), &c) == nil {
+			candidates = append(candidates, c)
+		}
+	}
+	return candidates
+}
+
+func l2TryLyricAudio(target, audioFile string) bool {
+	_ = os.Remove(audioFile)
+	if exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "--no-playlist", "-o", audioFile, target).Run() != nil {
+		return false
+	}
+	info, err := os.Stat(audioFile)
+	return err == nil && info.Size() > 0
 }
 
 func l2DownloadLyricAudio(query string, duration float64, audioFile string) bool {
@@ -1963,26 +1993,20 @@ func l2DownloadLyricAudio(query string, duration float64, audioFile string) bool
 	}
 	target := "ytsearch1:" + query
 	if duration > 0 {
-		out, err := exec.Command("yt-dlp", "--dump-json", "--no-playlist", "--flat-playlist", "ytsearch5:"+query).Output()
-		if err == nil {
-			var candidates []l2LyricAudioCandidate
-			for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-				var c l2LyricAudioCandidate
-				if json.Unmarshal([]byte(line), &c) == nil {
-					candidates = append(candidates, c)
-				}
-			}
-			if id := l2PickLyricAudio(candidates, duration); id != "" {
-				target = "https://www.youtube.com/watch?v=" + id
-			}
+		if id := l2PickLyricAudio(l2SearchLyricAudio("ytsearch5:"+query), duration); id != "" {
+			target = "https://www.youtube.com/watch?v=" + id
 		}
 	}
-	audioCmd := exec.Command("yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audioFile, target)
-	if audioCmd.Run() != nil {
-		return false
+	if l2TryLyricAudio(target, audioFile) {
+		return true
 	}
-	_, err := os.Stat(audioFile)
-	return err == nil
+	if c := l2PickLyricAudioCandidate(l2SearchLyricAudio("scsearch10:"+query), duration); c.URL != "" || strings.HasPrefix(c.FlatURL, "http") {
+		if c.URL == "" {
+			c.URL = c.FlatURL
+		}
+		return l2TryLyricAudio(c.URL, audioFile)
+	}
+	return l2TryLyricAudio("scsearch1:"+query, audioFile)
 }
 
 func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration float64) ([]byte, error) {
