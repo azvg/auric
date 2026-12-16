@@ -29,3 +29,20 @@ func TestDlTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestDlErrorLine(t *testing.T) {
+	cases := []struct {
+		out  string
+		want string
+	}{
+		{"yt-dlp: error: no such option: --remote-components\nType yt-dlp --help to see a list of all options.", "yt-dlp: error: no such option: --remote-components"},
+		{"WARNING: x\nERROR: [youtube] abc: Requested format is not available", "ERROR: [youtube] abc: Requested format is not available"},
+		{"something failed\n", "something failed"},
+		{"", ""},
+	}
+	for _, tc := range cases {
+		if got := dlErrorLine(tc.out); got != tc.want {
+			t.Errorf("dlErrorLine(%q) = %q, want %q", tc.out, got, tc.want)
+		}
+	}
+}

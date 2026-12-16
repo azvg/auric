@@ -34,6 +34,26 @@ func dlTarget(input string) (target string, ok bool) {
 	return target, true
 }
 
+func dlErrorLine(out string) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	for _, line := range lines {
+		if strings.Contains(line, "no such option") {
+			return strings.TrimSpace(line)
+		}
+	}
+	for _, line := range lines {
+		if strings.Contains(line, "ERROR:") {
+			return strings.TrimSpace(line)
+		}
+	}
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.TrimSpace(lines[i]) != "" {
+			return strings.TrimSpace(lines[i])
+		}
+	}
+	return ""
+}
+
 func fetchDlTitle(input, cookieFile string) string {
 	target, ok := dlTarget(input)
 	if !ok {
@@ -149,8 +169,7 @@ func dlCmd(ctx *core.Context) error {
 		}
 	}
 	if runErr != nil {
-		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-		ctx.Reply(core.T().DlFailed + "\n> " + lines[len(lines)-1])
+		ctx.Reply(core.T().DlFailed + "\n> " + dlErrorLine(string(out)))
 		return nil
 	}
 
