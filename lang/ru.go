@@ -617,6 +617,7 @@ func RU() *Strings {
 		TTTGameTie:             "---Ничья ⏹---",
 		LyricVideoUsage:        "Использование: .lyricvideo <песня>",
 		Lyric2Usage:            "Использование: .lyric2 <песня> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "Использование: .lyric3 <песня> [00:00-00:30]",
 		LyricVideoMaking:       "Создание видео с текстом...",
 		LyricVideoNotFound:     "Текст не найден для: %s",
 		LyricVideoFailed:       "Видео не удалось: %s",

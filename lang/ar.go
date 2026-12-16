@@ -617,6 +617,7 @@ func AR() *Strings {
 		TTTGameTie:             "---تعادل ⏹---",
 		LyricVideoUsage:        "الاستخدام: .lyricvideo <أغنية>",
 		Lyric2Usage:            "الاستخدام: .lyric2 <أغنية> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "الاستخدام: .lyric3 <أغنية> [00:00-00:30]",
 		LyricVideoMaking:       "جاري إنشاء فيديو الكلمات...",
 		LyricVideoNotFound:     "لم يتم العثور على كلمات: %s",
 		LyricVideoFailed:       "فشل الفيديو: %s",

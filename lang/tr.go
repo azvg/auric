@@ -617,6 +617,7 @@ func TR() *Strings {
 		TTTGameTie:             "---Berabere ⏹---",
 		LyricVideoUsage:        "Kullanım: .lyricvideo <şarkı>",
 		Lyric2Usage:            "Kullanım: .lyric2 <şarkı> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "Kullanım: .lyric3 <şarkı> [00:00-00:30]",
 		LyricVideoMaking:       "Şarkı sözü videosu yapılıyor...",
 		LyricVideoNotFound:     "Şarkı sözü bulunamadı: %s",
 		LyricVideoFailed:       "Video başarısız: %s",

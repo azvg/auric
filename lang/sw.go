@@ -617,6 +617,7 @@ func SW() *Strings {
 		TTTGameTie:             "---Sare ⏹---",
 		LyricVideoUsage:        "Matumizi: .lyricvideo <wimbo>",
 		Lyric2Usage:            "Matumizi: .lyric2 <wimbo> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "Matumizi: .lyric3 <wimbo> [00:00-00:30]",
 		LyricVideoMaking:       "Inatengeneza video ya maneno...",
 		LyricVideoNotFound:     "Maneno hayakupatikana kwa: %s",
 		LyricVideoFailed:       "Video imeshindwa: %s",

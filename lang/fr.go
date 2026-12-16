@@ -617,6 +617,7 @@ func FR() *Strings {
 		TTTGameTie:             "---Égalité ⏹---",
 		LyricVideoUsage:        "Usage : .lyricvideo <chanson>",
 		Lyric2Usage:            "Usage : .lyric2 <chanson> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "Usage : .lyric3 <chanson> [00:00-00:30]",
 		LyricVideoMaking:       "Création de la vidéo...",
 		LyricVideoNotFound:     "Paroles introuvables pour : %s",
 		LyricVideoFailed:       "Vidéo échouée : %s",

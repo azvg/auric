@@ -617,6 +617,7 @@ func IT() *Strings {
 		TTTGameTie:             "---Pareggio ⏹---",
 		LyricVideoUsage:        "Uso: .lyricvideo <canzone>",
 		Lyric2Usage:            "Uso: .lyric2 <canzone> [hitam|putih] [60fps|120fps]",
+		Lyric3Usage:            "Uso: .lyric3 <canzone> [00:00-00:30]",
 		LyricVideoMaking:       "Creazione video testi...",
 		LyricVideoNotFound:     "Testo non trovato per: %s",
 		LyricVideoFailed:       "Video fallito: %s",
