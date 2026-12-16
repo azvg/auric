@@ -158,15 +158,12 @@ func dlCmd(ctx *core.Context) error {
 	}
 	if runErr != nil && !isURL {
 		firstOut := out
-		for _, prefix := range []string{"scsearch10:", "nicosearch10:"} {
-			fallback := append([]string{}, args[:len(args)-1]...)
-			fallback = append(fallback, prefix+target)
-			out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", fallback...).CombinedOutput()
-			if runErr == nil {
-				break
-			}
-		}
-		if runErr != nil {
+		fallback := append([]string{}, args[:len(args)-2]...)
+		fallback = append(fallback, "--ignore-errors", "--max-downloads", "1", "--match-filter", "title !~= (?i)slowed|reverb|remix|karaoke", "--", "scsearch10:"+target)
+		out, runErr = exec.CommandContext(cmdCtx, "yt-dlp", fallback...).CombinedOutput()
+		if files, _ := filepath.Glob(filepath.Join(tmpDir, "*")); len(files) > 0 {
+			runErr = nil
+		} else {
 			out = firstOut
 		}
 	}
