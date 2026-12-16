@@ -40,24 +40,24 @@ const (
 )
 
 var l2Palette = map[string][3]uint8{
-	"kw":  {199, 146, 234},
-	"ty":  {115, 218, 202},
-	"fn":  {112, 178, 255},
-	"var": {255, 174, 102},
-	"par": {255, 174, 102},
-	"pr":  {115, 218, 202},
-	"cls": {115, 218, 202},
-	"str": {130, 218, 238},
-	"err": {255, 102, 124},
-	"cm":  {94, 107, 134},
-	"cmt": {94, 107, 134},
-	"num": {255, 174, 102},
-	"op":  {169, 177, 214},
-	"pun": {169, 177, 214},
-	"b0":  {255, 211, 94},
-	"b1":  {227, 140, 255},
-	"b2":  {112, 178, 255},
-	"sp":  {255, 255, 255},
+	"kw":  {147, 51, 234},
+	"ty":  {13, 148, 136},
+	"fn":  {37, 99, 235},
+	"var": {234, 88, 12},
+	"par": {234, 88, 12},
+	"pr":  {13, 148, 136},
+	"cls": {13, 148, 136},
+	"str": {220, 38, 38},
+	"err": {220, 38, 38},
+	"cm":  {107, 114, 128},
+	"cmt": {107, 114, 128},
+	"num": {217, 119, 6},
+	"op":  {71, 85, 105},
+	"pun": {71, 85, 105},
+	"b0":  {217, 119, 6},
+	"b1":  {147, 51, 234},
+	"b2":  {37, 99, 235},
+	"sp":  {31, 41, 55},
 }
 
 var l2AdlibWords = map[string]bool{
@@ -914,9 +914,9 @@ func l2NameParts(track string) (fn, file string) {
 
 func l2MakeBackground() *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, l2VidW, l2VidH))
-	top := [3]float64{7, 9, 14}
-	mid := [3]float64{11, 14, 21}
-	bot := [3]float64{4, 5, 8}
+	top := [3]float64{255, 255, 255}
+	mid := [3]float64{248, 250, 252}
+	bot := [3]float64{238, 242, 247}
 	for y := 0; y < l2VidH; y++ {
 		t := float64(y) / l2VidH
 		var c [3]float64
@@ -944,9 +944,9 @@ func l2MakeBackground() *image.RGBA {
 		col     [3]float64
 		a       float64
 	}{
-		{0.88, 0.14, 0.75, [3]float64{112, 178, 255}, 0.1},
-		{0.06, 0.86, 0.65, [3]float64{255, 95, 118}, 0.07},
-		{0.5, 0.5, 0.55, [3]float64{40, 55, 95}, 0.08},
+		{0.88, 0.14, 0.75, [3]float64{191, 219, 254}, 0.05},
+		{0.06, 0.86, 0.65, [3]float64{254, 205, 211}, 0.04},
+		{0.5, 0.5, 0.55, [3]float64{226, 232, 240}, 0.04},
 	}
 	for _, g := range glows {
 		cx, cy, rad := g.x*l2VidW, g.y*l2VidH, g.r*l2VidH
@@ -982,7 +982,7 @@ func l2MakeVignette() []uint8 {
 			dx := (float64(x) - l2VidW/2) / (l2VidW / 2)
 			dy := (float64(y) - l2VidH/2) / (l2VidH / 2)
 			r := math.Sqrt(dx*dx*0.9 + dy*dy*0.55)
-			v := 1 - 0.62*l2SmoothF((r-0.38)/0.95)
+			v := 1 - 0.16*l2SmoothF((r-0.38)/0.95)
 			vig[y*l2VidW+x] = uint8(v * 255)
 		}
 	}
@@ -1255,7 +1255,7 @@ func l2ScaleAlpha(img *image.RGBA, alpha float64) {
 	if alpha >= 0.999 {
 		return
 	}
-	for i := 3; i < len(img.Pix); i += 4 {
+	for i := 0; i < len(img.Pix); i++ {
 		img.Pix[i] = uint8(float64(img.Pix[i]) * alpha)
 	}
 }
@@ -1292,7 +1292,7 @@ func l2BrightAt(d float64) float64 {
 	if d < 0.55 {
 		return 1
 	}
-	return 0.38 + 0.62*math.Exp(-(d-0.55)*0.45)
+	return 0.22 + 0.78*math.Exp(-(d-0.55)*0.55)
 }
 
 func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
@@ -1341,7 +1341,7 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 				for dy := 0; dy < 2; dy++ {
 					if x >= 0 && x < w && y+dy >= 0 && y+dy < h {
 						o := img.PixOffset(x, y+dy)
-						img.Pix[o], img.Pix[o+1], img.Pix[o+2], img.Pix[o+3] = 255, 77, 109, 242
+						img.Pix[o], img.Pix[o+1], img.Pix[o+2], img.Pix[o+3] = 220, 38, 38, 242
 					}
 				}
 			}
@@ -1362,7 +1362,7 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 		}
 		col := l2Palette[role]
 		for i := 0; i < 3; i++ {
-			col[i] = uint8(float64(col[i]) + (255-float64(col[i]))*hot*0.5)
+			col[i] = uint8(float64(col[i]) * hot * (1 - hot*0.35))
 		}
 		d := &font.Drawer{
 			Dst:  img,
@@ -1388,18 +1388,18 @@ func (s *l2Scene) l2DrawBand(img *image.RGBA, p l2Projector, cam l2Camera, amt f
 		k0 := float64(i) / float64(steps)
 		k1 := float64(i+1) / float64(steps)
 		mid := (k0 + k1) / 2
-		alpha := amt * 0.22 * math.Sin(mid*math.Pi)
+		alpha := amt * 0.85 * math.Sin(mid*math.Pi)
 		y0 := yc - hh*1.25 + k0*2.5*hh
 		y1 := yc - hh*1.25 + k1*2.5*hh
-		l2FillQuad(img, p, xa, y0, xb, y1, [3]uint8{92, 118, 255}, alpha)
+		l2FillQuad(img, p, xa, y0, xb, y1, [3]uint8{219, 234, 254}, alpha)
 	}
 	for _, y := range []float64{yc - hh*0.82, yc + hh*0.82} {
-		l2FillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{150, 195, 255}, 0.5*amt)
+		l2FillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{147, 197, 253}, 0.7*amt)
 	}
 }
 
 func (s *l2Scene) l2DrawParticles(img *image.RGBA, t float64, front bool) {
-	cols := [][3]uint8{{90, 200, 255}, {210, 110, 255}}
+	cols := [][3]uint8{{147, 197, 253}, {216, 180, 254}}
 	for _, pt := range s.particles {
 		if pt.front != front {
 			continue
@@ -1418,7 +1418,7 @@ func (s *l2Scene) l2DrawParticles(img *image.RGBA, t float64, front bool) {
 				if d >= 1 {
 					continue
 				}
-				l2AddPixel(img, xx, yy, cols[pt.sprite], a*(1-d)*(1-d))
+				l2BlendPixel(img, xx, yy, cols[pt.sprite], a*(1-d)*(1-d))
 			}
 		}
 	}
@@ -1432,17 +1432,17 @@ func (s *l2Scene) l2DrawChrome(img *image.RGBA, p l2Projector, cam l2Camera) {
 	tx := -3.2 * s.cw
 	tabY := -3.3 * l2LineHeight
 	tabW := float64(font.MeasureString(s.l2Faces.ui, s.fileTab).Ceil()) * 0.8
-	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+tabW+6.4*s.cw, tabY+0.38*l2LineHeight, [3]uint8{15, 19, 29}, 0.94*amt)
-	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+tabW+6.4*s.cw, tabY-1.02*l2LineHeight+3, [3]uint8{255, 95, 118}, 0.95*amt)
+	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+tabW+6.4*s.cw, tabY+0.38*l2LineHeight, [3]uint8{255, 255, 255}, 0.96*amt)
+	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+tabW+6.4*s.cw, tabY-1.02*l2LineHeight+3, [3]uint8{239, 68, 68}, 0.95*amt)
 	l2FillQuad(img, p, tx+0.7*s.cw, tabY-0.68*l2LineHeight, tx+2.3*s.cw, tabY-0.02*l2LineHeight, [3]uint8{185, 92, 48}, 0.95*amt)
 	s.l2DrawDocText(img, p, "RS", tx+0.78*s.cw, tabY-0.18*l2LineHeight, [3]uint8{255, 255, 255}, amt, s.l2Faces.uiBold, 0.62)
-	s.l2DrawDocText(img, p, s.fileTab, tx+2.9*s.cw, tabY-0.14*l2LineHeight, [3]uint8{223, 230, 255}, amt, s.l2Faces.ui, 0.8)
+	s.l2DrawDocText(img, p, s.fileTab, tx+2.9*s.cw, tabY-0.14*l2LineHeight, [3]uint8{31, 41, 55}, amt, s.l2Faces.ui, 0.8)
 	crumbY := -1.7 * l2LineHeight
-	s.l2DrawDocText(img, p, s.fileTab, tx, crumbY, [3]uint8{135, 145, 196}, amt, s.l2Faces.ui, 0.74)
+	s.l2DrawDocText(img, p, s.fileTab, tx, crumbY, [3]uint8{100, 116, 139}, amt, s.l2Faces.ui, 0.74)
 	bx := tx + tabW*0.925 + 0.6*s.cw
-	s.l2DrawDocText(img, p, ">", bx, crumbY, [3]uint8{95, 104, 160}, amt, s.l2Faces.code, 0.7)
-	l2FillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*l2LineHeight, bx+2.1*s.cw, crumbY-0.14*l2LineHeight, [3]uint8{190, 140, 255}, 0.9*amt)
-	s.l2DrawDocText(img, p, s.fnName, bx+2.6*s.cw, crumbY, [3]uint8{190, 200, 245}, amt, s.l2Faces.ui, 0.74)
+	s.l2DrawDocText(img, p, ">", bx, crumbY, [3]uint8{148, 163, 184}, amt, s.l2Faces.code, 0.7)
+	l2FillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*l2LineHeight, bx+2.1*s.cw, crumbY-0.14*l2LineHeight, [3]uint8{147, 51, 234}, 0.9*amt)
+	s.l2DrawDocText(img, p, s.fnName, bx+2.6*s.cw, crumbY, [3]uint8{37, 99, 235}, amt, s.l2Faces.ui, 0.74)
 }
 
 func (s *l2Scene) l2DrawGutter(img *image.RGBA, p l2Projector, t float64, cam l2Camera, lo, hi int) {
@@ -1458,13 +1458,13 @@ func (s *l2Scene) l2DrawGutter(img *image.RGBA, p l2Projector, t float64, cam l2
 			continue
 		}
 		num := strconv.Itoa(li + 1)
-		col := [3]uint8{96, 104, 150}
+		col := [3]uint8{148, 163, 184}
 		if d < 0.55 {
-			col = [3]uint8{196, 208, 255}
+			col = [3]uint8{71, 85, 105}
 		}
 		s.l2DrawDocText(img, p, num, -(2+float64(len(num)))*s.cw, yb, col, b, s.l2Faces.code, 1)
 		if li > 0 {
-			l2FillQuad(img, p, -1.0*s.cw, yb-0.28*l2FontSize-0.44*l2LineHeight, -0.84*s.cw, yb-0.28*l2FontSize+0.44*l2LineHeight, [3]uint8{63, 224, 138}, 0.75*b)
+			l2FillQuad(img, p, -1.0*s.cw, yb-0.28*l2FontSize-0.44*l2LineHeight, -0.84*s.cw, yb-0.28*l2FontSize+0.44*l2LineHeight, [3]uint8{22, 163, 74}, 0.8*b)
 		}
 		for k := 0; k < line.ind; k++ {
 			gx := float64(k)*l2IndentCols*s.cw + 0.3*s.cw
@@ -1472,7 +1472,7 @@ func (s *l2Scene) l2DrawGutter(img *image.RGBA, p l2Projector, t float64, cam l2
 			if d < 1.2 {
 				a = 0.16 * b
 			}
-			l2FillQuad(img, p, gx, yb-0.28*l2FontSize-0.5*l2LineHeight, gx+1.6, yb-0.28*l2FontSize+0.5*l2LineHeight, [3]uint8{150, 165, 255}, a)
+			l2FillQuad(img, p, gx, yb-0.28*l2FontSize-0.5*l2LineHeight, gx+1.6, yb-0.28*l2FontSize+0.5*l2LineHeight, [3]uint8{203, 213, 225}, a*2)
 		}
 	}
 }
@@ -1495,7 +1495,7 @@ func (s *l2Scene) l2DrawMinimap(img *image.RGBA, p l2Projector, t float64, lo, h
 			l2FillQuad(img, p, x0, yb-0.17*l2LineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*l2LineHeight, l2Palette[tok.role], 0.62*amt)
 		}
 	}
-	l2FillQuad(img, p, s.mapX-0.6*s.cw, -0.6*l2LineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*l2LineHeight, [3]uint8{150, 165, 255}, 0.16*amt)
+	l2FillQuad(img, p, s.mapX-0.6*s.cw, -0.6*l2LineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*l2LineHeight, [3]uint8{203, 213, 225}, 0.5*amt)
 }
 
 func (s *l2Scene) l2DrawPopup(img *image.RGBA, p l2Projector, t float64, cam l2Camera, amt float64) {
@@ -1531,22 +1531,22 @@ func (s *l2Scene) l2DrawPopup(img *image.RGBA, p l2Projector, t float64, cam l2C
 			y0 := float64(li)*l2LineHeight + 0.48*l2LineHeight + (1-a)*8
 			x1 := x0 + float64(cols)*s.cw
 			y1 := y0 + float64(len(rows))*rh
-			l2FillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{60, 90, 255}, 0.1*a)
-			l2FillQuad(img, p, x0, y0, x1, y1, [3]uint8{13, 12, 32}, 0.98*a)
-			l2FillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{34, 66, 180}, 0.88*a)
+			l2FillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{147, 197, 253}, 0.25*a)
+			l2FillQuad(img, p, x0, y0, x1, y1, [3]uint8{255, 255, 255}, 0.98*a)
+			l2FillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{219, 234, 254}, 0.95*a)
 			for i, r := range rows {
 				ry := y0 + float64(i)*rh
-				iconCol := [3]uint8{190, 150, 255}
-				textCol := [3]uint8{255, 255, 255}
+				iconCol := [3]uint8{147, 51, 234}
+				textCol := [3]uint8{31, 41, 55}
 				kind := "fn"
 				if i > 0 {
-					iconCol = [3]uint8{140, 110, 220}
-					textCol = [3]uint8{210, 218, 255}
+					iconCol = [3]uint8{168, 85, 247}
+					textCol = [3]uint8{71, 85, 105}
 					kind = "method"
 				}
 				l2FillQuad(img, p, x0+0.5*s.cw, ry+0.22*rh, x0+1.3*s.cw, ry+0.78*rh, iconCol, 0.95*a)
 				s.l2DrawDocText(img, p, r, x0+2.0*s.cw, ry+0.7*rh, textCol, a, s.l2Faces.code, 0.82)
-				s.l2DrawDocText(img, p, kind, x1-6.2*s.cw, ry+0.7*rh, [3]uint8{150, 160, 215}, a*0.8, s.l2Faces.code, 0.6)
+				s.l2DrawDocText(img, p, kind, x1-6.2*s.cw, ry+0.7*rh, [3]uint8{100, 116, 139}, a*0.8, s.l2Faces.code, 0.6)
 			}
 		}
 	}
@@ -1570,13 +1570,13 @@ func (s *l2Scene) l2DrawCaret(img *image.RGBA, p l2Projector, t float64, cam l2C
 		a   float64
 		col [3]uint8
 	}{
-		{26, 0.035, [3]uint8{80, 150, 255}},
-		{14, 0.07, [3]uint8{90, 170, 255}},
-		{7, 0.14, [3]uint8{130, 200, 255}},
+		{26, 0.05, [3]uint8{147, 197, 253}},
+		{14, 0.1, [3]uint8{96, 165, 250}},
+		{7, 0.18, [3]uint8{59, 130, 246}},
 	} {
 		l2FillQuad(img, p, x-g.w/2+1.6, yb-0.98*l2FontSize, x+g.w/2+1.6, yb+0.27*l2FontSize, g.col, g.a*on*amt*(0.8+0.5*hot))
 	}
-	l2FillQuad(img, p, x, yb-0.98*l2FontSize, x+3.4, yb+0.27*l2FontSize, [3]uint8{255, 255, 255}, 0.98*on*amt)
+	l2FillQuad(img, p, x, yb-0.98*l2FontSize, x+3.4, yb+0.27*l2FontSize, [3]uint8{37, 99, 235}, 0.98*on*amt)
 }
 
 func (s *l2Scene) l2Finalize(img *image.RGBA, fade, gAmt float64) {
@@ -1640,17 +1640,17 @@ func (s *l2Scene) l2Finalize(img *image.RGBA, fade, gAmt float64) {
 		}
 		glow = tmp
 	}
-	gain := int32(gAmt * 256)
+	_ = gAmt
 	fadeI := int32(fade * 256)
 	for y := 0; y < l2VidH; y++ {
 		gy := y / 8
 		row := y * l2VidW
 		for x := 0; x < l2VidW; x++ {
 			o := (row + x) * 4
-			g := glow[gy*gw+x/8]
+			_ = glow[gy*gw+x/8]
 			v := int32(s.vig[row+x]) * fadeI / 255
 			for i := 0; i < 3; i++ {
-				val := (int32(img.Pix[o+i]) + g[i]*gain/256) * v / 256
+				val := int32(img.Pix[o+i]) * v / 256
 				if val > 255 {
 					val = 255
 				}
@@ -1695,6 +1695,19 @@ func (s *l2Scene) l2RenderFrame(t float64, cam l2Camera) *image.RGBA {
 			sw := math.Min(strip, docW-sx)
 			sub := lineImg.SubImage(image.Rect(int(sx), 0, int(sx+sw), int(docH))).(*image.RGBA)
 			l2WarpImage(img, p, sub, -4+sx, yb-l2FontSize, sw, docH)
+		}
+		if d < 0.55 {
+			refl := image.NewRGBA(lineImg.Bounds())
+			for ry := 0; ry < int(docH); ry++ {
+				srcRow := lineImg.Pix[(int(docH)-1-ry)*lineImg.Stride : (int(docH)-ry)*lineImg.Stride]
+				copy(refl.Pix[ry*refl.Stride:(ry+1)*refl.Stride], srcRow)
+			}
+			l2ScaleAlpha(refl, 0.16)
+			for sx := 0.0; sx < docW; sx += strip {
+				sw := math.Min(strip, docW-sx)
+				sub := refl.SubImage(image.Rect(int(sx), 0, int(sx+sw), int(docH))).(*image.RGBA)
+				l2WarpImage(img, p, sub, -4+sx, yb-l2FontSize+docH+6, sw, docH)
+			}
 		}
 	}
 	s.l2DrawGutter(img, p, t, cam, lo, hi)
