@@ -616,7 +616,7 @@ func ES() *Strings {
 		TTTWinner:              "Ganador",
 		TTTGameTie:             "---Empate ⏹---",
 		LyricVideoUsage:        "Uso: .lyricvideo <canción>",
-		Lyric2Usage:            "Uso: .lyric2 <canción>",
+		Lyric2Usage:            "Uso: .lyric2 <canción> [hitam|putih] [60fps|120fps]",
 		LyricVideoMaking:       "Creando video de letra...",
 		LyricVideoNotFound:     "Letra no encontrada para: %s",
 		LyricVideoFailed:       "Video falló: %s",

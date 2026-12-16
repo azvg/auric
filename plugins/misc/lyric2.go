@@ -27,7 +27,7 @@ func init() {
 }
 
 func lyric2Cmd(ctx *core.Context) error {
-	query := strings.TrimSpace(ctx.Text)
+	query, opts := l2ParseOptions(ctx.Text)
 	if query == "" {
 		ctx.Reply(core.T().Lyric2Usage)
 		return nil
@@ -38,7 +38,7 @@ func lyric2Cmd(ctx *core.Context) error {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoNotFound, query))
 		return nil
 	}
-	video, err := l2RenderLyricVideo(title, lines, title, duration)
+	video, err := l2RenderLyricVideo(title, lines, title, duration, opts)
 	if err != nil {
 		ctx.Reply(fmt.Sprintf(core.T().LyricVideoFailed, err.Error()))
 		return nil
@@ -122,4 +122,25 @@ func l2ParseLRC(lrc string) []lyricLine {
 		lines = append(lines, lyricLine{at: at, text: text})
 	}
 	return lines
+}
+
+func l2ParseOptions(text string) (string, l2Options) {
+	opts := l2Options{fps: 60}
+	fields := strings.Fields(text)
+	for len(fields) > 0 {
+		switch strings.ToLower(fields[len(fields)-1]) {
+		case "hitam", "dark", "black":
+			opts.dark = true
+		case "putih", "light", "white":
+			opts.dark = false
+		case "60fps":
+			opts.fps = 60
+		case "120fps":
+			opts.fps = 120
+		default:
+			return strings.Join(fields, " "), opts
+		}
+		fields = fields[:len(fields)-1]
+	}
+	return "", opts
 }

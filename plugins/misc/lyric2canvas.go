@@ -36,7 +36,6 @@ const (
 	l2FontSize   = 38.0
 	l2LineHeight = 64.0
 	l2IndentCols = 4.0
-	l2VidFPS     = 60
 )
 
 var l2Palette = map[string][3]uint8{
@@ -58,6 +57,78 @@ var l2Palette = map[string][3]uint8{
 	"b1":  {147, 51, 234},
 	"b2":  {37, 99, 235},
 	"sp":  {31, 41, 55},
+}
+
+type l2Options struct {
+	dark bool
+	fps  int
+}
+
+var l2DarkPalette = map[string][3]uint8{
+	"kw":  {199, 146, 234},
+	"ty":  {115, 218, 202},
+	"fn":  {112, 178, 255},
+	"var": {255, 174, 102},
+	"par": {255, 174, 102},
+	"pr":  {115, 218, 202},
+	"cls": {115, 218, 202},
+	"str": {255, 102, 124},
+	"err": {255, 102, 124},
+	"cm":  {94, 107, 134},
+	"cmt": {94, 107, 134},
+	"num": {255, 199, 119},
+	"op":  {169, 177, 214},
+	"pun": {169, 177, 214},
+	"b0":  {255, 199, 119},
+	"b1":  {199, 146, 234},
+	"b2":  {112, 178, 255},
+	"sp":  {226, 232, 240},
+}
+
+func (s *l2Scene) l2Role(role string) [3]uint8 {
+	if s.dark {
+		return l2DarkPalette[role]
+	}
+	return l2Palette[role]
+}
+
+func (s *l2Scene) l2UI(light [3]uint8) [3]uint8 {
+	if !s.dark {
+		return light
+	}
+	switch light {
+	case [3]uint8{255, 255, 255}:
+		return [3]uint8{15, 20, 30}
+	case [3]uint8{243, 244, 246}, [3]uint8{241, 245, 249}:
+		return [3]uint8{11, 14, 21}
+	case [3]uint8{226, 232, 240}:
+		return [3]uint8{4, 5, 8}
+	case [3]uint8{219, 234, 254}:
+		return [3]uint8{30, 41, 66}
+	case [3]uint8{203, 213, 225}:
+		return [3]uint8{51, 65, 85}
+	case [3]uint8{147, 197, 253}:
+		return [3]uint8{59, 90, 140}
+	case [3]uint8{31, 41, 55}, [3]uint8{51, 65, 85}:
+		return [3]uint8{226, 232, 240}
+	case [3]uint8{71, 85, 105}:
+		return [3]uint8{169, 177, 214}
+	case [3]uint8{100, 116, 139}:
+		return [3]uint8{125, 138, 165}
+	case [3]uint8{148, 163, 184}:
+		return [3]uint8{100, 116, 139}
+	case [3]uint8{30, 58, 138}:
+		return [3]uint8{191, 219, 254}
+	case [3]uint8{37, 99, 235}:
+		return [3]uint8{112, 178, 255}
+	case [3]uint8{59, 130, 246}:
+		return [3]uint8{96, 165, 250}
+	case [3]uint8{147, 51, 234}:
+		return [3]uint8{199, 146, 234}
+	case [3]uint8{168, 85, 247}:
+		return [3]uint8{216, 180, 254}
+	}
+	return light
 }
 
 var l2AdlibWords = map[string]bool{
@@ -857,6 +928,7 @@ type l2Scene struct {
 	bg       *image.RGBA
 	vig      []uint8
 	title    string
+	dark     bool
 	fileTab  string
 	fnName   string
 	mapX     float64
@@ -895,11 +967,16 @@ func l2NameParts(track string) (fn, file string) {
 	return strings.Join(fileParts, "_"), strings.Join(fileParts, "_")
 }
 
-func l2MakeBackground() *image.RGBA {
+func l2MakeBackground(dark bool) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, l2VidW, l2VidH))
 	top := [3]float64{255, 255, 255}
 	mid := [3]float64{248, 250, 252}
 	bot := [3]float64{238, 242, 247}
+	if dark {
+		top = [3]float64{7, 9, 14}
+		mid = [3]float64{11, 14, 21}
+		bot = [3]float64{4, 5, 8}
+	}
 	for y := 0; y < l2VidH; y++ {
 		t := float64(y) / l2VidH
 		var c [3]float64
@@ -922,6 +999,10 @@ func l2MakeBackground() *image.RGBA {
 			img.Pix[o+3] = 255
 		}
 	}
+	glowScale := 1.0
+	if dark {
+		glowScale = 2.2
+	}
 	glows := []struct {
 		x, y, r float64
 		col     [3]float64
@@ -943,7 +1024,7 @@ func l2MakeBackground() *image.RGBA {
 				if d >= 1 {
 					continue
 				}
-				k := g.a * (1 - d) * (1 - d)
+				k := g.a * glowScale * (1 - d) * (1 - d)
 				o := img.PixOffset(x, y)
 				for i := 0; i < 3; i++ {
 					v := float64(img.Pix[o+i]) + g.col[i]*k
@@ -972,7 +1053,7 @@ func l2MakeVignette() []uint8 {
 	return vig
 }
 
-func l2NewScene(title string, src []lyricLine, start, dur float64, seed uint32) (*l2Scene, error) {
+func l2NewScene(title string, src []lyricLine, start, dur float64, seed uint32, dark bool) (*l2Scene, error) {
 	code, err := l2LoadFace(gomono.TTF, l2FontSize)
 	if err != nil {
 		return nil, err
@@ -1030,7 +1111,8 @@ func l2NewScene(title string, src []lyricLine, start, dur float64, seed uint32) 
 	s := &l2Scene{
 		doc: doc, units: units, gaps: gaps, cw: cw,
 		l2Faces:  l2Faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud, small: small, smallBold: smallBold, tiny: tiny},
-		bg:       l2MakeBackground(),
+		bg:       l2MakeBackground(dark),
+		dark:     dark,
 		vig:      l2MakeVignette(),
 		title:    title,
 		fileTab:  fileBase + ".rs",
@@ -1289,7 +1371,7 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 		if n > tok.c1-tok.c0 {
 			n = tok.c1 - tok.c0
 		}
-		col := l2Palette[tok.role]
+		col := s.l2Role(tok.role)
 		face := s.l2Faces.code
 		if tok.role == "cm" || tok.role == "cmt" {
 			face = s.l2Faces.codeItalic
@@ -1312,7 +1394,8 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 				for dy := 0; dy < 2; dy++ {
 					if x >= 0 && x < w && y+dy >= 0 && y+dy < h {
 						o := img.PixOffset(x, y+dy)
-						img.Pix[o], img.Pix[o+1], img.Pix[o+2], img.Pix[o+3] = 220, 38, 38, 242
+						ec := s.l2Role("err")
+						img.Pix[o], img.Pix[o+1], img.Pix[o+2], img.Pix[o+3] = ec[0], ec[1], ec[2], 242
 					}
 				}
 			}
@@ -1331,9 +1414,13 @@ func (s *l2Scene) l2LineImage(line *l2DocLine, t float64) *image.RGBA {
 				break
 			}
 		}
-		col := l2Palette[role]
+		col := s.l2Role(role)
 		for i := 0; i < 3; i++ {
-			col[i] = uint8(float64(col[i]) * hot * (1 - hot*0.35))
+			if s.dark {
+				col[i] = uint8(l2MixF(float64(col[i]), 255, hot*0.45))
+			} else {
+				col[i] = uint8(float64(col[i]) * hot * (1 - hot*0.35))
+			}
 		}
 		d := &font.Drawer{
 			Dst:  img,
@@ -1362,10 +1449,10 @@ func (s *l2Scene) l2DrawBand(img *image.RGBA, p l2Projector, cam l2Camera, amt f
 		alpha := amt * 0.85 * math.Sin(mid*math.Pi)
 		y0 := yc - hh*1.25 + k0*2.5*hh
 		y1 := yc - hh*1.25 + k1*2.5*hh
-		l2FillQuad(img, p, xa, y0, xb, y1, [3]uint8{219, 234, 254}, alpha)
+		l2FillQuad(img, p, xa, y0, xb, y1, s.l2UI([3]uint8{219, 234, 254}), alpha)
 	}
 	for _, y := range []float64{yc - hh*0.82, yc + hh*0.82} {
-		l2FillQuad(img, p, xa, y-1, xb, y+1, [3]uint8{147, 197, 253}, 0.7*amt)
+		l2FillQuad(img, p, xa, y-1, xb, y+1, s.l2UI([3]uint8{147, 197, 253}), 0.7*amt)
 	}
 }
 
@@ -1380,27 +1467,27 @@ func (s *l2Scene) l2DrawChrome(img *image.RGBA, p l2Projector, cam l2Camera, t f
 	inactiveW := 7.2 * s.cw
 	switchP := l2SmoothF((t - 0.75) / 0.65)
 	switchP = switchP * switchP * (3 - 2*switchP)
-	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+inactiveW, tabY+0.38*l2LineHeight, [3]uint8{241, 245, 249}, 0.9*amt*switchP)
-	l2FillQuad(img, p, tx+0.55*s.cw, tabY-0.62*l2LineHeight, tx+1.75*s.cw, tabY-0.08*l2LineHeight, [3]uint8{203, 140, 100}, 0.85*amt*switchP)
+	l2FillQuad(img, p, tx, tabY-1.02*l2LineHeight, tx+inactiveW, tabY+0.38*l2LineHeight, s.l2UI([3]uint8{241, 245, 249}), 0.9*amt*switchP)
+	l2FillQuad(img, p, tx+0.55*s.cw, tabY-0.62*l2LineHeight, tx+1.75*s.cw, tabY-0.08*l2LineHeight, s.l2UI([3]uint8{203, 140, 100}), 0.85*amt*switchP)
 	s.l2DrawDocText(img, p, "RS", tx+0.62*s.cw, tabY-0.18*l2LineHeight, [3]uint8{255, 255, 255}, amt*switchP, s.l2Faces.uiBold, 0.55)
-	s.l2DrawDocText(img, p, "main.rs", tx+2.3*s.cw, tabY-0.14*l2LineHeight, [3]uint8{100, 116, 139}, amt*switchP, s.l2Faces.ui, 0.72)
+	s.l2DrawDocText(img, p, "main.rs", tx+2.3*s.cw, tabY-0.14*l2LineHeight, s.l2UI([3]uint8{100, 116, 139}), amt*switchP, s.l2Faces.ui, 0.72)
 	ax := tx + inactiveW*switchP
-	l2FillQuad(img, p, ax+3, tabY-0.94*l2LineHeight+5, ax+tabW+6.4*s.cw+3, tabY+0.44*l2LineHeight, [3]uint8{100, 116, 139}, 0.14*amt)
-	l2FillQuad(img, p, ax, tabY-1.02*l2LineHeight, ax+tabW+6.4*s.cw, tabY+0.38*l2LineHeight, [3]uint8{255, 255, 255}, 0.97*amt)
-	l2FillQuad(img, p, ax, tabY-1.02*l2LineHeight, ax+(tabW+6.4*s.cw)*l2SmoothF((t-0.85)/0.55), tabY-1.02*l2LineHeight+3, [3]uint8{239, 68, 68}, 0.95*amt)
-	l2FillQuad(img, p, ax+0.7*s.cw, tabY-0.68*l2LineHeight, ax+2.3*s.cw, tabY-0.02*l2LineHeight, [3]uint8{185, 92, 48}, 0.95*amt)
+	l2FillQuad(img, p, ax+3, tabY-0.94*l2LineHeight+5, ax+tabW+6.4*s.cw+3, tabY+0.44*l2LineHeight, s.l2UI([3]uint8{100, 116, 139}), 0.14*amt)
+	l2FillQuad(img, p, ax, tabY-1.02*l2LineHeight, ax+tabW+6.4*s.cw, tabY+0.38*l2LineHeight, s.l2UI([3]uint8{255, 255, 255}), 0.97*amt)
+	l2FillQuad(img, p, ax, tabY-1.02*l2LineHeight, ax+(tabW+6.4*s.cw)*l2SmoothF((t-0.85)/0.55), tabY-1.02*l2LineHeight+3, s.l2UI([3]uint8{239, 68, 68}), 0.95*amt)
+	l2FillQuad(img, p, ax+0.7*s.cw, tabY-0.68*l2LineHeight, ax+2.3*s.cw, tabY-0.02*l2LineHeight, s.l2UI([3]uint8{185, 92, 48}), 0.95*amt)
 	s.l2DrawDocText(img, p, "RS", ax+0.78*s.cw, tabY-0.18*l2LineHeight, [3]uint8{255, 255, 255}, amt, s.l2Faces.uiBold, 0.62)
-	s.l2DrawDocText(img, p, s.fileTab, ax+2.9*s.cw, tabY-0.14*l2LineHeight, [3]uint8{31, 41, 55}, amt, s.l2Faces.ui, 0.8)
-	s.l2DrawDocText(img, p, "x", ax+tabW+4.9*s.cw, tabY-0.16*l2LineHeight, [3]uint8{148, 163, 184}, amt*l2SmoothF((t-1.3)/0.4), s.l2Faces.ui, 0.66)
+	s.l2DrawDocText(img, p, s.fileTab, ax+2.9*s.cw, tabY-0.14*l2LineHeight, s.l2UI([3]uint8{31, 41, 55}), amt, s.l2Faces.ui, 0.8)
+	s.l2DrawDocText(img, p, "x", ax+tabW+4.9*s.cw, tabY-0.16*l2LineHeight, s.l2UI([3]uint8{148, 163, 184}), amt*l2SmoothF((t-1.3)/0.4), s.l2Faces.ui, 0.66)
 	crumbY := -1.7 * l2LineHeight
-	s.l2DrawDocText(img, p, "src", tx, crumbY, [3]uint8{100, 116, 139}, amt, s.l2Faces.ui, 0.74)
+	s.l2DrawDocText(img, p, "src", tx, crumbY, s.l2UI([3]uint8{100, 116, 139}), amt, s.l2Faces.ui, 0.74)
 	srcW := float64(font.MeasureString(s.l2Faces.ui, "src").Ceil()) * 0.74
-	s.l2DrawDocText(img, p, ">", tx+srcW+0.5*s.cw, crumbY, [3]uint8{148, 163, 184}, amt, s.l2Faces.code, 0.7)
+	s.l2DrawDocText(img, p, ">", tx+srcW+0.5*s.cw, crumbY, s.l2UI([3]uint8{148, 163, 184}), amt, s.l2Faces.code, 0.7)
 	fileX := tx + srcW + 1.7*s.cw
-	s.l2DrawDocText(img, p, s.fileTab, fileX, crumbY, [3]uint8{71, 85, 105}, amt, s.l2Faces.ui, 0.74)
+	s.l2DrawDocText(img, p, s.fileTab, fileX, crumbY, s.l2UI([3]uint8{71, 85, 105}), amt, s.l2Faces.ui, 0.74)
 	bx := fileX + tabW*0.925 + 0.6*s.cw
-	s.l2DrawDocText(img, p, ">", bx, crumbY, [3]uint8{148, 163, 184}, amt, s.l2Faces.code, 0.7)
-	l2FillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*l2LineHeight, bx+2.1*s.cw, crumbY-0.14*l2LineHeight, [3]uint8{147, 51, 234}, 0.9*amt)
+	s.l2DrawDocText(img, p, ">", bx, crumbY, s.l2UI([3]uint8{148, 163, 184}), amt, s.l2Faces.code, 0.7)
+	l2FillQuad(img, p, bx+1.5*s.cw, crumbY-0.52*l2LineHeight, bx+2.1*s.cw, crumbY-0.14*l2LineHeight, s.l2UI([3]uint8{147, 51, 234}), 0.9*amt)
 	fnRunes := []rune(s.fnName)
 	reveal := int(l2ClampF((t-1.05)/0.85, 0, 1) * float64(len(fnRunes)+1))
 	if reveal > len(fnRunes) {
@@ -1409,10 +1496,10 @@ func (s *l2Scene) l2DrawChrome(img *image.RGBA, p l2Projector, cam l2Camera, t f
 	shown := string(fnRunes[:reveal])
 	fnW := float64(font.MeasureString(s.l2Faces.ui, shown).Ceil()) * 0.74
 	pillA := 0.18
-	l2FillQuad(img, p, bx+2.45*s.cw, crumbY-0.58*l2LineHeight, bx+2.75*s.cw+fnW, crumbY+0.1*l2LineHeight, [3]uint8{147, 197, 253}, pillA*amt)
-	s.l2DrawDocText(img, p, shown, bx+2.6*s.cw, crumbY, [3]uint8{37, 99, 235}, amt, s.l2Faces.ui, 0.74)
+	l2FillQuad(img, p, bx+2.45*s.cw, crumbY-0.58*l2LineHeight, bx+2.75*s.cw+fnW, crumbY+0.1*l2LineHeight, s.l2UI([3]uint8{147, 197, 253}), pillA*amt)
+	s.l2DrawDocText(img, p, shown, bx+2.6*s.cw, crumbY, s.l2UI([3]uint8{37, 99, 235}), amt, s.l2Faces.ui, 0.74)
 	if reveal < len(fnRunes) && int(t*2.4)%2 == 0 {
-		l2FillQuad(img, p, bx+2.7*s.cw+fnW, crumbY-0.55*l2LineHeight, bx+2.7*s.cw+fnW+2.5, crumbY+0.05*l2LineHeight, [3]uint8{37, 99, 235}, 0.9*amt)
+		l2FillQuad(img, p, bx+2.7*s.cw+fnW, crumbY-0.55*l2LineHeight, bx+2.7*s.cw+fnW+2.5, crumbY+0.05*l2LineHeight, s.l2UI([3]uint8{37, 99, 235}), 0.9*amt)
 	}
 }
 
@@ -1429,13 +1516,13 @@ func (s *l2Scene) l2DrawGutter(img *image.RGBA, p l2Projector, t float64, cam l2
 			continue
 		}
 		num := strconv.Itoa(li + 1)
-		col := [3]uint8{148, 163, 184}
+		col := s.l2UI([3]uint8{148, 163, 184})
 		if d < 0.55 {
-			col = [3]uint8{71, 85, 105}
+			col = s.l2UI([3]uint8{71, 85, 105})
 		}
 		s.l2DrawDocText(img, p, num, -(2+float64(len(num)))*s.cw, yb, col, b, s.l2Faces.code, 1)
 		if li > 0 {
-			l2FillQuad(img, p, -1.0*s.cw, yb-0.28*l2FontSize-0.44*l2LineHeight, -0.84*s.cw, yb-0.28*l2FontSize+0.44*l2LineHeight, [3]uint8{22, 163, 74}, 0.8*b)
+			l2FillQuad(img, p, -1.0*s.cw, yb-0.28*l2FontSize-0.44*l2LineHeight, -0.84*s.cw, yb-0.28*l2FontSize+0.44*l2LineHeight, s.l2UI([3]uint8{22, 163, 74}), 0.8*b)
 		}
 		for k := 0; k < line.ind; k++ {
 			gx := float64(k)*l2IndentCols*s.cw + 0.3*s.cw
@@ -1443,7 +1530,7 @@ func (s *l2Scene) l2DrawGutter(img *image.RGBA, p l2Projector, t float64, cam l2
 			if d < 1.2 {
 				a = 0.16 * b
 			}
-			l2FillQuad(img, p, gx, yb-0.28*l2FontSize-0.5*l2LineHeight, gx+1.6, yb-0.28*l2FontSize+0.5*l2LineHeight, [3]uint8{203, 213, 225}, a*2)
+			l2FillQuad(img, p, gx, yb-0.28*l2FontSize-0.5*l2LineHeight, gx+1.6, yb-0.28*l2FontSize+0.5*l2LineHeight, s.l2UI([3]uint8{203, 213, 225}), a*2)
 		}
 	}
 }
@@ -1463,25 +1550,25 @@ func (s *l2Scene) l2DrawMinimap(img *image.RGBA, p l2Projector, t float64, cam l
 				continue
 			}
 			x0 := s.mapX + (line.x0+float64(tok.c0))*s.cw*0.45
-			l2FillQuad(img, p, x0, yb-0.17*l2LineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*l2LineHeight, l2Palette[tok.role], 0.62*amt)
+			l2FillQuad(img, p, x0, yb-0.17*l2LineHeight, x0+float64(tok.c1-tok.c0)*s.cw*0.45-1, yb+0.17*l2LineHeight, s.l2Role(tok.role), 0.62*amt)
 		}
 	}
-	l2FillQuad(img, p, s.mapX-0.6*s.cw, -0.6*l2LineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*l2LineHeight, [3]uint8{203, 213, 225}, 0.5*amt)
+	l2FillQuad(img, p, s.mapX-0.6*s.cw, -0.6*l2LineHeight, s.mapX-0.6*s.cw+2, float64(len(s.doc))*l2LineHeight, s.l2UI([3]uint8{203, 213, 225}), 0.5*amt)
 	span := 0.95 * l2VidH / cam.z
 	vy0 := cam.fy - span
 	vy1 := cam.fy + span
 	mw := 15 * s.cw
-	l2FillQuad(img, p, s.mapX-0.8*s.cw, vy0, s.mapX+mw, vy1, [3]uint8{147, 197, 253}, 0.12*amt)
+	l2FillQuad(img, p, s.mapX-0.8*s.cw, vy0, s.mapX+mw, vy1, s.l2UI([3]uint8{147, 197, 253}), 0.12*amt)
 	for _, e := range []struct{ x0, y0, x1, y1 float64 }{
 		{s.mapX - 0.8*s.cw, vy0, s.mapX + mw, vy0 + 3},
 		{s.mapX - 0.8*s.cw, vy1 - 3, s.mapX + mw, vy1},
 		{s.mapX - 0.8*s.cw, vy0, s.mapX - 0.8*s.cw + 3, vy1},
 		{s.mapX + mw - 3, vy0, s.mapX + mw, vy1},
 	} {
-		l2FillQuad(img, p, e.x0, e.y0, e.x1, e.y1, [3]uint8{59, 130, 246}, 0.5*amt)
+		l2FillQuad(img, p, e.x0, e.y0, e.x1, e.y1, s.l2UI([3]uint8{59, 130, 246}), 0.5*amt)
 	}
 	ay := float64(cam.caretLine)*l2LineHeight - 0.28*l2FontSize
-	l2FillQuad(img, p, s.mapX-1.1*s.cw, ay-0.3*l2LineHeight, s.mapX-0.8*s.cw, ay+0.3*l2LineHeight, [3]uint8{37, 99, 235}, 0.95*amt)
+	l2FillQuad(img, p, s.mapX-1.1*s.cw, ay-0.3*l2LineHeight, s.mapX-0.8*s.cw, ay+0.3*l2LineHeight, s.l2UI([3]uint8{37, 99, 235}), 0.95*amt)
 }
 
 func (s *l2Scene) l2DrawPopup(img *image.RGBA, p l2Projector, t float64, cam l2Camera, amt float64) {
@@ -1518,23 +1605,23 @@ func (s *l2Scene) l2DrawPopup(img *image.RGBA, p l2Projector, t float64, cam l2C
 			y0 := float64(li)*l2LineHeight + 0.48*l2LineHeight + (1-a)*18
 			x1 := x0 + float64(cols)*s.cw
 			y1 := y0 + float64(len(rows))*rh
-			l2FillQuad(img, p, x0-2, y0+4, x1+8, y1+10, [3]uint8{100, 116, 139}, 0.16*a)
-			l2FillQuad(img, p, x0-6, y0-6, x1+6, y1+6, [3]uint8{147, 197, 253}, 0.25*a)
-			l2FillQuad(img, p, x0, y0, x1, y1, [3]uint8{255, 255, 255}, 0.98*a)
-			l2FillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, [3]uint8{219, 234, 254}, 0.95*a)
+			l2FillQuad(img, p, x0-2, y0+4, x1+8, y1+10, s.l2UI([3]uint8{100, 116, 139}), 0.16*a)
+			l2FillQuad(img, p, x0-6, y0-6, x1+6, y1+6, s.l2UI([3]uint8{147, 197, 253}), 0.25*a)
+			l2FillQuad(img, p, x0, y0, x1, y1, s.l2UI([3]uint8{255, 255, 255}), 0.98*a)
+			l2FillQuad(img, p, x0+1, y0+1, x1-1, y0+rh-1, s.l2UI([3]uint8{219, 234, 254}), 0.95*a)
 			for i, r := range rows {
 				ry := y0 + float64(i)*rh
-				iconCol := [3]uint8{147, 51, 234}
-				textCol := [3]uint8{31, 41, 55}
+				iconCol := s.l2UI([3]uint8{147, 51, 234})
+				textCol := s.l2UI([3]uint8{31, 41, 55})
 				kind := "fn"
 				if i > 0 {
-					iconCol = [3]uint8{168, 85, 247}
-					textCol = [3]uint8{71, 85, 105}
+					iconCol = s.l2UI([3]uint8{168, 85, 247})
+					textCol = s.l2UI([3]uint8{71, 85, 105})
 					kind = "method"
 				}
 				l2FillQuad(img, p, x0+0.5*s.cw, ry+0.22*rh, x0+1.3*s.cw, ry+0.78*rh, iconCol, 0.95*a)
 				s.l2DrawDocText(img, p, r, x0+2.0*s.cw, ry+0.7*rh, textCol, a, s.l2Faces.code, 0.82)
-				s.l2DrawDocText(img, p, kind, x1-6.2*s.cw, ry+0.7*rh, [3]uint8{100, 116, 139}, a*0.8, s.l2Faces.code, 0.6)
+				s.l2DrawDocText(img, p, kind, x1-6.2*s.cw, ry+0.7*rh, s.l2UI([3]uint8{100, 116, 139}), a*0.8, s.l2Faces.code, 0.6)
 			}
 		}
 	}
@@ -1558,13 +1645,13 @@ func (s *l2Scene) l2DrawCaret(img *image.RGBA, p l2Projector, t float64, cam l2C
 		a   float64
 		col [3]uint8
 	}{
-		{26, 0.05, [3]uint8{147, 197, 253}},
-		{14, 0.1, [3]uint8{96, 165, 250}},
-		{7, 0.18, [3]uint8{59, 130, 246}},
+		{26, 0.05, s.l2UI([3]uint8{147, 197, 253})},
+		{14, 0.1, s.l2UI([3]uint8{96, 165, 250})},
+		{7, 0.18, s.l2UI([3]uint8{59, 130, 246})},
 	} {
 		l2FillQuad(img, p, x-g.w/2+1.6, yb-0.98*l2FontSize, x+g.w/2+1.6, yb+0.27*l2FontSize, g.col, g.a*on*amt*(0.8+0.5*hot))
 	}
-	l2FillQuad(img, p, x, yb-0.98*l2FontSize, x+3.4, yb+0.27*l2FontSize, [3]uint8{37, 99, 235}, 0.98*on*amt)
+	l2FillQuad(img, p, x, yb-0.98*l2FontSize, x+3.4, yb+0.27*l2FontSize, s.l2UI([3]uint8{37, 99, 235}), 0.98*on*amt)
 }
 
 func l2FillRect(img *image.RGBA, x0, y0, x1, y1 float64, col [3]uint8, alpha float64) {
@@ -1633,11 +1720,11 @@ func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64) {
 	x0 := 8 - (1-ease)*(width+26)
 	x1 := x0 + width
 	y0, y1 := 8.0, float64(l2VidH)-52
-	l2RoundRect(img, x0+5, y0+7, x1+5, y1+7, 14, [3]uint8{100, 116, 139}, 0.16*vis)
-	l2RoundRect(img, x0, y0, x1, y1, 14, [3]uint8{243, 244, 246}, 0.97*vis)
-	l2FillRect(img, x1-1.5, y0+14, x1, y1-14, [3]uint8{203, 213, 225}, 0.8*vis)
-	s.l2DrawScreenText(img, "EXPLORER", x0+20, y0+40, [3]uint8{100, 116, 139}, vis, s.l2Faces.tiny)
-	s.l2DrawScreenText(img, "···", x1-46, y0+40, [3]uint8{148, 163, 184}, vis, s.l2Faces.smallBold)
+	l2RoundRect(img, x0+5, y0+7, x1+5, y1+7, 14, s.l2UI([3]uint8{100, 116, 139}), 0.16*vis)
+	l2RoundRect(img, x0, y0, x1, y1, 14, s.l2UI([3]uint8{243, 244, 246}), 0.97*vis)
+	l2FillRect(img, x1-1.5, y0+14, x1, y1-14, s.l2UI([3]uint8{203, 213, 225}), 0.8*vis)
+	s.l2DrawScreenText(img, "EXPLORER", x0+20, y0+40, s.l2UI([3]uint8{100, 116, 139}), vis, s.l2Faces.tiny)
+	s.l2DrawScreenText(img, "···", x1-46, y0+40, s.l2UI([3]uint8{148, 163, 184}), vis, s.l2Faces.smallBold)
 	type row struct {
 		indent float64
 		kind   string
@@ -1668,51 +1755,51 @@ func (s *l2Scene) l2DrawSidebar(img *image.RGBA, t float64) {
 		slide := (1 - rowIn) * 20
 		rx := x0 + 16 + r.indent*20 + slide
 		if r.active {
-			l2RoundRect(img, x0+8, ry-24, x1-8, ry+9, 7, [3]uint8{219, 234, 254}, 0.95*a)
-			l2FillRect(img, x0+8, ry-24, x0+11.5, ry+9, [3]uint8{37, 99, 235}, 0.95*a)
+			l2RoundRect(img, x0+8, ry-24, x1-8, ry+9, 7, s.l2UI([3]uint8{219, 234, 254}), 0.95*a)
+			l2FillRect(img, x0+8, ry-24, x0+11.5, ry+9, s.l2UI([3]uint8{37, 99, 235}), 0.95*a)
 		}
 		if r.kind == "folder" {
 			chev := ">"
 			if r.open {
 				chev = "v"
 			}
-			s.l2DrawScreenText(img, chev, rx, ry, [3]uint8{100, 116, 139}, a, s.l2Faces.tiny)
-			l2RoundRect(img, rx+15, ry-16, rx+37, ry-1, 3, [3]uint8{245, 197, 66}, 0.95*a)
-			l2FillRect(img, rx+15, ry-19, rx+27, ry-14, [3]uint8{245, 197, 66}, 0.95*a)
-			s.l2DrawScreenText(img, r.label, rx+45, ry, [3]uint8{51, 65, 85}, a, s.l2Faces.smallBold)
+			s.l2DrawScreenText(img, chev, rx, ry, s.l2UI([3]uint8{100, 116, 139}), a, s.l2Faces.tiny)
+			l2RoundRect(img, rx+15, ry-16, rx+37, ry-1, 3, s.l2UI([3]uint8{245, 197, 66}), 0.95*a)
+			l2FillRect(img, rx+15, ry-19, rx+27, ry-14, s.l2UI([3]uint8{245, 197, 66}), 0.95*a)
+			s.l2DrawScreenText(img, r.label, rx+45, ry, s.l2UI([3]uint8{51, 65, 85}), a, s.l2Faces.smallBold)
 		} else {
 			badge := "RS"
-			bcol := [3]uint8{185, 92, 48}
+			bcol := s.l2UI([3]uint8{185, 92, 48})
 			if strings.HasSuffix(r.label, ".toml") {
 				badge = "T"
-				bcol = [3]uint8{100, 116, 139}
+				bcol = s.l2UI([3]uint8{100, 116, 139})
 			} else if strings.HasSuffix(r.label, ".md") {
 				badge = "M"
-				bcol = [3]uint8{37, 99, 235}
+				bcol = s.l2UI([3]uint8{37, 99, 235})
 			} else if strings.HasPrefix(r.label, ".") {
 				badge = "G"
-				bcol = [3]uint8{71, 85, 105}
+				bcol = s.l2UI([3]uint8{71, 85, 105})
 			}
 			l2RoundRect(img, rx+15, ry-17, rx+38, ry, 3, bcol, 0.95*a)
 			s.l2DrawScreenText(img, badge, rx+18, ry-3, [3]uint8{255, 255, 255}, a, s.l2Faces.tiny)
-			tcol := [3]uint8{71, 85, 105}
+			tcol := s.l2UI([3]uint8{71, 85, 105})
 			face := s.l2Faces.small
 			if r.active {
-				tcol = [3]uint8{30, 58, 138}
+				tcol = s.l2UI([3]uint8{30, 58, 138})
 				face = s.l2Faces.smallBold
 			}
 			s.l2DrawScreenText(img, r.label, rx+46, ry, tcol, a, face)
 			if r.active {
-				l2RoundRect(img, x1-26, ry-12, x1-18, ry-4, 4, [3]uint8{37, 99, 235}, a)
+				l2RoundRect(img, x1-26, ry-12, x1-18, ry-4, 4, s.l2UI([3]uint8{37, 99, 235}), a)
 			}
 		}
 		ry += 37
 	}
 	oy := ry + 26
-	l2FillRect(img, x0+16, oy-28, x1-16, oy-27, [3]uint8{203, 213, 225}, 0.7*vis)
-	s.l2DrawScreenText(img, "OUTLINE", x0+20, oy, [3]uint8{100, 116, 139}, vis, s.l2Faces.tiny)
-	l2RoundRect(img, x0+22, oy+14, x0+30, oy+22, 4, [3]uint8{147, 51, 234}, 0.9*vis)
-	s.l2DrawScreenText(img, l2TruncRunes(s.fnName, 20), x0+40, oy+28, [3]uint8{37, 99, 235}, vis, s.l2Faces.small)
+	l2FillRect(img, x0+16, oy-28, x1-16, oy-27, s.l2UI([3]uint8{203, 213, 225}), 0.7*vis)
+	s.l2DrawScreenText(img, "OUTLINE", x0+20, oy, s.l2UI([3]uint8{100, 116, 139}), vis, s.l2Faces.tiny)
+	l2RoundRect(img, x0+22, oy+14, x0+30, oy+22, 4, s.l2UI([3]uint8{147, 51, 234}), 0.9*vis)
+	s.l2DrawScreenText(img, l2TruncRunes(s.fnName, 20), x0+40, oy+28, s.l2UI([3]uint8{37, 99, 235}), vis, s.l2Faces.small)
 }
 
 func (s *l2Scene) l2DrawStatusBar(img *image.RGBA, t float64, cam l2Camera) {
@@ -1723,8 +1810,8 @@ func (s *l2Scene) l2DrawStatusBar(img *image.RGBA, t float64, cam l2Camera) {
 	h := 36.0
 	y1 := float64(l2VidH) - 8
 	y0 := y1 - h*a
-	l2RoundRect(img, 8, y0, l2VidW-8, y1, 10, [3]uint8{0, 122, 204}, 0.97*a)
-	l2FillRect(img, 8, y0, l2VidW-8, y0+1.5, [3]uint8{125, 211, 252}, 0.5*a)
+	l2RoundRect(img, 8, y0, l2VidW-8, y1, 10, s.l2UI([3]uint8{0, 122, 204}), 0.97*a)
+	l2FillRect(img, 8, y0, l2VidW-8, y0+1.5, s.l2UI([3]uint8{125, 211, 252}), 0.5*a)
 	by := y1 - 11
 	white := [3]uint8{255, 255, 255}
 	l2RoundRect(img, 24, by-14, 31, by-7, 3.5, white, 0.95*a)
@@ -1733,11 +1820,11 @@ func (s *l2Scene) l2DrawStatusBar(img *image.RGBA, t float64, cam l2Camera) {
 	l2FillRect(img, 26.5, by-10, 28.5, by-2, white, 0.9*a)
 	l2FillRect(img, 28, by-11.5, 40, by-9.5, white, 0.9*a)
 	s.l2DrawScreenText(img, "main", 54, by, white, a, s.l2Faces.small)
-	l2RoundRect(img, 112, by-15, 128, by+1, 8, [3]uint8{239, 68, 68}, 0.95*a)
+	l2RoundRect(img, 112, by-15, 128, by+1, 8, s.l2UI([3]uint8{239, 68, 68}), 0.95*a)
 	s.l2DrawScreenText(img, "x", 116.5, by-1, white, a, s.l2Faces.tiny)
 	s.l2DrawScreenText(img, "0", 133, by, white, a, s.l2Faces.small)
-	l2FillRect(img, 158, by-2, 174, by+1, [3]uint8{250, 204, 21}, 0.95*a)
-	l2FillRect(img, 164, by-15, 168, by-2, [3]uint8{250, 204, 21}, 0.95*a)
+	l2FillRect(img, 158, by-2, 174, by+1, s.l2UI([3]uint8{250, 204, 21}), 0.95*a)
+	l2FillRect(img, 164, by-15, 168, by-2, s.l2UI([3]uint8{250, 204, 21}), 0.95*a)
 	s.l2DrawScreenText(img, "0", 179, by, white, a, s.l2Faces.small)
 	col := cam.caretCol + 1
 	if cam.caretLine >= 0 && cam.caretLine < len(s.doc) {
@@ -1745,7 +1832,7 @@ func (s *l2Scene) l2DrawStatusBar(img *image.RGBA, t float64, cam l2Camera) {
 	}
 	right := fmt.Sprintf("Ln %d, Col %d    UTF-8    Rust", cam.caretLine+1, col)
 	rw := float64(font.MeasureString(s.l2Faces.small, right).Ceil())
-	l2RoundRect(img, l2VidW-40-rw, by-13, l2VidW-32-rw, by-5, 4, [3]uint8{74, 222, 128}, a)
+	l2RoundRect(img, l2VidW-40-rw, by-13, l2VidW-32-rw, by-5, 4, s.l2UI([3]uint8{74, 222, 128}), a)
 	s.l2DrawScreenText(img, right, l2VidW-24-rw, by, white, a, s.l2Faces.small)
 }
 
@@ -1771,9 +1858,9 @@ func (s *l2Scene) l2DrawWindowFrame(img *image.RGBA, t float64) {
 			}
 			fx, fy := float64(x)+0.5, float64(y)+0.5
 			if !l2InsideWindow(fx, fy) {
-				l2BlendPixel(img, x, y, [3]uint8{226, 232, 240}, a)
+				l2BlendPixel(img, x, y, s.l2UI([3]uint8{226, 232, 240}), a)
 			} else if !l2InsideWindow(fx-2, fy) || !l2InsideWindow(fx+2, fy) || !l2InsideWindow(fx, fy-2) || !l2InsideWindow(fx, fy+2) {
-				l2BlendPixel(img, x, y, [3]uint8{203, 213, 225}, 0.85*a)
+				l2BlendPixel(img, x, y, s.l2UI([3]uint8{203, 213, 225}), 0.85*a)
 			}
 		}
 	}
@@ -2009,7 +2096,7 @@ func l2DownloadLyricAudio(query string, duration float64, audioFile string) bool
 	return l2TryLyricAudio("scsearch1:"+query, audioFile)
 }
 
-func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration float64) ([]byte, error) {
+func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration float64, opts l2Options) ([]byte, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no lyrics")
 	}
@@ -2025,7 +2112,7 @@ func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration 
 	}
 	dur := end - start
 	seed := l2HashSeed(title + "|" + query)
-	sc, err := l2NewScene(title, lines, start, dur, seed)
+	sc, err := l2NewScene(title, lines, start, dur, seed, opts.dark)
 	if err != nil {
 		return nil, err
 	}
@@ -2033,14 +2120,14 @@ func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration 
 	hasAudio := l2DownloadLyricAudio(query, duration, audioFile)
 	outFile := filepath.Join(tmp, "video.mp4")
 	args := []string{"-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
-		"-s", fmt.Sprintf("%dx%d", l2VidW, l2VidH), "-r", strconv.Itoa(l2VidFPS), "-i", "pipe:0"}
+		"-s", fmt.Sprintf("%dx%d", l2VidW, l2VidH), "-r", strconv.Itoa(opts.fps), "-i", "pipe:0"}
 	if hasAudio {
 		args = append(args, "-ss", strconv.FormatFloat(start, 'f', 2, 64),
 			"-t", strconv.FormatFloat(dur, 'f', 2, 64), "-i", audioFile,
 			"-map", "0:v:0", "-map", "1:a:0")
 	}
-	args = append(args, "-vf", "fps=60,scale=1080:1920:flags=lanczos,format=yuv420p", "-c:v", "libx264",
-		"-preset", "ultrafast", "-crf", "18", "-profile:v", "high", "-g", "60")
+	args = append(args, "-vf", fmt.Sprintf("fps=%d,scale=1080:1920:flags=lanczos,format=yuv420p", opts.fps), "-c:v", "libx264",
+		"-preset", "ultrafast", "-crf", "18", "-profile:v", "high", "-g", strconv.Itoa(opts.fps))
 	if hasAudio {
 		args = append(args, "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
 			"-af", fmt.Sprintf("afade=t=in:st=0:d=0.25,afade=t=out:st=%.2f:d=0.6,apad", math.Max(0, dur-0.6)),
@@ -2057,10 +2144,10 @@ func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration 
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
-	frames := int(math.Round(dur * l2VidFPS))
+	frames := int(math.Round(dur * float64(opts.fps)))
 	cams := make([]l2Camera, frames)
 	for f := 0; f < frames; f++ {
-		cams[f] = sc.l2StepCam(float64(f)/l2VidFPS, 1.0/l2VidFPS)
+		cams[f] = sc.l2StepCam(float64(f)/float64(opts.fps), 1.0/float64(opts.fps))
 	}
 	workers := runtime.NumCPU()
 	if workers > 4 {
@@ -2112,7 +2199,7 @@ writeLoop:
 			wg.Add(1)
 			go func(w int) {
 				defer wg.Done()
-				rendered[w] = workerScenes[w].l2RenderFrame(float64(base+w)/l2VidFPS, cams[base+w])
+				rendered[w] = workerScenes[w].l2RenderFrame(float64(base+w)/float64(opts.fps), cams[base+w])
 			}(w)
 		}
 		wg.Wait()
