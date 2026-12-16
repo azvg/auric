@@ -618,7 +618,6 @@ func EN() *Strings {
 		TTTGameTie:             "---Game Tie ⏹---",
 		LyricVideoUsage:        "Usage: .lyricvideo <song name>",
 		Lyric2Usage:            "Usage: .lyric2 <song name> [hitam|putih] [60fps|120fps]",
-		Lyric3Usage:            "Usage: .lyric3 <song name> [00:00-00:30]",
 		LyricVideoMaking:       "Making lyric video...",
 		LyricVideoNotFound:     "Lyrics not found for: %s",
 		LyricVideoFailed:       "Video failed: %s",

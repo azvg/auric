@@ -661,7 +661,6 @@ type Strings struct {
 	TTTGameTie             string
 	LyricVideoUsage        string
 	Lyric2Usage            string
-	Lyric3Usage            string
 	LyricVideoMaking       string
 	LyricVideoNotFound     string
 	LyricVideoFailed       string

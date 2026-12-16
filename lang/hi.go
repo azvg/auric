@@ -617,7 +617,6 @@ func HI() *Strings {
 		TTTGameTie:             "---बराबरी ⏹---",
 		LyricVideoUsage:        "Usage: .lyricvideo <song name>",
 		Lyric2Usage:            "Usage: .lyric2 <song name> [hitam|putih] [60fps|120fps]",
-		Lyric3Usage:            "Usage: .lyric3 <song name> [00:00-00:30]",
 		LyricVideoMaking:       "Lyric video ban raha hai...",
 		LyricVideoNotFound:     "Lyrics nahi mile: %s",
 		LyricVideoFailed:       "Video fail: %s",
