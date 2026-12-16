@@ -2173,7 +2173,19 @@ func l2RenderLyricVideo(title string, lines []lyricLine, query string, duration 
 		if err != nil {
 			return nil, err
 		}
-		clone.l2Faces = l2Faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud}
+		small, err := l2LoadFace(goregular.TTF, 19)
+		if err != nil {
+			return nil, err
+		}
+		smallBold, err := l2LoadFace(gobold.TTF, 19)
+		if err != nil {
+			return nil, err
+		}
+		tiny, err := l2LoadFace(gobold.TTF, 13)
+		if err != nil {
+			return nil, err
+		}
+		clone.l2Faces = l2Faces{code: code, codeItalic: codeItalic, ui: ui, uiBold: uiBold, hud: hud, small: small, smallBold: smallBold, tiny: tiny}
 		workerScenes[w] = &clone
 	}
 	rendered := make([]*image.RGBA, workers)
