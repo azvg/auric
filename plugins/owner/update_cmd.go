@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
@@ -43,6 +44,27 @@ func updateBar(pct int) string {
 	}
 	fmt.Fprintf(&sb, "  %d%%", pct)
 	return sb.String()
+}
+
+func FinishPendingUpdate(client *whatsmeow.Client) {
+	pending := core.GetBotSetting("update_msg")
+	if pending == "" {
+		return
+	}
+	core.SetBotSetting("update_msg", "")
+	chat, msgID, ok := strings.Cut(pending, "|")
+	if !ok {
+		return
+	}
+	chatJID, err := types.ParseJID(chat)
+	if err != nil {
+		return
+	}
+	text := core.T().UpdateDone + "\n" + updateBar(100)
+	edit := client.BuildEdit(chatJID, types.MessageID(msgID), &waProto.Message{Conversation: proto.String(text)})
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	client.SendMessage(ctx, chatJID, edit)
 }
 
 func editUpdate(ctx *core.Context, chatJID types.JID, msgID, label string, pct int) {
@@ -381,6 +403,7 @@ func herokuUpdate(ctx *core.Context) error {
 		return nil
 	}
 	core.SetBotSetting("update_commit", latest)
+	core.SetBotSetting("update_msg", chatJID.String()+"|"+string(msgID))
 	editUpdate(ctx, chatJID, msgID, core.T().UpdatePullDone, 45)
 	editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, 50)
 
@@ -405,6 +428,7 @@ func herokuUpdate(ctx *core.Context) error {
 
 	if build.Status != "succeeded" {
 		core.SetBotSetting("update_commit", stored)
+		core.SetBotSetting("update_msg", "")
 		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdateBuildFailed, build.Status), pct)
 		return nil
 	}

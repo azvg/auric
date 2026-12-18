@@ -448,6 +448,7 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 		core.SetAutoReadEnabled(true)
 	}
 
+	owner.FinishPendingUpdate(client)
 	go sendStartMessage(client, OwnerPhone)
 	printSessionSummary(OwnerPhone, dialect, dbAddr)
 }
