@@ -623,5 +623,7 @@ func TR() *Strings {
 		OnlyUsage:              "Kullanım: bir üyeye yanıt verin veya ondan bahsedin, sonra .only <metin>",
 		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",
 		OnlyFailed:             "Özel mesaj başarısız: %s",
+		SongUsage:              "Kullanım: .song <şarkı adı>",
+		SongFailed:             "Şarkı başarısız",
 	}
 }
