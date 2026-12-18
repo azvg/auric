@@ -620,5 +620,8 @@ func SW() *Strings {
 		LyricVideoMaking:       "Inatengeneza video ya maneno...",
 		LyricVideoNotFound:     "Maneno hayakupatikana kwa: %s",
 		LyricVideoFailed:       "Video imeshindwa: %s",
+		OnlyUsage:              "Matumizi: mjibu mwanachama au mtaje, kisha .only <maandishi>",
+		OnlyDefault:            "Matokeo yaliyozalishwa yanaonekana kwa mtumaji pekee",
+		OnlyFailed:             "Ujumbe wa pekee umeshindwa: %s",
 	}
 }

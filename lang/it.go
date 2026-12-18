@@ -620,5 +620,8 @@ func IT() *Strings {
 		LyricVideoMaking:       "Creazione video testi...",
 		LyricVideoNotFound:     "Testo non trovato per: %s",
 		LyricVideoFailed:       "Video fallito: %s",
+		OnlyUsage:              "Uso: rispondi a un membro o menzionalo, poi .only <testo>",
+		OnlyDefault:            "I risultati generati sono visibili solo al mittente",
+		OnlyFailed:             "Messaggio privato non riuscito: %s",
 	}
 }

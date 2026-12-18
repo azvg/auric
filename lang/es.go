@@ -620,5 +620,8 @@ func ES() *Strings {
 		LyricVideoMaking:       "Creando video de letra...",
 		LyricVideoNotFound:     "Letra no encontrada para: %s",
 		LyricVideoFailed:       "Video falló: %s",
+		OnlyUsage:              "Uso: responde a un miembro o menciónalo y luego .only <texto>",
+		OnlyDefault:            "Los resultados generados solo son visibles para el remitente",
+		OnlyFailed:             "El mensaje privado falló: %s",
 	}
 }

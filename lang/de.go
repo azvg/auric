@@ -620,5 +620,8 @@ func DE() *Strings {
 		LyricVideoMaking:       "Lyric-Video wird erstellt...",
 		LyricVideoNotFound:     "Keine Lyrics gefunden für: %s",
 		LyricVideoFailed:       "Video fehlgeschlagen: %s",
+		OnlyUsage:              "Verwendung: Auf ein Mitglied antworten oder es erwähnen, dann .only <Text>",
+		OnlyDefault:            "Generierte Ergebnisse sind nur für den Absender sichtbar",
+		OnlyFailed:             "Nur-Nachricht fehlgeschlagen: %s",
 	}
 }

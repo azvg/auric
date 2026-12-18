@@ -620,5 +620,8 @@ func HI() *Strings {
 		LyricVideoMaking:       "Lyric video ban raha hai...",
 		LyricVideoNotFound:     "Lyrics nahi mile: %s",
 		LyricVideoFailed:       "Video fail: %s",
+		OnlyUsage:              "उपयोग: किसी सदस्य को जवाब दें या मेंशन करें, फिर .only <टेक्स्ट>",
+		OnlyDefault:            "जनरेट किए गए परिणाम केवल भेजने वाले को दिखाई देते हैं",
+		OnlyFailed:             "केवल-संदेश विफल: %s",
 	}
 }

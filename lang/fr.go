@@ -620,5 +620,8 @@ func FR() *Strings {
 		LyricVideoMaking:       "Création de la vidéo...",
 		LyricVideoNotFound:     "Paroles introuvables pour : %s",
 		LyricVideoFailed:       "Vidéo échouée : %s",
+		OnlyUsage:              "Utilisation : répondez à un membre ou mentionnez-le, puis .only <texte>",
+		OnlyDefault:            "Les résultats générés ne sont visibles que par l'expéditeur",
+		OnlyFailed:             "Échec du message privé : %s",
 	}
 }

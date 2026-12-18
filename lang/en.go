@@ -621,5 +621,8 @@ func EN() *Strings {
 		LyricVideoMaking:       "Making lyric video...",
 		LyricVideoNotFound:     "Lyrics not found for: %s",
 		LyricVideoFailed:       "Video failed: %s",
+		OnlyUsage:              "Usage: reply to a member or mention them, then .only <text>",
+		OnlyDefault:            "Generated results are only visible to the sender",
+		OnlyFailed:             "Only message failed: %s",
 	}
 }

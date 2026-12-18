@@ -620,5 +620,8 @@ func TR() *Strings {
 		LyricVideoMaking:       "Şarkı sözü videosu yapılıyor...",
 		LyricVideoNotFound:     "Şarkı sözü bulunamadı: %s",
 		LyricVideoFailed:       "Video başarısız: %s",
+		OnlyUsage:              "Kullanım: bir üyeye yanıt verin veya ondan bahsedin, sonra .only <metin>",
+		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",
+		OnlyFailed:             "Özel mesaj başarısız: %s",
 	}
 }

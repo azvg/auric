@@ -664,4 +664,7 @@ type Strings struct {
 	LyricVideoMaking       string
 	LyricVideoNotFound     string
 	LyricVideoFailed       string
+	OnlyUsage              string
+	OnlyDefault            string
+	OnlyFailed             string
 }
