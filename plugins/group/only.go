@@ -38,7 +38,7 @@ func init() {
 			if text == "" {
 				text = core.T().OnlyDefault
 			}
-			if err := sendOnlyTo(ctx.Client, ctx.Event.Info.Chat, target, text); err != nil {
+			if err := sendOnlyTo(ctx.Client, ctx.Event.Info.Chat, target, &waProto.Message{Conversation: proto.String(text)}, "text"); err != nil {
 				ctx.Reply(fmt.Sprintf(core.T().OnlyFailed, err.Error()))
 			}
 			return nil
@@ -46,7 +46,7 @@ func init() {
 	})
 }
 
-func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, text string) error {
+func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, msg *waProto.Message, msgType string) error {
 	ctx := context.Background()
 	devices, err := client.GetUserDevices(ctx, []types.JID{target})
 	if err != nil {
@@ -55,7 +55,7 @@ func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, text string) 
 	if len(devices) == 0 {
 		return fmt.Errorf("no devices for %s", target)
 	}
-	plaintext, err := proto.Marshal(&waProto.Message{Conversation: proto.String(text)})
+	plaintext, err := proto.Marshal(msg)
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, text string) 
 		attrs := waBinary.Attrs{
 			"id":            id,
 			"to":            group,
-			"type":          "text",
+			"type":          msgType,
 			"participant":   device,
 			"device_fanout": false,
 			"t":             time.Now().Unix(),

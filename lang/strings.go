@@ -665,6 +665,10 @@ type Strings struct {
 	LyricVideoNotFound     string
 	LyricVideoFailed       string
 	OnlyUsage              string
+	SprRunning             string
+	SprDone                string
+	SprFailed              string
+	SprDefault             string
 	OnlyDefault            string
 	OnlyFailed             string
 	SongUsage              string
