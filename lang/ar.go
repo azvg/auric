@@ -623,5 +623,7 @@ func AR() *Strings {
 		OnlyUsage:              "الاستخدام: رد على عضو أو اذكره ثم .only <نص>",
 		OnlyDefault:            "النتائج المولدة مرئية للمرسل فقط",
 		OnlyFailed:             "فشل إرسال الرسالة الخاصة: %s",
+		SongUsage:              "الاستخدام: .song <اسم الأغنية>",
+		SongFailed:             "فشلت الأغنية",
 	}
 }

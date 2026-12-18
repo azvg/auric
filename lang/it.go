@@ -623,5 +623,7 @@ func IT() *Strings {
 		OnlyUsage:              "Uso: rispondi a un membro o menzionalo, poi .only <testo>",
 		OnlyDefault:            "I risultati generati sono visibili solo al mittente",
 		OnlyFailed:             "Messaggio privato non riuscito: %s",
+		SongUsage:              "Uso: .song <nome della canzone>",
+		SongFailed:             "Canzone non riuscita",
 	}
 }

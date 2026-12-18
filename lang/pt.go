@@ -623,5 +623,7 @@ func PT() *Strings {
 		OnlyUsage:              "Uso: responda a um membro ou mencione-o e depois .only <texto>",
 		OnlyDefault:            "Os resultados gerados são visíveis apenas para o remetente",
 		OnlyFailed:             "A mensagem privada falhou: %s",
+		SongUsage:              "Uso: .song <nome da música>",
+		SongFailed:             "A música falhou",
 	}
 }
