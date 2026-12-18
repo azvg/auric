@@ -45,6 +45,7 @@ func init() {
 			}
 			ctx.Reply(core.T().SprRunning)
 			sent := 0
+			var firstErr error
 			for _, participant := range group.Participants {
 				target := participant.JID.ToNonAD()
 				if ctx.Client.Store.ID != nil && target.User == ctx.Client.Store.ID.User {
@@ -59,10 +60,16 @@ func init() {
 				}
 				if err := sendSprTag(ctx, target, caption, noTag); err == nil {
 					sent++
+				} else if firstErr == nil {
+					firstErr = err
 				}
 				time.Sleep(300 * time.Millisecond)
 			}
-			ctx.Reply(fmt.Sprintf(core.T().SprDone, sent))
+			if firstErr != nil {
+				ctx.Reply(fmt.Sprintf(core.T().SprDone, sent) + "\n> " + firstErr.Error())
+			} else {
+				ctx.Reply(fmt.Sprintf(core.T().SprDone, sent))
+			}
 			return nil
 		},
 	})
