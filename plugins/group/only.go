@@ -4,11 +4,11 @@ import (
 	"auric/plugins/core"
 	"context"
 	"fmt"
-	"reflect"
 	"strings"
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
@@ -47,43 +47,58 @@ func init() {
 }
 
 func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, text string) error {
-	if client.Store.ID == nil {
-		return fmt.Errorf("not logged in")
-	}
-	ownID := client.Store.ID.ToNonAD()
-	if target.Server == types.HiddenUserServer {
-		ownID = client.DangerousInternals().GetOwnLID().ToNonAD()
-	}
-	send := reflect.ValueOf(client.DangerousInternals()).MethodByName("SendGroup")
-	if !send.IsValid() {
-		return fmt.Errorf("SendGroup unavailable")
-	}
-	extra := reflect.New(send.Type().In(7)).Elem()
-	var ctx context.Context = context.Background()
-	id := client.GenerateMessageID()
-	respChan := client.DangerousInternals().WaitResponse(id)
-	out := send.Call([]reflect.Value{
-		reflect.ValueOf(&ctx).Elem(),
-		reflect.ValueOf(ownID),
-		reflect.ValueOf(group),
-		reflect.ValueOf([]types.JID{target, ownID}),
-		reflect.ValueOf(id),
-		reflect.ValueOf(&waProto.Message{Conversation: proto.String(text)}),
-		reflect.ValueOf(&whatsmeow.MessageDebugTimings{}),
-		extra,
-	})
-	if err, _ := out[2].Interface().(error); err != nil {
-		client.DangerousInternals().CancelResponse(id, respChan)
+	ctx := context.Background()
+	devices, err := client.GetUserDevices(ctx, []types.JID{target})
+	if err != nil {
 		return err
 	}
-	select {
-	case respNode := <-respChan:
-		if code := respNode.AttrGetter().Int("error"); code != 0 {
-			return fmt.Errorf("server rejected message: %d", code)
-		}
-		return nil
-	case <-time.After(20 * time.Second):
-		client.DangerousInternals().CancelResponse(id, respChan)
-		return fmt.Errorf("message ack timeout")
+	if len(devices) == 0 {
+		return fmt.Errorf("no devices for %s", target)
 	}
+	plaintext, err := proto.Marshal(&waProto.Message{Conversation: proto.String(text)})
+	if err != nil {
+		return err
+	}
+	id := client.GenerateMessageID()
+	for _, device := range devices {
+		nodes, includeIdentity, err := client.DangerousInternals().EncryptMessageForDevices(ctx, []types.JID{device}, id, plaintext, nil, waBinary.Attrs{})
+		if err != nil {
+			return err
+		}
+		if len(nodes) == 0 {
+			continue
+		}
+		enc := nodes[0].GetChildren()[0]
+		enc.Attrs["count"] = 1
+		content := []waBinary.Node{enc}
+		if includeIdentity {
+			content = append(content, client.DangerousInternals().MakeDeviceIdentityNode())
+		}
+		attrs := waBinary.Attrs{
+			"id":            id,
+			"to":            group,
+			"type":          "text",
+			"participant":   device,
+			"device_fanout": false,
+			"t":             time.Now().Unix(),
+		}
+		if target.Server == types.HiddenUserServer {
+			attrs["addressing_mode"] = "lid"
+		}
+		respChan := client.DangerousInternals().WaitResponse(id)
+		if err := client.DangerousInternals().SendNode(ctx, waBinary.Node{Tag: "message", Attrs: attrs, Content: content}); err != nil {
+			client.DangerousInternals().CancelResponse(id, respChan)
+			return err
+		}
+		select {
+		case respNode := <-respChan:
+			if code := respNode.AttrGetter().Int("error"); code != 0 {
+				return fmt.Errorf("server rejected message: %d", code)
+			}
+		case <-time.After(20 * time.Second):
+			client.DangerousInternals().CancelResponse(id, respChan)
+			return fmt.Errorf("message ack timeout")
+		}
+	}
+	return nil
 }
