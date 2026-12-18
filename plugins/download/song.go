@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/binary"
 	waAICommon "go.mau.fi/whatsmeow/proto/waAICommon"
 	waAICommonDeprecated "go.mau.fi/whatsmeow/proto/waAICommonDeprecated"
 	waCommon "go.mau.fi/whatsmeow/proto/waCommon"
@@ -228,7 +229,8 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 	rand.Read(secret)
 	return &waProto.Message{
 		MessageContextInfo: &waProto.MessageContextInfo{
-			MessageSecret: secret,
+			DeviceListMetadataVersion: proto.Int32(2),
+			MessageSecret:             secret,
 			BotMetadata: &waAICommon.BotMetadata{
 				MessageDisclaimerText: proto.String("AI"),
 				BotResponseID:         proto.String(strconv.FormatInt(now.UnixMilli(), 10)),
@@ -350,6 +352,10 @@ func songCmd(ctx *core.Context) error {
 		To:     ctx.Event.Info.Chat,
 		Msg:    songMessage(ctx, meta, resources),
 		ID:     ctx.Client.GenerateMessageID(),
+		Nodes: []binary.Node{{
+			Tag:   "bot",
+			Attrs: binary.Attrs{"biz_bot": "1"},
+		}},
 	})
 	return nil
 }

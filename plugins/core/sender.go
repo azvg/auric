@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/binary"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
@@ -21,6 +22,7 @@ type SendTask struct {
 	To     types.JID
 	Msg    *waProto.Message
 	ID     types.MessageID
+	Nodes  []binary.Node
 }
 
 var sendQueue = make(chan SendTask, 512)
@@ -46,8 +48,9 @@ func sendWorker() {
 			task.To,
 			task.Msg,
 			whatsmeow.SendRequestExtra{
-				ID:      task.ID,
-				Timeout: SendTimeout,
+				ID:              task.ID,
+				Timeout:         SendTimeout,
+				AdditionalNodes: &task.Nodes,
 			},
 		)
 		if err != nil {
