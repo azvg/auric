@@ -52,7 +52,7 @@ func init() {
 func songSearch(target string) (songMeta, string, error) {
 	searches := []string{target}
 	if !strings.HasPrefix(target, "http") {
-		searches = []string{"ytsearch1:" + target, "scsearch1:" + target}
+		searches = []string{"ytsearch5:" + target, "scsearch5:" + target}
 	}
 	var lastErr error
 	for _, search := range searches {
@@ -64,14 +64,35 @@ func songSearch(target string) (songMeta, string, error) {
 			continue
 		}
 		var meta songMeta
-		if err := json.Unmarshal(out, &meta); err == nil && len(meta.Entries) > 0 {
-			meta = meta.Entries[0]
+		if err := json.Unmarshal(out, &meta); err != nil {
+			lastErr = err
+			continue
 		}
-		if err != nil || meta.Title == "" {
+		entries := meta.Entries
+		if len(entries) == 0 && meta.Title != "" {
+			entries = []songMeta{meta}
+		}
+		var best songMeta
+		for _, entry := range entries {
+			if entry.Title == "" {
+				continue
+			}
+			if entry.Duration >= 60 {
+				best = entry
+				break
+			}
+			if entry.Duration > best.Duration {
+				best = entry
+			}
+		}
+		if best.Title == "" {
 			lastErr = fmt.Errorf("no result")
 			continue
 		}
-		return meta, search, nil
+		if best.WebpageURL != "" {
+			return best, best.WebpageURL, nil
+		}
+		return best, search, nil
 	}
 	return songMeta{}, "", lastErr
 }
