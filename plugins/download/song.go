@@ -156,6 +156,16 @@ func songUUID() string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
+func songResponseID() string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, 12)
+	rand.Read(b)
+	for i := range b {
+		b[i] = chars[int(b[i])%len(chars)]
+	}
+	return string(b)
+}
+
 func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *waProto.Message {
 	duration := fmt.Sprintf("%d:%02d", int(meta.Duration)/60, int(meta.Duration)%60)
 	section := func(text string) map[string]any {
@@ -165,7 +175,7 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		}}
 	}
 	now := time.Now()
-	sections := []map[string]any{section(fmt.Sprintf("🎵 %s\n⏱️ %s\n👉 %s", meta.Title, duration, meta.WebpageURL))}
+	sections := []map[string]any{section(fmt.Sprintf("🎵 %s\n⏱️ %s\n🔗 %s", meta.Title, duration, meta.WebpageURL))}
 	displayHead := sections[0]["view_model"].(map[string]any)["primitive"].(map[string]any)["text"].(string)
 	var display []string
 	fileMetadata := map[string]any{}
@@ -194,20 +204,21 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		details = append(details, r.details())
 	}
 	sections = append(sections, section("Media in this message can be viewed in \u2068WhatsApp\u2069 on a device that supports it."))
+	msgUUID := songUUID()
 	envelope, _ := json.Marshal(map[string]any{
 		"envelope_version": 1,
 		"file_metadata":    fileMetadata,
 		"stream_event_row": map[string]any{
-			"display_text":               displayHead + "\n\n" + strings.Join(display[:len(display)-1], "\n") + "\n\n" + display[len(display)-1],
+			"display_text":               displayHead + "\n\n" + strings.Join(display, "\n\n"),
 			"display_text_ready":         true,
 			"display_text_updated_at_ms": now.UnixMilli(),
 			"event_name":                 "message.assistant",
 			"is_thread":                  true,
-			"message_id":                 "assistant-msg-" + songUUID(),
+			"message_id":                 "assistant-msg-" + msgUUID,
 			"occurred_at_ms":             now.UnixMilli(),
 			"parent_agent_id":            songUUID(),
 			"payload":                    map[string]any{},
-			"reply_to_message_id":        songUUID(),
+			"reply_to_message_id":        msgUUID,
 			"resources":                  []any{},
 			"role":                       "assistant",
 			"seq":                        1,
@@ -217,7 +228,7 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		},
 	})
 	data, _ := json.Marshal(map[string]any{
-		"response_id": songUUID()[:11],
+		"response_id": songResponseID(),
 		"sections":    sections,
 		"passthrough_payload": map[string]any{
 			"__typename":              "iEnzCommandTestAuthJobFetch",
@@ -227,10 +238,11 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 	})
 	secret := make([]byte, 32)
 	rand.Read(secret)
+	quotedSecret := make([]byte, 32)
+	rand.Read(quotedSecret)
 	return &waProto.Message{
 		MessageContextInfo: &waProto.MessageContextInfo{
-			DeviceListMetadataVersion: proto.Int32(2),
-			MessageSecret:             secret,
+			MessageSecret: secret,
 			BotMetadata: &waAICommon.BotMetadata{
 				MessageDisclaimerText: proto.String("AI"),
 				BotResponseID:         proto.String(strconv.FormatInt(now.UnixMilli(), 10)),
@@ -257,7 +269,7 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 						Participant: proto.String(ctx.Event.Info.Sender.String()),
 						QuotedMessage: &waProto.Message{
 							Conversation:       proto.String(core.ExtractText(ctx.Event)),
-							MessageContextInfo: &waProto.MessageContextInfo{MessageSecret: secret},
+							MessageContextInfo: &waProto.MessageContextInfo{MessageSecret: quotedSecret},
 						},
 						ForwardingScore: proto.Uint32(2),
 						IsForwarded:     proto.Bool(true),
