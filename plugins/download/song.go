@@ -120,7 +120,6 @@ type songResource struct {
 	filename    string
 	displayAlt  string
 	sectionText string
-	hint        bool
 	uploaded    whatsmeow.UploadResponse
 	mimetype    string
 	size        int
@@ -148,27 +147,6 @@ func (r songResource) details() *waAICommon.BotUnifiedResponseMutation_MediaDeta
 	}
 }
 
-func songVerification() *waAICommon.BotSignatureVerificationMetadata {
-	signature, _ := base64.StdEncoding.DecodeString("TklYRUwuTWVzc2FnZUJ1aWxkZXJWNC44LVZlcmlmaWNhdGlvblNpZ25hdHVyZS5NZXRhZGF0YSBh84VCMGDb0A==")
-	chain := []string{
-		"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",
-	}
-	var certs [][]byte
-	for _, c := range chain {
-		decoded, _ := base64.StdEncoding.DecodeString(c)
-		certs = append(certs, decoded)
-	}
-	return &waAICommon.BotSignatureVerificationMetadata{
-		Proofs: []*waAICommon.BotSignatureVerificationUseCaseProof{{
-			Version:          proto.Int32(1),
-			UseCase:          waAICommon.BotSignatureVerificationUseCaseProof_BotSignatureUseCase(1).Enum(),
-			Signature:        signature,
-			CertificateChain: certs,
-		}},
-	}
-}
-
 func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *waProto.Message {
 	duration := fmt.Sprintf("%d:%02d", int(meta.Duration)/60, int(meta.Duration)%60)
 	section := func(text string) map[string]any {
@@ -184,9 +162,6 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
 	for _, r := range resources {
 		sections = append(sections, section(r.sectionText))
-		if r.hint {
-			sections = append(sections, section("Media in this message can be viewed in \u2068WhatsApp\u2069 on a device that supports it."))
-		}
 		display = append(display, fmt.Sprintf("![%s](%s)", r.displayAlt, r.sandboxPath))
 		fileMetadata[r.sandboxPath] = map[string]any{
 			"content_hash": base64.StdEncoding.EncodeToString(r.uploaded.FileSHA256),
@@ -208,6 +183,7 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		}
 		details = append(details, r.details())
 	}
+	sections = append(sections, section("Media in this message can be viewed in \u2068WhatsApp\u2069 on a device that supports it."))
 	envelope, _ := json.Marshal(map[string]any{
 		"envelope_version": 1,
 		"file_metadata":    fileMetadata,
@@ -247,7 +223,6 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 			BotMetadata: &waAICommon.BotMetadata{
 				MessageDisclaimerText: proto.String("AI"),
 				BotResponseID:         proto.String(strconv.FormatInt(now.UnixMilli(), 10)),
-				VerificationMetadata:  songVerification(),
 				UnifiedResponseMutation: &waAICommon.BotUnifiedResponseMutation{
 					MediaDetailsMetadataList: details,
 				},
@@ -325,10 +300,15 @@ func songCmd(ctx *core.Context) error {
 			ctx.Reply(core.T().SongFailed)
 			return nil
 		}
-		filename := fmt.Sprintf("track-%d.mp3", stamp+int64(i))
+		filename := fmt.Sprintf("track-%d.mp3", stamp)
+		sandboxPath := "sandbox://workspace/your_files/jarvis/" + filename
+		if i == 1 {
+			filename = "podcast-track.mp3"
+			sandboxPath = fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d/%s", stamp, filename)
+		}
 		resources = append(resources, songResource{
 			kind: "audio", filename: filename, displayAlt: meta.Title,
-			sandboxPath: "sandbox://workspace/your_files/jarvis/" + filename,
+			sandboxPath: sandboxPath,
 			sectionText: "Audio: " + isolate(meta.Title),
 			uploaded:    uploaded, mimetype: "audio/mpeg", size: len(audio),
 		})
@@ -339,11 +319,18 @@ func songCmd(ctx *core.Context) error {
 			ctx.Reply(core.T().SongFailed)
 			return nil
 		}
-		filename := fmt.Sprintf("cover-%d.jpg", stamp+int64(i))
+		filename := "cover.jpg"
+		alt := "Custom Cover"
+		sandboxPath := fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d/cover/%s", stamp, filename)
+		if i == 1 {
+			filename = fmt.Sprintf("image-%d.jpg", stamp)
+			alt = "Custom Image"
+			sandboxPath = fmt.Sprintf("sandbox://workspace/imagine_media/%d/%s", stamp, filename)
+		}
 		resources = append(resources, songResource{
-			kind: "image", filename: filename, displayAlt: "Custom Cover", hint: true,
-			sandboxPath: fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d-%d/cover/%s", stamp, i+1, filename),
-			sectionText: "Photo: " + isolate("Custom Cover"),
+			kind: "image", filename: filename, displayAlt: alt,
+			sandboxPath: sandboxPath,
+			sectionText: "Photo: " + isolate(alt),
 			uploaded:    uploaded, mimetype: "image/jpeg", size: len(cover),
 		})
 	}
