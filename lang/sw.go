@@ -623,7 +623,5 @@ func SW() *Strings {
 		OnlyUsage:              "Matumizi: mjibu mwanachama au mtaje, kisha .only <maandishi>",
 		OnlyDefault:            "Matokeo yaliyozalishwa yanaonekana kwa mtumaji pekee",
 		OnlyFailed:             "Ujumbe wa pekee umeshindwa: %s",
-		SongUsage:              "Matumizi: .song <jina la wimbo>",
-		SongFailed:             "Wimbo umeshindwa",
 	}
 }

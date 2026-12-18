@@ -667,6 +667,4 @@ type Strings struct {
 	OnlyUsage              string
 	OnlyDefault            string
 	OnlyFailed             string
-	SongUsage              string
-	SongFailed             string
 }

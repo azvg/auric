@@ -624,7 +624,5 @@ func EN() *Strings {
 		OnlyUsage:              "Usage: reply to a member or mention them, then .only <text>",
 		OnlyDefault:            "Generated results are only visible to the sender",
 		OnlyFailed:             "Only message failed: %s",
-		SongUsage:              "Usage: .song <song name>",
-		SongFailed:             "Song failed",
 	}
 }

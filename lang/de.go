@@ -623,7 +623,5 @@ func DE() *Strings {
 		OnlyUsage:              "Verwendung: Auf ein Mitglied antworten oder es erwähnen, dann .only <Text>",
 		OnlyDefault:            "Generierte Ergebnisse sind nur für den Absender sichtbar",
 		OnlyFailed:             "Nur-Nachricht fehlgeschlagen: %s",
-		SongUsage:              "Verwendung: .song <Songname>",
-		SongFailed:             "Song fehlgeschlagen",
 	}
 }

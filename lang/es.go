@@ -623,7 +623,5 @@ func ES() *Strings {
 		OnlyUsage:              "Uso: responde a un miembro o menciónalo y luego .only <texto>",
 		OnlyDefault:            "Los resultados generados solo son visibles para el remitente",
 		OnlyFailed:             "El mensaje privado falló: %s",
-		SongUsage:              "Uso: .song <nombre de la canción>",
-		SongFailed:             "La canción falló",
 	}
 }
