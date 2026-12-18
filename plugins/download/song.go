@@ -155,8 +155,8 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		}}
 	}
 	now := time.Now()
-	var sections []map[string]any
-	var display []string
+	sections := []map[string]any{section("\u200b")}
+	display := []string{"\u200b"}
 	fileMetadata := map[string]any{}
 	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
 	for _, r := range resources {
