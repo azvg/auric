@@ -34,10 +34,11 @@ import (
 )
 
 type songMeta struct {
-	Title      string  `json:"title"`
-	Duration   float64 `json:"duration"`
-	WebpageURL string  `json:"webpage_url"`
-	Thumbnail  string  `json:"thumbnail"`
+	Title      string     `json:"title"`
+	Duration   float64    `json:"duration"`
+	WebpageURL string     `json:"webpage_url"`
+	Thumbnail  string     `json:"thumbnail"`
+	Entries    []songMeta `json:"entries"`
 }
 
 func init() {
@@ -63,7 +64,10 @@ func songSearch(target string) (songMeta, string, error) {
 			continue
 		}
 		var meta songMeta
-		if err := json.Unmarshal(out, &meta); err != nil || meta.Title == "" {
+		if err := json.Unmarshal(out, &meta); err == nil && len(meta.Entries) > 0 {
+			meta = meta.Entries[0]
+		}
+		if err != nil || meta.Title == "" {
 			lastErr = fmt.Errorf("no result")
 			continue
 		}
