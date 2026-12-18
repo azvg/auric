@@ -97,7 +97,7 @@ func buildAndRestart(ctx *core.Context, chatJID types.JID, msgID types.MessageID
 		buildDone <- cmd.Run()
 	}()
 
-	ticker := time.NewTicker(2 * time.Second)
+	ticker := time.NewTicker(time.Second)
 	pct := 52
 	var buildErr error
 buildLoop:
@@ -107,8 +107,8 @@ buildLoop:
 			ticker.Stop()
 			break buildLoop
 		case <-ticker.C:
-			if pct < 88 {
-				pct += 3
+			if pct < 97 {
+				pct += 2
 				editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, pct)
 			}
 		}
@@ -119,19 +119,16 @@ buildLoop:
 		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdateBuildFailed, buildErr.Error()), pct)
 		return
 	}
-	editUpdate(ctx, chatJID, msgID, core.T().UpdateBuildDone, 90)
-
 	if err := os.Rename(tmpPath, exePath); err != nil {
 		msg := fmt.Sprintf(core.T().UpdateBinaryFail, tmpPath, exePath)
-		editUpdate(ctx, chatJID, msgID, msg, 90)
+		editUpdate(ctx, chatJID, msgID, msg, pct)
 		return
 	}
-	editUpdate(ctx, chatJID, msgID, core.T().UpdateBinaryReplaced, 95)
 
 	text := core.T().UpdateDone + "\n" + updateBar(100)
 	edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
 	ctx.Client.SendMessage(context.Background(), chatJID, edit)
-	time.Sleep(600 * time.Millisecond)
+	time.Sleep(2 * time.Second)
 
 	if restartFunc != nil {
 		go restartFunc()
@@ -390,9 +387,12 @@ func herokuUpdate(ctx *core.Context) error {
 	pct := 52
 	deadline := time.Now().Add(15 * time.Minute)
 	for build.Status == "pending" && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Second)
-		if pct < 88 {
-			pct += 3
+		time.Sleep(3 * time.Second)
+		if pct < 97 {
+			pct += 4
+			if pct > 97 {
+				pct = 97
+			}
 			editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, pct)
 		}
 		var status struct {
@@ -408,9 +408,6 @@ func herokuUpdate(ctx *core.Context) error {
 		editUpdate(ctx, chatJID, msgID, fmt.Sprintf(core.T().UpdateBuildFailed, build.Status), pct)
 		return nil
 	}
-	editUpdate(ctx, chatJID, msgID, core.T().UpdateBuildDone, 90)
-	editUpdate(ctx, chatJID, msgID, core.T().UpdateBinaryReplaced, 95)
-
 	text := core.T().UpdateDone + "\n" + updateBar(100)
 	edit := ctx.Client.BuildEdit(chatJID, msgID, &waProto.Message{Conversation: proto.String(text)})
 	ctx.Client.SendMessage(context.Background(), chatJID, edit)
