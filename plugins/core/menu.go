@@ -70,7 +70,7 @@ func menuInfoRow(label, value string) string {
 
 func fullMenuHeader(pushName, prefix string, now time.Time, totalCmds int) string {
 	var sb strings.Builder
-	sb.WriteString("╭═══〔 Auric 〕═══⊷\n")
+	sb.WriteString("╭═══〔 Zaelix 〕═══⊷\n")
 	sb.WriteString(menuInfoRow("ᴘʀᴇғɪx", prefix))
 	sb.WriteString(menuInfoRow("ᴜsᴇʀ", pushName))
 	sb.WriteString(menuInfoRow("ᴛɪᴍᴇ", now.Format("03:04 PM")))
