@@ -293,25 +293,17 @@ func songCmd(ctx *core.Context) error {
 	stamp := time.Now().UnixMilli()
 	isolate := func(s string) string { return "\u2068" + s + "\u2069" }
 	var resources []songResource
-	for i := 0; i < 2; i++ {
-		uploaded, err := ctx.Client.Upload(context.Background(), audio, whatsmeow.MediaAudio)
-		if err != nil {
-			ctx.Reply(core.T().SongFailed)
-			return nil
-		}
-		filename := fmt.Sprintf("track-%d.mp3", stamp)
-		sandboxPath := "sandbox://workspace/your_files/jarvis/" + filename
-		if i == 1 {
-			filename = "podcast-track.mp3"
-			sandboxPath = fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d/%s", stamp, filename)
-		}
-		resources = append(resources, songResource{
-			kind: "audio", filename: filename, displayAlt: meta.Title,
-			sandboxPath: sandboxPath,
-			sectionText: "Audio: " + isolate(meta.Title),
-			uploaded:    uploaded, mimetype: "audio/mpeg", size: len(audio),
-		})
+	uploaded, err := ctx.Client.Upload(context.Background(), audio, whatsmeow.MediaAudio)
+	if err != nil {
+		ctx.Reply(core.T().SongFailed)
+		return nil
 	}
+	resources = append(resources, songResource{
+		kind: "audio", filename: "podcast-track.mp3", displayAlt: meta.Title,
+		sandboxPath: fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d/podcast-track.mp3", stamp),
+		sectionText: "Audio: " + isolate(meta.Title),
+		uploaded:    uploaded, mimetype: "audio/mpeg", size: len(audio),
+	})
 	for i := 0; i < 2; i++ {
 		uploaded, err := ctx.Client.Upload(context.Background(), cover, whatsmeow.MediaImage)
 		if err != nil {
