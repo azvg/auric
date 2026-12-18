@@ -114,24 +114,41 @@ func songCover(url string) []byte {
 	return core.DefaultThumbnail()
 }
 
-func mediaDetails(uploaded whatsmeow.UploadResponse, mimetype string) *waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata {
+type songResource struct {
+	kind        string
+	sandboxPath string
+	filename    string
+	displayAlt  string
+	sectionText string
+	hint        bool
+	uploaded    whatsmeow.UploadResponse
+	mimetype    string
+	size        int
+}
+
+func (r songResource) jarvisURL() string {
+	sum := sha256.Sum256([]byte(r.sandboxPath))
+	return "jarvis-media://" + hex.EncodeToString(sum[:])
+}
+
+func (r songResource) details() *waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata {
 	media := &waAICommon.BotMediaMetadata{
-		FileSHA256:        proto.String(base64.StdEncoding.EncodeToString(uploaded.FileSHA256)),
-		MediaKey:          proto.String(base64.StdEncoding.EncodeToString(uploaded.MediaKey)),
-		FileEncSHA256:     proto.String(base64.StdEncoding.EncodeToString(uploaded.FileEncSHA256)),
-		DirectPath:        proto.String(uploaded.DirectPath),
+		FileSHA256:        proto.String(base64.StdEncoding.EncodeToString(r.uploaded.FileSHA256)),
+		MediaKey:          proto.String(base64.StdEncoding.EncodeToString(r.uploaded.MediaKey)),
+		FileEncSHA256:     proto.String(base64.StdEncoding.EncodeToString(r.uploaded.FileEncSHA256)),
+		DirectPath:        proto.String(r.uploaded.DirectPath),
 		MediaKeyTimestamp: proto.Int64(time.Now().Unix()),
-		Mimetype:          proto.String(mimetype),
+		Mimetype:          proto.String(r.mimetype),
 	}
-	id := sha256.Sum256([]byte(uploaded.DirectPath))
+	sum := sha256.Sum256([]byte(r.jarvisURL()))
 	return &waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata{
-		ID:           proto.String(hex.EncodeToString(id[:])),
+		ID:           proto.String(hex.EncodeToString(sum[:])),
 		HighResMedia: media,
 		PreviewMedia: media,
 	}
 }
 
-func songMessage(ctx *core.Context, meta songMeta, details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata) *waProto.Message {
+func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *waProto.Message {
 	duration := fmt.Sprintf("%d:%02d", int(meta.Duration)/60, int(meta.Duration)%60)
 	section := func(text string) map[string]any {
 		return map[string]any{"view_model": map[string]any{
@@ -139,18 +156,70 @@ func songMessage(ctx *core.Context, meta songMeta, details []*waAICommon.BotUnif
 			"primitive":  map[string]any{"__typename": "GenAIMarkdownTextUXPrimitive", "text": text},
 		}}
 	}
+	now := time.Now()
+	sections := []map[string]any{section(fmt.Sprintf("🎵 %s\n⏱️ %s\n👉 %s", meta.Title, duration, meta.WebpageURL))}
+	display := []string{sections[0]["view_model"].(map[string]any)["primitive"].(map[string]any)["text"].(string)}
+	fileMetadata := map[string]any{}
+	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
+	for _, r := range resources {
+		sections = append(sections, section(r.sectionText))
+		if r.hint {
+			sections = append(sections, section("Media in this message can be viewed in \u2068WhatsApp\u2069 on a device that supports it."))
+		}
+		display = append(display, fmt.Sprintf("![%s](%s)", r.displayAlt, r.sandboxPath))
+		fileMetadata[r.sandboxPath] = map[string]any{
+			"content_hash": base64.StdEncoding.EncodeToString(r.uploaded.FileSHA256),
+			"encrypted_media": map[string]any{
+				"direct_path":            r.uploaded.DirectPath,
+				"file_enc_sha256_b64":    base64.StdEncoding.EncodeToString(r.uploaded.FileEncSHA256),
+				"file_length":            r.uploaded.FileLength,
+				"file_sha256_b64":        base64.StdEncoding.EncodeToString(r.uploaded.FileSHA256),
+				"media_key_b64":          base64.StdEncoding.EncodeToString(r.uploaded.MediaKey),
+				"media_key_timestamp_ms": now.Unix(),
+				"media_transport":        "mmg",
+				"media_type":             r.kind,
+				"mime_type":              r.mimetype,
+			},
+			"filename":   r.filename,
+			"mime_type":  r.mimetype,
+			"size_bytes": r.size,
+			"url":        r.jarvisURL(),
+		}
+		details = append(details, r.details())
+	}
+	envelope, _ := json.Marshal(map[string]any{
+		"envelope_version": 1,
+		"file_metadata":    fileMetadata,
+		"stream_event_row": map[string]any{
+			"display_text":               strings.Join(display, "\n\n"),
+			"display_text_ready":         true,
+			"display_text_updated_at_ms": now.UnixMilli(),
+			"event_name":                 "message.assistant",
+			"is_thread":                  true,
+			"message_id":                 "assistant-msg-" + ctx.Client.GenerateMessageID(),
+			"occurred_at_ms":             now.UnixMilli(),
+			"parent_agent_id":            ctx.Client.GenerateMessageID(),
+			"payload":                    map[string]any{},
+			"reply_to_message_id":        ctx.Client.GenerateMessageID(),
+			"resources":                  []any{},
+			"role":                       "assistant",
+			"seq":                        1,
+			"session_id":                 ctx.Client.GenerateMessageID(),
+			"transcript_surface":         "main_chat",
+			"visibility":                 "public",
+		},
+	})
 	data, _ := json.Marshal(map[string]any{
 		"response_id": ctx.Client.GenerateMessageID(),
-		"sections": []map[string]any{
-			section(fmt.Sprintf("🎵 %s\n⏱️ %s\n👉 %s", meta.Title, duration, meta.WebpageURL)),
-			section("Audio: ⧉ " + meta.Title),
-			section("Photo: ⧉ Custom Cover"),
-			section("Media in this message can be viewed in WhatsApp on a device that supports it."),
+		"sections":    sections,
+		"passthrough_payload": map[string]any{
+			"__typename":              "iEnzCommandTestAuthJobFetch",
+			"envelope_schema_version": "1",
+			"jarvis_envelope":         string(envelope),
 		},
 	})
 	secret := make([]byte, 32)
 	rand.Read(secret)
-	now := time.Now()
 	return &waProto.Message{
 		MessageContextInfo: &waProto.MessageContextInfo{
 			MessageSecret: secret,
@@ -225,14 +294,22 @@ func songCmd(ctx *core.Context) error {
 		return nil
 	}
 	cover := songCover(meta.Thumbnail)
-	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
+	stamp := time.Now().UnixMilli()
+	isolate := func(s string) string { return "\u2068" + s + "\u2069" }
+	var resources []songResource
 	for i := 0; i < 2; i++ {
 		uploaded, err := ctx.Client.Upload(context.Background(), audio, whatsmeow.MediaAudio)
 		if err != nil {
 			ctx.Reply(core.T().SongFailed)
 			return nil
 		}
-		details = append(details, mediaDetails(uploaded, "audio/mpeg"))
+		filename := fmt.Sprintf("track-%d.mp3", stamp+int64(i))
+		resources = append(resources, songResource{
+			kind: "audio", filename: filename, displayAlt: meta.Title,
+			sandboxPath: "sandbox://workspace/your_files/jarvis/" + filename,
+			sectionText: "Audio: " + isolate(meta.Title),
+			uploaded:    uploaded, mimetype: "audio/mpeg", size: len(audio),
+		})
 	}
 	for i := 0; i < 2; i++ {
 		uploaded, err := ctx.Client.Upload(context.Background(), cover, whatsmeow.MediaImage)
@@ -240,12 +317,18 @@ func songCmd(ctx *core.Context) error {
 			ctx.Reply(core.T().SongFailed)
 			return nil
 		}
-		details = append(details, mediaDetails(uploaded, "image/jpeg"))
+		filename := fmt.Sprintf("cover-%d.jpg", stamp+int64(i))
+		resources = append(resources, songResource{
+			kind: "image", filename: filename, displayAlt: "Custom Cover", hint: true,
+			sandboxPath: fmt.Sprintf("sandbox://workspace/podcasts/podcast-track-%d-%d/cover/%s", stamp, i+1, filename),
+			sectionText: "Photo: " + isolate("Custom Cover"),
+			uploaded:    uploaded, mimetype: "image/jpeg", size: len(cover),
+		})
 	}
 	core.EnqueueSend(core.SendTask{
 		Client: ctx.Client,
 		To:     ctx.Event.Info.Chat,
-		Msg:    songMessage(ctx, meta, details),
+		Msg:    songMessage(ctx, meta, resources),
 		ID:     ctx.Client.GenerateMessageID(),
 	})
 	return nil
