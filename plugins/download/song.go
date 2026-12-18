@@ -147,17 +147,26 @@ func (r songResource) details() *waAICommon.BotUnifiedResponseMutation_MediaDeta
 	}
 }
 
+func songUUID() string {
+	b := make([]byte, 16)
+	rand.Read(b)
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
 func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *waProto.Message {
 	duration := fmt.Sprintf("%d:%02d", int(meta.Duration)/60, int(meta.Duration)%60)
 	section := func(text string) map[string]any {
-		return map[string]any{"__typename": "GenAIUnifiedResponseSection", "view_model": map[string]any{
+		return map[string]any{"view_model": map[string]any{
 			"__typename": "GenAISingleLayoutViewModel",
 			"primitive":  map[string]any{"__typename": "GenAIMarkdownTextUXPrimitive", "text": text},
 		}}
 	}
 	now := time.Now()
 	sections := []map[string]any{section(fmt.Sprintf("🎵 %s\n⏱️ %s\n👉 %s", meta.Title, duration, meta.WebpageURL))}
-	display := []string{sections[0]["view_model"].(map[string]any)["primitive"].(map[string]any)["text"].(string)}
+	displayHead := sections[0]["view_model"].(map[string]any)["primitive"].(map[string]any)["text"].(string)
+	var display []string
 	fileMetadata := map[string]any{}
 	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
 	for _, r := range resources {
@@ -168,7 +177,7 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 			"encrypted_media": map[string]any{
 				"direct_path":            r.uploaded.DirectPath,
 				"file_enc_sha256_b64":    base64.StdEncoding.EncodeToString(r.uploaded.FileEncSHA256),
-				"file_length":            r.uploaded.FileLength,
+				"file_length":            r.size,
 				"file_sha256_b64":        base64.StdEncoding.EncodeToString(r.uploaded.FileSHA256),
 				"media_key_b64":          base64.StdEncoding.EncodeToString(r.uploaded.MediaKey),
 				"media_key_timestamp_ms": now.Unix(),
@@ -188,26 +197,26 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		"envelope_version": 1,
 		"file_metadata":    fileMetadata,
 		"stream_event_row": map[string]any{
-			"display_text":               strings.Join(display, "\n\n"),
+			"display_text":               displayHead + "\n\n" + strings.Join(display[:len(display)-1], "\n") + "\n\n" + display[len(display)-1],
 			"display_text_ready":         true,
 			"display_text_updated_at_ms": now.UnixMilli(),
 			"event_name":                 "message.assistant",
 			"is_thread":                  true,
-			"message_id":                 "assistant-msg-" + ctx.Client.GenerateMessageID(),
+			"message_id":                 "assistant-msg-" + songUUID(),
 			"occurred_at_ms":             now.UnixMilli(),
-			"parent_agent_id":            ctx.Client.GenerateMessageID(),
+			"parent_agent_id":            songUUID(),
 			"payload":                    map[string]any{},
-			"reply_to_message_id":        ctx.Client.GenerateMessageID(),
+			"reply_to_message_id":        songUUID(),
 			"resources":                  []any{},
 			"role":                       "assistant",
 			"seq":                        1,
-			"session_id":                 ctx.Client.GenerateMessageID(),
+			"session_id":                 songUUID(),
 			"transcript_surface":         "main_chat",
 			"visibility":                 "public",
 		},
 	})
 	data, _ := json.Marshal(map[string]any{
-		"response_id": ctx.Client.GenerateMessageID(),
+		"response_id": songUUID()[:11],
 		"sections":    sections,
 		"passthrough_payload": map[string]any{
 			"__typename":              "iEnzCommandTestAuthJobFetch",
@@ -242,10 +251,12 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 						Data: data,
 					},
 					ContextInfo: &waProto.ContextInfo{
-						StanzaID:        proto.String(ctx.Event.Info.ID),
-						Participant:     proto.String(ctx.Event.Info.Sender.String()),
-						RemoteJID:       proto.String(ctx.Event.Info.Chat.String()),
-						QuotedMessage:   &waProto.Message{Conversation: proto.String(core.ExtractText(ctx.Event))},
+						StanzaID:    proto.String(ctx.Event.Info.ID),
+						Participant: proto.String(ctx.Event.Info.Sender.String()),
+						QuotedMessage: &waProto.Message{
+							Conversation:       proto.String(core.ExtractText(ctx.Event)),
+							MessageContextInfo: &waProto.MessageContextInfo{MessageSecret: secret},
+						},
 						ForwardingScore: proto.Uint32(2),
 						IsForwarded:     proto.Bool(true),
 						ForwardedAiBotMessageInfo: &waAICommon.ForwardedAIBotMessageInfo{
