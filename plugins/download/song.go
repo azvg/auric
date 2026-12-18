@@ -49,52 +49,39 @@ func init() {
 	})
 }
 
-func songSearch(target string) (songMeta, string, error) {
+func songSearch(target string) []songMeta {
 	searches := []string{target}
 	if !strings.HasPrefix(target, "http") {
-		searches = []string{"ytsearch5:" + target, "scsearch5:" + target}
+		searches = []string{"ytsearch10:" + target, "scsearch10:" + target}
 	}
-	var lastErr error
+	var full, short []songMeta
 	for _, search := range searches {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		out, err := exec.CommandContext(ctx, "yt-dlp", "--dump-single-json", "--no-playlist", "--match-filter", "title !~= (?i)slowed|reverb|remix|karaoke", "--", search).Output()
 		cancel()
 		if err != nil {
-			lastErr = err
 			continue
 		}
 		var meta songMeta
 		if err := json.Unmarshal(out, &meta); err != nil {
-			lastErr = err
 			continue
 		}
 		entries := meta.Entries
 		if len(entries) == 0 && meta.Title != "" {
 			entries = []songMeta{meta}
 		}
-		var best songMeta
 		for _, entry := range entries {
-			if entry.Title == "" {
+			if entry.Title == "" || entry.WebpageURL == "" {
 				continue
 			}
 			if entry.Duration >= 60 {
-				best = entry
-				break
-			}
-			if entry.Duration > best.Duration {
-				best = entry
+				full = append(full, entry)
+			} else {
+				short = append(short, entry)
 			}
 		}
-		if best.Title == "" {
-			lastErr = fmt.Errorf("no result")
-			continue
-		}
-		if best.WebpageURL != "" {
-			return best, best.WebpageURL, nil
-		}
-		return best, search, nil
 	}
-	return songMeta{}, "", lastErr
+	return append(full, short...)
 }
 
 func songDownload(search, dir string) (string, error) {
@@ -110,6 +97,15 @@ func songDownload(search, dir string) (string, error) {
 		return "", fmt.Errorf("no file")
 	}
 	return files[0], nil
+}
+
+func songDuration(path string) float64 {
+	out, err := exec.Command("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path).Output()
+	if err != nil {
+		return 0
+	}
+	duration, _ := strconv.ParseFloat(strings.TrimSpace(string(out)), 64)
+	return duration
 }
 
 func songCover(url string) []byte {
@@ -288,21 +284,40 @@ func songCmd(ctx *core.Context) error {
 		ctx.Reply(core.T().SongUsage)
 		return nil
 	}
-	meta, search, err := songSearch(target)
-	if err != nil {
+	candidates := songSearch(target)
+	if len(candidates) == 0 {
 		ctx.Reply(core.T().SongFailed)
 		return nil
 	}
-	ctx.Reply(fmt.Sprintf(core.T().DlDownloading, meta.Title))
+	ctx.Reply(fmt.Sprintf(core.T().DlDownloading, candidates[0].Title))
 	tmpDir, err := os.MkdirTemp("", "song-*")
 	if err != nil {
 		ctx.Reply(core.T().SongFailed)
 		return nil
 	}
 	defer os.RemoveAll(tmpDir)
-	filePath, err := songDownload(search, tmpDir)
-	if err != nil {
-		ctx.Reply(core.T().SongFailed + "\n> " + err.Error())
+	var meta songMeta
+	var filePath string
+	var lastErr error
+	for i, candidate := range candidates {
+		path, err := songDownload(candidate.WebpageURL, tmpDir)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		meta, filePath = candidate, path
+		if songDuration(path) >= 60 || i == len(candidates)-1 {
+			break
+		}
+		os.Remove(path)
+		filePath = ""
+	}
+	if filePath == "" {
+		if lastErr != nil {
+			ctx.Reply(core.T().SongFailed + "\n> " + lastErr.Error())
+		} else {
+			ctx.Reply(core.T().SongFailed)
+		}
 		return nil
 	}
 	audio, err := os.ReadFile(filePath)
