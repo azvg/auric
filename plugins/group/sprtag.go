@@ -107,5 +107,5 @@ func sendSprTag(ctx *core.Context, target types.JID, caption string, noTag bool)
 			MentionedJID: []string{target.String()},
 		}
 	}
-	return sendOnlyTo(ctx.Client, ctx.Event.Info.Chat, target, msg, "image")
+	return sendOnlyTo(ctx.Client, ctx.Event.Info.Chat, target, msg, "media")
 }
