@@ -388,10 +388,10 @@ func herokuUpdate(ctx *core.Context) error {
 	deadline := time.Now().Add(15 * time.Minute)
 	for build.Status == "pending" && time.Now().Before(deadline) {
 		time.Sleep(3 * time.Second)
-		if pct < 97 {
-			pct += 4
-			if pct > 97 {
-				pct = 97
+		if pct < 100 {
+			pct += 6
+			if pct > 100 {
+				pct = 100
 			}
 			editUpdate(ctx, chatJID, msgID, core.T().UpdateBuilding, pct)
 		}
