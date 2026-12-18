@@ -70,6 +70,9 @@ func sendOnlyTo(client *whatsmeow.Client, group, target types.JID, msg *waProto.
 		}
 		enc := nodes[0].GetChildren()[0]
 		enc.Attrs["count"] = 1
+		if msgType == "media" {
+			enc.Attrs["mediatype"] = "image"
+		}
 		content := []waBinary.Node{enc}
 		if includeIdentity {
 			content = append(content, client.DangerousInternals().MakeDeviceIdentityNode())
