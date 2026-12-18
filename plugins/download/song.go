@@ -148,7 +148,6 @@ func (r songResource) details() *waAICommon.BotUnifiedResponseMutation_MediaDeta
 }
 
 func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *waProto.Message {
-	duration := fmt.Sprintf("%d:%02d", int(meta.Duration)/60, int(meta.Duration)%60)
 	section := func(text string) map[string]any {
 		return map[string]any{"__typename": "GenAIUnifiedResponseSection", "view_model": map[string]any{
 			"__typename": "GenAISingleLayoutViewModel",
@@ -156,8 +155,8 @@ func songMessage(ctx *core.Context, meta songMeta, resources []songResource) *wa
 		}}
 	}
 	now := time.Now()
-	sections := []map[string]any{section(fmt.Sprintf("🎵 %s\n⏱️ %s\n👉 %s", meta.Title, duration, meta.WebpageURL))}
-	display := []string{sections[0]["view_model"].(map[string]any)["primitive"].(map[string]any)["text"].(string)}
+	var sections []map[string]any
+	var display []string
 	fileMetadata := map[string]any{}
 	var details []*waAICommon.BotUnifiedResponseMutation_MediaDetailsMetadata
 	for _, r := range resources {
