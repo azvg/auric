@@ -1,0 +1,151 @@
+package owner
+
+import (
+	"archive/zip"
+	"auric/plugins/core"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+type cookieSet struct {
+	name   string
+	header string
+}
+
+func parseCookies(data []byte) string {
+	text := strings.TrimSpace(string(data))
+	if text == "" {
+		return ""
+	}
+	if strings.HasPrefix(text, "[") {
+		var items []struct {
+			Name  string `json:"name"`
+			Value string `json:"value"`
+		}
+		if json.Unmarshal(data, &items) == nil && len(items) > 0 {
+			var parts []string
+			for _, item := range items {
+				if item.Name != "" {
+					parts = append(parts, item.Name+"="+item.Value)
+				}
+			}
+			return strings.Join(parts, "; ")
+		}
+	}
+	var parts []string
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "#HttpOnly_") {
+			continue
+		}
+		line = strings.TrimPrefix(line, "#HttpOnly_")
+		fields := strings.Split(line, "\t")
+		if len(fields) >= 7 {
+			parts = append(parts, fields[5]+"="+fields[6])
+		}
+	}
+	if len(parts) > 0 {
+		return strings.Join(parts, "; ")
+	}
+	if strings.Contains(text, "=") && !strings.Contains(text, "\n") {
+		return text
+	}
+	return ""
+}
+
+func cookieSets(data []byte) []cookieSet {
+	if reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data))); err == nil {
+		var sets []cookieSet
+		for _, file := range reader.File {
+			if file.FileInfo().IsDir() || file.UncompressedSize64 > 2<<20 {
+				continue
+			}
+			rc, err := file.Open()
+			if err != nil {
+				continue
+			}
+			content, err := io.ReadAll(io.LimitReader(rc, 2<<20))
+			rc.Close()
+			if err != nil {
+				continue
+			}
+			if header := parseCookies(content); header != "" {
+				sets = append(sets, cookieSet{name: file.Name, header: header})
+			}
+			if len(sets) >= 100 {
+				break
+			}
+		}
+		return sets
+	}
+	if header := parseCookies(data); header != "" {
+		return []cookieSet{{name: "cookie.txt", header: header}}
+	}
+	return nil
+}
+
+func checkCookie(target, header string) bool {
+	client := &http.Client{Timeout: 15 * time.Second}
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Cookie", header)
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode >= 400 {
+		return false
+	}
+	final := strings.ToLower(resp.Request.URL.String())
+	return !strings.Contains(final, "/login") && !strings.Contains(final, "/signin") && !strings.Contains(final, "accounts.google.com")
+}
+
+func init() {
+	core.Register(&core.Command{
+		Pattern:  "cookiecheck",
+		IsOwner:  true,
+		Category: "owner",
+		Func: func(ctx *core.Context) error {
+			target := strings.TrimSpace(ctx.Text)
+			parsed, err := url.Parse(target)
+			if err != nil || parsed.Scheme != "http" && parsed.Scheme != "https" || parsed.Host == "" {
+				ctx.Reply(core.T().CookieUsage)
+				return nil
+			}
+			data, _, _, err := core.DownloadQuotedMedia(ctx)
+			if err != nil || len(data) == 0 {
+				ctx.Reply(core.T().CookieUsage)
+				return nil
+			}
+			sets := cookieSets(data)
+			if len(sets) == 0 {
+				ctx.Reply(core.T().CookieNone)
+				return nil
+			}
+			ctx.Reply(fmt.Sprintf(core.T().CookieChecking, len(sets)))
+			var working []string
+			for _, set := range sets {
+				if checkCookie(target, set.header) {
+					working = append(working, set.name)
+				}
+			}
+			if len(working) == 0 {
+				ctx.Reply(fmt.Sprintf(core.T().CookieResult, 0, len(sets)))
+				return nil
+			}
+			ctx.Reply(fmt.Sprintf(core.T().CookieResult, len(working), len(sets)) + "\n\n" + strings.Join(working, "\n"))
+			return nil
+		},
+	})
+}

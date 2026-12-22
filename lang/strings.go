@@ -546,6 +546,10 @@ type Strings struct {
 	FancyInvalid           string
 	ReactUsage             string
 	NotifyUsage            string
+	CookieUsage            string
+	CookieNone             string
+	CookieChecking         string
+	CookieResult           string
 	NotifyInvalid          string
 	NotifyFailed           string
 	ReactFailed            string
