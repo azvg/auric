@@ -32,7 +32,7 @@ func init() {
 				out, err := exec.Command("yt-dlp", "--get-id", "--get-title", "--no-warnings", "ytsearch1:"+query).Output()
 				lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 				if err != nil || len(lines) < 2 {
-					ctx.Reply(core.T().PlayFailed)
+					ctx.Reply(core.T().PlayFailed + " (search)")
 					return nil
 				}
 				ctx.Reply(core.T().DlDownloading + " " + lines[0])
@@ -42,7 +42,7 @@ func init() {
 			client := &http.Client{Timeout: 60 * time.Second}
 			resp, err := client.Get(apiURL)
 			if err != nil {
-				ctx.Reply(core.T().PlayFailed)
+				ctx.Reply(core.T().PlayFailed + " (api)")
 				return nil
 			}
 			var data struct {
@@ -59,23 +59,23 @@ func init() {
 			err = json.NewDecoder(resp.Body).Decode(&data)
 			resp.Body.Close()
 			if err != nil || !data.Success || data.Data.Audio.MP3.DownloadURL == "" {
-				ctx.Reply(core.T().PlayFailed)
+				ctx.Reply(core.T().PlayFailed + " (api-result)")
 				return nil
 			}
 			audioResp, err := client.Get(data.Data.Audio.MP3.DownloadURL)
 			if err != nil {
-				ctx.Reply(core.T().PlayFailed)
+				ctx.Reply(core.T().PlayFailed + " (audio)")
 				return nil
 			}
 			buffer, err := io.ReadAll(io.LimitReader(audioResp.Body, 64<<20))
 			audioResp.Body.Close()
 			if err != nil || len(buffer) == 0 {
-				ctx.Reply(core.T().PlayFailed)
+				ctx.Reply(core.T().PlayFailed + " (upload)")
 				return nil
 			}
 			uploaded, err := ctx.Client.Upload(context.Background(), buffer, whatsmeow.MediaAudio)
 			if err != nil {
-				ctx.Reply(core.T().PlayFailed)
+				ctx.Reply(core.T().PlayFailed + " (send)")
 				return nil
 			}
 			seconds := uint32(0)
