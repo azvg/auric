@@ -219,7 +219,7 @@ func rebuildAndRestart(ctx *core.Context) {
 	cmd.Dir, _ = os.Getwd()
 	out, buildErr := cmd.CombinedOutput()
 	if buildErr != nil {
-		ctx.Reply(fmt.Sprintf(core.T().PluginBuildFail, string(out)))
+		ctx.Reply(fmt.Sprintf(core.T().PluginBuildFail, buildErr.Error()+" "+string(out)))
 		return
 	}
 	if err := os.Rename(tmpPath, exePath); err != nil {
