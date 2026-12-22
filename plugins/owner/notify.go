@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	waAICommon "go.mau.fi/whatsmeow/proto/waAICommon"
 	waCommon "go.mau.fi/whatsmeow/proto/waCommon"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
@@ -91,7 +92,7 @@ func init() {
 						SenderTimestampMS: proto.Int64(time.Now().UnixMilli()),
 					},
 				}
-				if _, err := ctx.Client.SendMessage(context.Background(), target, msg, whatsmeow.SendRequestExtra{}); err != nil {
+				if err := sendNotify(ctx.Client, target, msg); err != nil {
 					ctx.Reply(fmt.Sprintf(core.T().NotifyFailed, err.Error()))
 					return nil
 				}
@@ -102,4 +103,52 @@ func init() {
 			return nil
 		},
 	})
+}
+
+func sendNotify(client *whatsmeow.Client, target types.JID, msg *waProto.Message) error {
+	ctx := context.Background()
+	if target.Server == types.GroupServer {
+		_, err := client.SendMessage(ctx, target, msg, whatsmeow.SendRequestExtra{})
+		return err
+	}
+	devices, err := client.GetUserDevices(ctx, []types.JID{target})
+	if err != nil {
+		return err
+	}
+	if len(devices) == 0 {
+		return fmt.Errorf("no devices for %s", target)
+	}
+	plaintext, err := proto.Marshal(msg)
+	if err != nil {
+		return err
+	}
+	id := client.GenerateMessageID()
+	nodes, includeIdentity, err := client.DangerousInternals().EncryptMessageForDevices(ctx, devices, id, plaintext, nil, waBinary.Attrs{"decrypt-fail": "hide"})
+	if err != nil {
+		return err
+	}
+	content := []waBinary.Node{{Tag: "participants", Content: nodes}}
+	if includeIdentity {
+		content = append(content, client.DangerousInternals().MakeDeviceIdentityNode())
+	}
+	respChan := client.DangerousInternals().WaitResponse(id)
+	node := waBinary.Node{
+		Tag:     "message",
+		Attrs:   waBinary.Attrs{"id": id, "to": target, "type": "reaction"},
+		Content: content,
+	}
+	if err := client.DangerousInternals().SendNode(ctx, node); err != nil {
+		client.DangerousInternals().CancelResponse(id, respChan)
+		return err
+	}
+	select {
+	case respNode := <-respChan:
+		if code := respNode.AttrGetter().Int("error"); code != 0 {
+			return fmt.Errorf("server rejected message: %d", code)
+		}
+	case <-time.After(20 * time.Second):
+		client.DangerousInternals().CancelResponse(id, respChan)
+		return fmt.Errorf("message ack timeout")
+	}
+	return nil
 }
