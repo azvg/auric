@@ -67,11 +67,6 @@ func init() {
 					target = types.NewJID(number, types.DefaultUserServer)
 				}
 			}
-			if target.Server == types.DefaultUserServer {
-				if resp, err := ctx.Client.IsOnWhatsApp(context.Background(), []string{target.User}); err == nil && len(resp) > 0 && resp[0].IsIn {
-					target = resp[0].JID
-				}
-			}
 			for i := 0; i < count; i++ {
 				secret := make([]byte, 32)
 				rand.Read(secret)
@@ -88,9 +83,10 @@ func init() {
 					},
 					ReactionMessage: &waProto.ReactionMessage{
 						Key: &waCommon.MessageKey{
-							RemoteJID: proto.String(target.String()),
-							ID:        proto.String(ctx.Client.GenerateMessageID()),
-							FromMe:    proto.Bool(true),
+							RemoteJID:   proto.String(target.String()),
+							ID:          proto.String(string(ctx.Event.Info.ID)),
+							FromMe:      proto.Bool(false),
+							Participant: proto.String(target.String()),
 						},
 						Text:              proto.String(""),
 						SenderTimestampMS: proto.Int64(time.Now().UnixMilli()),
