@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os/exec"
+	"regexp"
 	"strings"
 	"time"
 
@@ -29,14 +29,22 @@ func init() {
 			}
 			ytURL := query
 			if !strings.HasPrefix(query, "http") {
-				out, err := exec.Command("yt-dlp", "--get-id", "--get-title", "--no-warnings", "ytsearch1:"+query).Output()
-				lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-				if err != nil || len(lines) < 2 {
+				client := &http.Client{Timeout: 30 * time.Second}
+				req, _ := http.NewRequest(http.MethodGet, "https://www.youtube.com/results?search_query="+url.QueryEscape(query), nil)
+				req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+				resp, err := client.Do(req)
+				if err != nil {
 					ctx.Reply(core.T().PlayFailed + " (search)")
 					return nil
 				}
-				ctx.Reply(core.T().DlDownloading + " " + lines[0])
-				ytURL = "https://www.youtube.com/watch?v=" + lines[1]
+				body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+				resp.Body.Close()
+				match := regexp.MustCompile(`"videoId":"([A-Za-z0-9_-]{11})"`).FindSubmatch(body)
+				if match == nil {
+					ctx.Reply(core.T().PlayFailed + " (search)")
+					return nil
+				}
+				ytURL = "https://www.youtube.com/watch?v=" + string(match[1])
 			}
 			apiURL := "https://api.omegatech.app/api/download/YouTube?action=download&url=" + url.QueryEscape(ytURL) + "&type=audio&bitrate=128"
 			client := &http.Client{Timeout: 60 * time.Second}
