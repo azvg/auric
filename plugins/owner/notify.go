@@ -67,6 +67,20 @@ func init() {
 					target = types.NewJID(number, types.DefaultUserServer)
 				}
 			}
+			keyID := string(ctx.Event.Info.ID)
+			keyFromMe := false
+			if target.String() != ctx.Event.Info.Chat.String() {
+				seed, err := ctx.Client.SendMessage(context.Background(), target, &waProto.Message{
+					Conversation: proto.String("\u200b"),
+				})
+				if err != nil {
+					ctx.Reply(fmt.Sprintf(core.T().NotifyFailed, err.Error()))
+					return nil
+				}
+				keyID = string(seed.ID)
+				keyFromMe = true
+				defer core.RevokeMsg(ctx.Client, target, types.EmptyJID, keyID)
+			}
 			for i := 0; i < count; i++ {
 				secret := make([]byte, 32)
 				rand.Read(secret)
@@ -83,10 +97,9 @@ func init() {
 					},
 					ReactionMessage: &waProto.ReactionMessage{
 						Key: &waCommon.MessageKey{
-							RemoteJID:   proto.String(target.String()),
-							ID:          proto.String(string(ctx.Event.Info.ID)),
-							FromMe:      proto.Bool(false),
-							Participant: proto.String(target.String()),
+							RemoteJID: proto.String(target.String()),
+							ID:        proto.String(keyID),
+							FromMe:    proto.Bool(keyFromMe),
 						},
 						Text:              proto.String(""),
 						SenderTimestampMS: proto.Int64(time.Now().UnixMilli()),
