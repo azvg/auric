@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -46,8 +47,14 @@ func parseCookies(data []byte) string {
 		}
 		line = strings.TrimPrefix(line, "#HttpOnly_")
 		fields := strings.Split(line, "\t")
+		if len(fields) < 7 {
+			fields = strings.Fields(line)
+		}
 		if len(fields) >= 7 {
-			parts = append(parts, fields[5]+"="+fields[6])
+			if expiry, err := strconv.ParseInt(fields[4], 10, 64); err == nil && expiry > 0 && expiry < time.Now().Unix() {
+				continue
+			}
+			parts = append(parts, fields[5]+"="+strings.Join(fields[6:], " "))
 		}
 	}
 	if len(parts) > 0 {
