@@ -224,6 +224,25 @@ func checkAppleMusic(token string) bool {
 	return resp.StatusCode == 200
 }
 
+func checkSurfsharkCookie(header string) (bool, string) {
+	client := &http.Client{Timeout: 15 * time.Second}
+	req, err := http.NewRequest(http.MethodGet, "https://api.surfshark.com/v1/account/users/me", nil)
+	if err != nil {
+		return false, "error"
+	}
+	req.Header.Set("Cookie", header)
+	req.Header.Set("Origin", "https://my.surfshark.com")
+	req.Header.Set("Referer", "https://my.surfshark.com/")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+	resp, err := client.Do(req)
+	if err != nil {
+		return false, "error"
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	return resp.StatusCode == 200, fmt.Sprintf("%d", resp.StatusCode)
+}
+
 func init() {
 	core.Register(&core.Command{
 		Pattern:  "cookiecheck",
@@ -255,6 +274,11 @@ func init() {
 				if strings.Contains(parsed.Host, "apple.com") {
 					var reason string
 					workingCookie, reason = checkAppleCookie(set.header)
+					reasons[reason]++
+				}
+				if strings.Contains(parsed.Host, "surfshark.com") {
+					var reason string
+					workingCookie, reason = checkSurfsharkCookie(set.header)
 					reasons[reason]++
 				}
 				if workingCookie {
