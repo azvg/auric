@@ -155,6 +155,36 @@ func checkCookie(target, header string, baseline cookieResponse) bool {
 	return true
 }
 
+func checkAppleCookie(header string) bool {
+	token := ""
+	for _, part := range strings.Split(header, ";") {
+		part = strings.TrimSpace(part)
+		if strings.HasPrefix(part, "media-user-token=") {
+			token = strings.TrimPrefix(part, "media-user-token=")
+		}
+	}
+	if token == "" {
+		return false
+	}
+	client := &http.Client{Timeout: 15 * time.Second}
+	req, err := http.NewRequest(http.MethodGet, "https://uts-api.itunes.apple.com/uts/v2/favorites?sf=143441&locale=en-US&pfm=web&v=58&utsk=0&caller=web", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Cookie", header)
+	req.Header.Set("media-user-token", token)
+	req.Header.Set("Origin", "https://tv.apple.com")
+	req.Header.Set("Referer", "https://tv.apple.com/")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	return resp.StatusCode == 200
+}
+
 func init() {
 	core.Register(&core.Command{
 		Pattern:  "cookiecheck",
@@ -181,7 +211,11 @@ func init() {
 			baseline, _ := fetchCookie(target, "")
 			var working []string
 			for _, set := range sets {
-				if checkCookie(target, set.header, baseline) {
+				workingCookie := checkCookie(target, set.header, baseline)
+				if strings.Contains(parsed.Host, "apple.com") {
+					workingCookie = checkAppleCookie(set.header)
+				}
+				if workingCookie {
 					working = append(working, set.name)
 				}
 			}
