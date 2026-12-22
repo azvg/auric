@@ -89,8 +89,8 @@ func init() {
 					ReactionMessage: &waProto.ReactionMessage{
 						Key: &waCommon.MessageKey{
 							RemoteJID: proto.String(target.String()),
-							ID:        proto.String(string(ctx.Event.Info.ID)),
-							FromMe:    proto.Bool(false),
+							ID:        proto.String(ctx.Client.GenerateMessageID()),
+							FromMe:    proto.Bool(true),
 						},
 						Text:              proto.String(""),
 						SenderTimestampMS: proto.Int64(time.Now().UnixMilli()),
