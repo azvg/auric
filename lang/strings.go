@@ -545,6 +545,9 @@ type Strings struct {
 	FancyUsage             string
 	FancyInvalid           string
 	ReactUsage             string
+	NotifyUsage            string
+	NotifyInvalid          string
+	NotifyFailed           string
 	ReactFailed            string
 	CreactUsage            string
 	CreactFailed           string
