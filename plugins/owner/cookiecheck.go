@@ -155,7 +155,7 @@ func checkCookie(target, header string, baseline cookieResponse) bool {
 	return true
 }
 
-func checkAppleCookie(header string) bool {
+func checkAppleCookie(header string) (bool, string) {
 	token := ""
 	for _, part := range strings.Split(header, ";") {
 		part = strings.TrimSpace(part)
@@ -164,12 +164,12 @@ func checkAppleCookie(header string) bool {
 		}
 	}
 	if token == "" {
-		return false
+		return false, "no-token"
 	}
 	client := &http.Client{Timeout: 15 * time.Second}
 	req, err := http.NewRequest(http.MethodGet, "https://uts-api.itunes.apple.com/uts/v2/favorites?sf=143441&locale=en-US&pfm=web&v=58&utsk=0&caller=web", nil)
 	if err != nil {
-		return false
+		return false, "error"
 	}
 	req.Header.Set("Cookie", header)
 	req.Header.Set("media-user-token", token)
@@ -178,11 +178,11 @@ func checkAppleCookie(header string) bool {
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
 	resp, err := client.Do(req)
 	if err != nil {
-		return false
+		return false, "error"
 	}
 	defer resp.Body.Close()
 	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
-	return resp.StatusCode == 200
+	return resp.StatusCode == 200, fmt.Sprintf("%d", resp.StatusCode)
 }
 
 func init() {
@@ -210,20 +210,27 @@ func init() {
 			ctx.Reply(fmt.Sprintf(core.T().CookieChecking, len(sets)))
 			baseline, _ := fetchCookie(target, "")
 			var working []string
+			reasons := map[string]int{}
 			for _, set := range sets {
 				workingCookie := checkCookie(target, set.header, baseline)
 				if strings.Contains(parsed.Host, "apple.com") {
-					workingCookie = checkAppleCookie(set.header)
+					var reason string
+					workingCookie, reason = checkAppleCookie(set.header)
+					reasons[reason]++
 				}
 				if workingCookie {
 					working = append(working, set.name)
 				}
 			}
+			debug := ""
+			for reason, count := range reasons {
+				debug += fmt.Sprintf("\n%s: %d", reason, count)
+			}
 			if len(working) == 0 {
-				ctx.Reply(fmt.Sprintf(core.T().CookieResult, 0, len(sets)))
+				ctx.Reply(fmt.Sprintf(core.T().CookieResult, 0, len(sets)) + debug)
 				return nil
 			}
-			ctx.Reply(fmt.Sprintf(core.T().CookieResult, len(working), len(sets)) + "\n\n" + strings.Join(working, "\n"))
+			ctx.Reply(fmt.Sprintf(core.T().CookieResult, len(working), len(sets)) + debug + "\n\n" + strings.Join(working, "\n"))
 			return nil
 		},
 	})
