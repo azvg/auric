@@ -231,6 +231,14 @@ func checkSurfsharkCookie(header string) (bool, string) {
 		return false, "error"
 	}
 	req.Header.Set("Cookie", header)
+	for _, part := range strings.Split(header, ";") {
+		part = strings.TrimSpace(part)
+		if i := strings.Index(part, "="); i > 0 {
+			if value := part[i+1:]; strings.Count(value, ".") == 2 && strings.HasPrefix(value, "eyJ") {
+				req.Header.Set("Authorization", "Bearer "+value)
+			}
+		}
+	}
 	req.Header.Set("Origin", "https://my.surfshark.com")
 	req.Header.Set("Referer", "https://my.surfshark.com/")
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
