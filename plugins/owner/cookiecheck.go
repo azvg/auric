@@ -90,25 +90,44 @@ func cookieSets(data []byte) []cookieSet {
 	return nil
 }
 
-func checkCookie(target, header string) bool {
+type cookieResponse struct {
+	status int
+	final  string
+	body   string
+}
+
+func fetchCookie(target, header string) (cookieResponse, bool) {
 	client := &http.Client{Timeout: 15 * time.Second}
 	req, err := http.NewRequest(http.MethodGet, target, nil)
 	if err != nil {
-		return false
+		return cookieResponse{}, false
 	}
-	req.Header.Set("Cookie", header)
+	if header != "" {
+		req.Header.Set("Cookie", header)
+	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
 	resp, err := client.Do(req)
 	if err != nil {
-		return false
+		return cookieResponse{}, false
 	}
 	defer resp.Body.Close()
-	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
-	if resp.StatusCode >= 400 {
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	return cookieResponse{status: resp.StatusCode, final: resp.Request.URL.String(), body: string(body)}, true
+}
+
+func checkCookie(target, header string, baseline cookieResponse) bool {
+	resp, ok := fetchCookie(target, header)
+	if !ok || resp.status >= 400 {
 		return false
 	}
-	final := strings.ToLower(resp.Request.URL.String())
-	return !strings.Contains(final, "/login") && !strings.Contains(final, "/signin") && !strings.Contains(final, "accounts.google.com")
+	final := strings.ToLower(resp.final)
+	if strings.Contains(final, "/login") || strings.Contains(final, "/signin") || strings.Contains(final, "accounts.google.com") {
+		return false
+	}
+	if resp.final == baseline.final && resp.body == baseline.body {
+		return false
+	}
+	return true
 }
 
 func init() {
@@ -134,9 +153,10 @@ func init() {
 				return nil
 			}
 			ctx.Reply(fmt.Sprintf(core.T().CookieChecking, len(sets)))
+			baseline, _ := fetchCookie(target, "")
 			var working []string
 			for _, set := range sets {
-				if checkCookie(target, set.header) {
+				if checkCookie(target, set.header, baseline) {
 					working = append(working, set.name)
 				}
 			}
