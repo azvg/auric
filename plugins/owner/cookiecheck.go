@@ -124,7 +124,25 @@ func checkCookie(target, header string, baseline cookieResponse) bool {
 	if strings.Contains(final, "/login") || strings.Contains(final, "/signin") || strings.Contains(final, "accounts.google.com") {
 		return false
 	}
-	if resp.final == baseline.final && resp.body == baseline.body {
+	body := strings.ToLower(resp.body)
+	baseBody := strings.ToLower(baseline.body)
+	signIn := []string{"sign in", "sign-in", "log in", "login"}
+	loggedIn := []string{"sign out", "log out", "logout", "my account", "account settings"}
+	has := func(text string, words []string) bool {
+		for _, word := range words {
+			if strings.Contains(text, word) {
+				return true
+			}
+		}
+		return false
+	}
+	if has(body, loggedIn) && !has(baseBody, loggedIn) {
+		return true
+	}
+	if has(baseBody, signIn) && has(body, signIn) {
+		return false
+	}
+	if resp.final == baseline.final {
 		return false
 	}
 	return true
