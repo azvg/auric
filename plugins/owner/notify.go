@@ -66,6 +66,11 @@ func init() {
 					target = types.NewJID(number, types.DefaultUserServer)
 				}
 			}
+			if target.Server == types.DefaultUserServer {
+				if resp, err := ctx.Client.IsOnWhatsApp(context.Background(), []string{target.User}); err == nil && len(resp) > 0 && resp[0].IsIn {
+					target = resp[0].JID
+				}
+			}
 			for i := 0; i < count; i++ {
 				msg := &waProto.Message{
 					MessageContextInfo: &waProto.MessageContextInfo{
