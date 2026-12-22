@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -182,7 +183,45 @@ func checkAppleCookie(header string) (bool, string) {
 	}
 	defer resp.Body.Close()
 	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
-	return resp.StatusCode == 200, fmt.Sprintf("%d", resp.StatusCode)
+	status := resp.StatusCode
+	if status == 200 {
+		return true, "200"
+	}
+	if checkAppleMusic(token) {
+		return true, "music-200"
+	}
+	return false, fmt.Sprintf("%d", status)
+}
+
+var appleJWT = regexp.MustCompile(`eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`)
+
+func checkAppleMusic(token string) bool {
+	client := &http.Client{Timeout: 15 * time.Second}
+	resp, err := client.Get("https://music.apple.com")
+	if err != nil {
+		return false
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	resp.Body.Close()
+	jwt := appleJWT.FindString(string(body))
+	if jwt == "" {
+		return false
+	}
+	req, err := http.NewRequest(http.MethodGet, "https://amp-api.music.apple.com/v1/me/storefront", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Authorization", "Bearer "+jwt)
+	req.Header.Set("media-user-token", token)
+	req.Header.Set("Origin", "https://music.apple.com")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+	resp, err = client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	return resp.StatusCode == 200
 }
 
 func init() {
