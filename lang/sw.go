@@ -634,6 +634,8 @@ func SW() *Strings {
 		SprDefault:             "Ujumbe huu ni wako tu",
 		OnlyDefault:            "Matokeo yaliyozalishwa yanaonekana kwa mtumaji pekee",
 		OnlyFailed:             "Ujumbe wa pekee umeshindwa: %s",
+		PlayUsage:              "Usage: .play <song name>",
+		PlayFailed:             "Download failed",
 		SongUsage:              "Matumizi: .song <jina la wimbo>",
 		SongFailed:             "Wimbo umeshindwa",
 	}

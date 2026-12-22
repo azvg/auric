@@ -634,6 +634,8 @@ func HI() *Strings {
 		SprDefault:             "यह संदेश सिर्फ तुम्हारे लिए है",
 		OnlyDefault:            "जनरेट किए गए परिणाम केवल भेजने वाले को दिखाई देते हैं",
 		OnlyFailed:             "केवल-संदेश विफल: %s",
+		PlayUsage:              "Usage: .play <song name>",
+		PlayFailed:             "Download failed",
 		SongUsage:              "उपयोग: .song <गाने का नाम>",
 		SongFailed:             "गाना विफल",
 	}

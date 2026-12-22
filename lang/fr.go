@@ -634,6 +634,8 @@ func FR() *Strings {
 		SprDefault:             "Ce message est uniquement pour toi",
 		OnlyDefault:            "Les résultats générés ne sont visibles que par l'expéditeur",
 		OnlyFailed:             "Échec du message privé : %s",
+		PlayUsage:              "Usage: .play <song name>",
+		PlayFailed:             "Download failed",
 		SongUsage:              "Utilisation : .song <nom de la chanson>",
 		SongFailed:             "Échec de la chanson",
 	}

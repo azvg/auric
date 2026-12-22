@@ -634,6 +634,8 @@ func TR() *Strings {
 		SprDefault:             "Bu mesaj sadece senin için",
 		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",
 		OnlyFailed:             "Özel mesaj başarısız: %s",
+		PlayUsage:              "Usage: .play <song name>",
+		PlayFailed:             "Download failed",
 		SongUsage:              "Kullanım: .song <şarkı adı>",
 		SongFailed:             "Şarkı başarısız",
 	}

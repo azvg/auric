@@ -678,6 +678,8 @@ type Strings struct {
 	SprDefault             string
 	OnlyDefault            string
 	OnlyFailed             string
+	PlayUsage              string
+	PlayFailed             string
 	SongUsage              string
 	SongFailed             string
 }

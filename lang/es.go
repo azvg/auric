@@ -634,6 +634,8 @@ func ES() *Strings {
 		SprDefault:             "Este mensaje es solo para ti",
 		OnlyDefault:            "Los resultados generados solo son visibles para el remitente",
 		OnlyFailed:             "El mensaje privado falló: %s",
+		PlayUsage:              "Usage: .play <song name>",
+		PlayFailed:             "Download failed",
 		SongUsage:              "Uso: .song <nombre de la canción>",
 		SongFailed:             "La canción falló",
 	}
