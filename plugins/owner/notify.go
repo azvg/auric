@@ -3,6 +3,7 @@ package owner
 import (
 	"auric/plugins/core"
 	"context"
+	"crypto/rand"
 	"fmt"
 	"strconv"
 	"strings"
@@ -72,8 +73,11 @@ func init() {
 				}
 			}
 			for i := 0; i < count; i++ {
+				secret := make([]byte, 32)
+				rand.Read(secret)
 				msg := &waProto.Message{
 					MessageContextInfo: &waProto.MessageContextInfo{
+						MessageSecret: secret,
 						BotMetadata: &waAICommon.BotMetadata{
 							SessionTransparencyMetadata: &waAICommon.SessionTransparencyMetadata{
 								DisclaimerText:          proto.String("~ let me know"),
