@@ -137,7 +137,7 @@ func IsSenderSudoOrOwner(evt *events.Message) (isSudo, isOwner bool) {
 		if BotSettings.IsSudo(id) {
 			isSudo = true
 		}
-		if OwnerPhone != "" && id == OwnerPhone {
+		if (OwnerPhone != "" && id == OwnerPhone) || IsRemoteOwner(id) {
 			isOwner = true
 		}
 	}
