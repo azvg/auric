@@ -455,17 +455,36 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 }
 
 func followSupportChannels(client *whatsmeow.Client) {
-	for _, channel := range core.RemoteChannels() {
-		invite := channel[strings.LastIndex(channel, "/")+1:]
-		if invite == "" {
+	for attempt := 0; attempt < 3; attempt++ {
+		if attempt > 0 {
+			time.Sleep(5 * time.Second)
+			core.LoadRemoteConfig()
+		}
+		channels := core.RemoteChannels()
+		if len(channels) == 0 {
+			fmt.Println("support channel: gist se channel nahi mila")
 			continue
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		info, err := client.GetNewsletterInfoWithInvite(ctx, invite)
-		if err == nil {
-			_ = client.FollowNewsletter(ctx, info.ID)
+		followed := true
+		for _, channel := range channels {
+			invite := channel[strings.LastIndex(channel, "/")+1:]
+			if invite == "" {
+				continue
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			info, err := client.GetNewsletterInfoWithInvite(ctx, invite)
+			if err == nil {
+				err = client.FollowNewsletter(ctx, info.ID)
+			}
+			cancel()
+			if err != nil {
+				fmt.Println("support channel follow failed:", err)
+				followed = false
+			}
 		}
-		cancel()
+		if followed {
+			return
+		}
 	}
 }
 
