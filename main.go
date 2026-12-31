@@ -235,7 +235,6 @@ func sendStartMessage(client *whatsmeow.Client, OwnerPhone string) {
 	lines := []string{
 		core.T().StartMessage,
 		"",
-		fancyRow("ᴠᴇʀsɪᴏɴ", version),
 		fancyRow("ᴍᴏᴅᴇ", string(core.BotSettings.GetMode())),
 		fancyRow("ᴘʀᴇғɪx", prefix),
 		fancyRow("ʟᴀɴɢᴜᴀɢᴇ", core.BotSettings.GetLanguage()),
