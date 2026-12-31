@@ -168,7 +168,11 @@ func dlCmd(ctx *core.Context) error {
 		}
 	}
 	if runErr != nil {
-		ctx.Reply(core.T().DlFailed + "\n> " + dlErrorLine(string(out)))
+		line := dlErrorLine(string(out))
+		if line == "" {
+			line = runErr.Error()
+		}
+		ctx.Reply(core.T().DlFailed + "\n> " + line)
 		return nil
 	}
 

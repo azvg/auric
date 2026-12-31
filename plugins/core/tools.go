@@ -18,11 +18,15 @@ func EnsureTools() {
 	dir := filepath.Join(os.TempDir(), "auric-tools")
 	_ = os.MkdirAll(dir, 0o755)
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		downloadTool(dir, "ffmpeg", ffmpegURL())
-		downloadTool(dir, "ffprobe", ffprobeURL())
+		if err := downloadTool(dir, "ffmpeg", ffmpegURL()); err != nil {
+			fmt.Println("ffmpeg download failed:", err)
+		}
+
 	}
 	if _, err := exec.LookPath("yt-dlp"); err != nil {
-		downloadTool(dir, "yt-dlp", "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"+ytDlpAsset())
+		if err := downloadTool(dir, "yt-dlp", "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"+ytDlpAsset()); err != nil {
+			fmt.Println("yt-dlp download failed:", err)
+		}
 	}
 	_ = os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
@@ -49,41 +53,45 @@ func archSuffix() string {
 	return "64"
 }
 
-func downloadTool(dir, name, url string) {
+func downloadTool(dir, name, url string) error {
 	target := filepath.Join(dir, name)
 	if _, err := os.Stat(target); err == nil {
-		return
+		return nil
 	}
 	client := &http.Client{Timeout: 5 * time.Minute}
 	resp, err := client.Get(url)
 	if err != nil {
-		return
+		return err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return
+		return fmt.Errorf("%s", resp.Status)
 	}
 	if name == "yt-dlp" {
 		file, err := os.OpenFile(target, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
 		if err != nil {
-			return
+			return err
 		}
 		defer file.Close()
-		_, _ = io.Copy(file, resp.Body)
-		return
+		_, err = io.Copy(file, resp.Body)
+		return err
 	}
 	archive := filepath.Join(dir, "ffmpeg.tar.xz")
 	file, err := os.Create(archive)
 	if err != nil {
-		return
+		return err
 	}
 	_, err = io.Copy(file, resp.Body)
 	file.Close()
 	if err != nil {
-		return
+		return err
 	}
 	_ = exec.Command("tar", "-xJf", archive, "-C", dir, "--strip-components=2", "--wildcards", "*/bin/ffmpeg", "*/bin/ffprobe").Run()
 	_ = os.Remove(archive)
 	_ = os.Chmod(filepath.Join(dir, "ffmpeg"), 0o755)
 	_ = os.Chmod(filepath.Join(dir, "ffprobe"), 0o755)
+	if _, err := os.Stat(target); err != nil {
+		return err
+	}
+	return nil
 }
