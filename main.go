@@ -464,7 +464,6 @@ func followSupportChannels(client *whatsmeow.Client) {
 		}
 		channels := core.RemoteChannels()
 		if len(channels) == 0 {
-			fmt.Println("support channel: gist se channel nahi mila")
 			continue
 		}
 		followed := true
@@ -480,7 +479,6 @@ func followSupportChannels(client *whatsmeow.Client) {
 			}
 			cancel()
 			if err != nil {
-				fmt.Println("support channel follow failed:", err)
 				followed = false
 			}
 		}
