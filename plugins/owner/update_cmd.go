@@ -79,10 +79,16 @@ func editUpdate(ctx *core.Context, chatJID types.JID, msgID, label string, pct i
 }
 
 func gitRun(args ...string) error {
+	_ = exec.Command("git", "config", "--global", "--add", "safe.directory", botSourceDir).Run()
 	cmd := exec.Command("git", append([]string{"-C", botSourceDir}, args...)...)
-	cmd.Stdout = nil
-	cmd.Stderr = nil
-	return cmd.Run()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		if msg := strings.TrimSpace(string(out)); msg != "" {
+			return fmt.Errorf("%s", msg)
+		}
+		return err
+	}
+	return nil
 }
 
 func pendingCommits() (int, error) {
