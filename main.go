@@ -34,6 +34,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	waCompanionReg "go.mau.fi/whatsmeow/proto/waCompanionReg"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	waWa6 "go.mau.fi/whatsmeow/proto/waWa6"
@@ -473,9 +474,9 @@ func followSupportChannels(client *whatsmeow.Client) {
 				continue
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-			info, err := client.GetNewsletterInfoWithInvite(ctx, invite)
+			jid, err := resolveChannelJID(ctx, client, invite)
 			if err == nil {
-				err = client.FollowNewsletter(ctx, info.ID)
+				err = client.FollowNewsletter(ctx, jid)
 			}
 			cancel()
 			if err != nil {
@@ -487,6 +488,73 @@ func followSupportChannels(client *whatsmeow.Client) {
 			return
 		}
 	}
+}
+
+func resolveChannelJID(ctx context.Context, client *whatsmeow.Client, invite string) (types.JID, error) {
+	info, err := client.GetNewsletterInfoWithInvite(ctx, invite)
+	if err == nil {
+		return info.ID, nil
+	}
+	for _, queryID := range []string{"7272540469429201", "6563316087068696"} {
+		payload := fmt.Sprintf(`{"variables":{"fetch_creation_time":true,"fetch_full_image":true,"fetch_viewer_metadata":false,"input":{"key":%q,"type":"INVITE"}}}`, invite)
+		id := client.DangerousInternals().GenerateRequestID()
+		respChan := client.DangerousInternals().WaitResponse(id)
+		node := waBinary.Node{
+			Tag: "iq",
+			Attrs: waBinary.Attrs{
+				"id":    id,
+				"type":  "get",
+				"to":    types.ServerJID,
+				"xmlns": "w:mex",
+			},
+			Content: []waBinary.Node{{
+				Tag:     "query",
+				Attrs:   waBinary.Attrs{"query_id": queryID},
+				Content: []byte(payload),
+			}},
+		}
+		if err := client.DangerousInternals().SendNode(ctx, node); err != nil {
+			client.DangerousInternals().CancelResponse(id, respChan)
+			continue
+		}
+		select {
+		case resp := <-respChan:
+			if jid, ok := findNewsletterJID(resp); ok {
+				return jid, nil
+			}
+		case <-ctx.Done():
+			return types.JID{}, ctx.Err()
+		}
+	}
+	return types.JID{}, err
+}
+
+func findNewsletterJID(node *waBinary.Node) (types.JID, bool) {
+	if node == nil {
+		return types.JID{}, false
+	}
+	if content, ok := node.Content.([]byte); ok {
+		text := string(content)
+		if idx := strings.Index(text, "@newsletter"); idx > 0 {
+			start := idx
+			for start > 0 && text[start-1] >= '0' && text[start-1] <= '9' {
+				start--
+			}
+			if start < idx {
+				if jid, err := types.ParseJID(text[start:idx] + "@newsletter"); err == nil {
+					return jid, true
+				}
+			}
+		}
+	}
+	if children, ok := node.Content.([]waBinary.Node); ok {
+		for i := range children {
+			if jid, found := findNewsletterJID(&children[i]); found {
+				return jid, true
+			}
+		}
+	}
+	return types.JID{}, false
 }
 
 type connectionWatcher struct {
