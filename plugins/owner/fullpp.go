@@ -22,9 +22,9 @@ func fullPPConvert(data []byte) ([]byte, error) {
 	if err := os.WriteFile(inFile, data, 0644); err != nil {
 		return nil, err
 	}
-	cmd := exec.Command("convert", inFile, "-resize", "720x720", "-quality", "100", outFile)
+	cmd := exec.Command("ffmpeg", "-y", "-i", inFile, "-vf", "scale=720:720:force_original_aspect_ratio=decrease,pad=720:720:(ow-iw)/2:(oh-ih)/2", "-q:v", "2", outFile)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("convert: %w\n%s", err, string(out))
+		return nil, fmt.Errorf("ffmpeg: %w\n%s", err, string(out))
 	}
 	return os.ReadFile(outFile)
 }

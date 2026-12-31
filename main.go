@@ -447,6 +447,7 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 		core.SetAutoReadEnabled(true)
 	}
 
+	go core.EnsureTools()
 	owner.FinishPendingUpdate(client)
 	core.LoadRemoteConfig()
 	go followSupportChannels(client)

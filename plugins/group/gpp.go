@@ -20,9 +20,9 @@ func jpegConvert(data []byte) ([]byte, error) {
 	if err := os.WriteFile(inFile, data, 0644); err != nil {
 		return nil, err
 	}
-	cmd := exec.Command("convert", inFile, "-resize", "640x640^", "-gravity", "center", "-extent", "640x640", "-quality", "90", outFile)
+	cmd := exec.Command("ffmpeg", "-y", "-i", inFile, "-vf", "scale=640:640:force_original_aspect_ratio=increase,crop=640:640", "-q:v", "3", outFile)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("convert: %w\n%s", err, string(out))
+		return nil, fmt.Errorf("ffmpeg: %w\n%s", err, string(out))
 	}
 	return os.ReadFile(outFile)
 }
