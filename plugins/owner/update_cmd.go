@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -109,7 +110,12 @@ func buildAndRestart(ctx *core.Context, chatJID types.JID, msgID types.MessageID
 
 	buildDone := make(chan error, 1)
 	go func() {
-		cmd := exec.Command("go", "build",
+		goBin, err := goBinary()
+		if err != nil {
+			buildDone <- err
+			return
+		}
+		cmd := exec.Command(goBin, "build",
 			"-ldflags", ldflags,
 			"-trimpath",
 			"-o", tmpPath,
@@ -155,6 +161,32 @@ buildLoop:
 	if restartFunc != nil {
 		go restartFunc()
 	}
+}
+
+func goBinary() (string, error) {
+	if path, err := exec.LookPath("go"); err == nil {
+		return path, nil
+	}
+	toolchain := filepath.Join(botSourceDir, ".go-toolchain")
+	goBin := filepath.Join(toolchain, "go", "bin", "go")
+	if _, err := os.Stat(goBin); err == nil {
+		return goBin, nil
+	}
+	if err := os.MkdirAll(toolchain, 0o755); err != nil {
+		return "", err
+	}
+	url := fmt.Sprintf("https://go.dev/dl/go1.26.0.%s-%s.tar.gz", runtime.GOOS, runtime.GOARCH)
+	archive := filepath.Join(toolchain, "go.tar.gz")
+	if err := exec.Command("curl", "-fsSL", "-o", archive, url).Run(); err != nil {
+		if err := exec.Command("wget", "-q", "-O", archive, url).Run(); err != nil {
+			return "", err
+		}
+	}
+	if err := exec.Command("tar", "-xzf", archive, "-C", toolchain).Run(); err != nil {
+		return "", err
+	}
+	_ = os.Remove(archive)
+	return goBin, nil
 }
 
 func init() {
