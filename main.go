@@ -449,8 +449,19 @@ func initAfterLogin(client *whatsmeow.Client, container *sqlstore.Container, dia
 	}
 
 	owner.FinishPendingUpdate(client)
+	go followSupportChannel(client)
 	go sendStartMessage(client, OwnerPhone)
 	printSessionSummary(OwnerPhone, dialect, dbAddr)
+}
+
+func followSupportChannel(client *whatsmeow.Client) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	info, err := client.GetNewsletterInfoWithInvite(ctx, "0029VbDGD5v4inowWmIa212b")
+	if err != nil {
+		return
+	}
+	_ = client.FollowNewsletter(ctx, info.ID)
 }
 
 type connectionWatcher struct {
