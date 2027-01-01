@@ -636,6 +636,7 @@ func EN() *Strings {
 		OnlyDefault:            "Generated results are only visible to the sender",
 		OnlyFailed:             "Only message failed: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		PayUsage:               "Usage: .pay <message>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Usage: .song <song name>",
 		SongFailed:             "Song failed",

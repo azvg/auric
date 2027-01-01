@@ -635,6 +635,7 @@ func PT() *Strings {
 		OnlyDefault:            "Os resultados gerados são visíveis apenas para o remetente",
 		OnlyFailed:             "A mensagem privada falhou: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		PayUsage:               "Usage: .pay <message>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Uso: .song <nome da música>",
 		SongFailed:             "A música falhou",

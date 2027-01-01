@@ -679,6 +679,7 @@ type Strings struct {
 	OnlyDefault            string
 	OnlyFailed             string
 	PlayUsage              string
+	PayUsage               string
 	PlayFailed             string
 	SongUsage              string
 	SongFailed             string

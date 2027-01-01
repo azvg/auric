@@ -635,6 +635,7 @@ func IT() *Strings {
 		OnlyDefault:            "I risultati generati sono visibili solo al mittente",
 		OnlyFailed:             "Messaggio privato non riuscito: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		PayUsage:               "Usage: .pay <message>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Uso: .song <nome della canzone>",
 		SongFailed:             "Canzone non riuscita",
