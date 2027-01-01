@@ -21,6 +21,9 @@ var socialSites = map[string][]string{
 
 func init() {
 	for name := range socialSites {
+		if name == "tiktok" {
+			continue
+		}
 		site := name
 		core.Register(&core.Command{
 			Pattern:  site,
