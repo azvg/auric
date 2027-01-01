@@ -62,7 +62,7 @@ func tiktokCmd(ctx *core.Context) error {
 	if video == "" {
 		video = data.Data.Play
 	}
-	if video == "" || !sendRemoteMedia(ctx, client, video, whatsmeow.MediaVideo, "video/mp4", data.Data.Title) {
+	if video == "" || !sendRemoteMedia(ctx, client, video, whatsmeow.MediaVideo, "video/mp4", "") {
 		ctx.Reply(core.T().DlFailed)
 	}
 	return nil
@@ -82,6 +82,12 @@ func sendRemoteMedia(ctx *core.Context, client *http.Client, link string, mediaT
 	if err != nil {
 		return false
 	}
+	contextInfo := &waProto.ContextInfo{
+		StanzaID:      proto.String(ctx.Event.Info.ID),
+		Participant:   proto.String(ctx.Event.Info.Sender.String()),
+		QuotedMessage: &waProto.Message{Conversation: proto.String("")},
+		RemoteJID:     proto.String(ctx.Event.Info.Chat.String()),
+	}
 	msg := &waProto.Message{}
 	switch mediaType {
 	case whatsmeow.MediaImage:
@@ -89,14 +95,14 @@ func sendRemoteMedia(ctx *core.Context, client *http.Client, link string, mediaT
 			URL: proto.String(uploaded.URL), DirectPath: proto.String(uploaded.DirectPath),
 			MediaKey: uploaded.MediaKey, Mimetype: proto.String(mimetype),
 			FileEncSHA256: uploaded.FileEncSHA256, FileSHA256: uploaded.FileSHA256,
-			FileLength: proto.Uint64(uint64(len(buffer))),
+			FileLength: proto.Uint64(uint64(len(buffer))), ContextInfo: contextInfo,
 		}
 	default:
 		msg.VideoMessage = &waProto.VideoMessage{
 			URL: proto.String(uploaded.URL), DirectPath: proto.String(uploaded.DirectPath),
 			MediaKey: uploaded.MediaKey, Mimetype: proto.String(mimetype),
 			FileEncSHA256: uploaded.FileEncSHA256, FileSHA256: uploaded.FileSHA256,
-			FileLength: proto.Uint64(uint64(len(buffer))), Caption: proto.String(caption),
+			FileLength: proto.Uint64(uint64(len(buffer))), Caption: proto.String(caption), ContextInfo: contextInfo,
 		}
 	}
 	_, err = ctx.Client.SendMessage(context.Background(), ctx.Event.Info.Chat, msg)
