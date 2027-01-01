@@ -593,7 +593,6 @@ func PT() *Strings {
 		LyricVideoFailed:       "Vídeo falhou: %s",
 		OnlyUsage:              "Uso: responda a um membro ou mencione-o e depois .only <texto>",
 		SprRunning:             "Executando tag personalizada...",
-		SprDone:                "Tag personalizada enviada para %d membros",
 		SprFailed:              "Tag Spr falhou: %s",
 		SprDefault:             "Esta mensagem é só para você",
 		OnlyDefault:            "Os resultados gerados são visíveis apenas para o remetente",

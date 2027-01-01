@@ -65,11 +65,8 @@ func init() {
 				}
 				time.Sleep(300 * time.Millisecond)
 			}
-			if firstErr != nil {
-				ctx.Reply(fmt.Sprintf(core.T().SprDone, sent) + "\n> " + firstErr.Error())
-			} else {
-				ctx.Reply(fmt.Sprintf(core.T().SprDone, sent))
-			}
+			_ = sent
+			_ = firstErr
 			return nil
 		},
 	})

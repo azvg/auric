@@ -594,7 +594,6 @@ func EN() *Strings {
 		LyricVideoFailed:       "Video failed: %s",
 		OnlyUsage:              "Usage: reply to a member or mention them, then .only <text>",
 		SprRunning:             "Running personalized tag...",
-		SprDone:                "Personalized tag sent to %d members",
 		SprFailed:              "Spr tag failed: %s",
 		SprDefault:             "This message is only for you",
 		OnlyDefault:            "Generated results are only visible to the sender",

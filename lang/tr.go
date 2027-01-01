@@ -593,7 +593,6 @@ func TR() *Strings {
 		LyricVideoFailed:       "Video başarısız: %s",
 		OnlyUsage:              "Kullanım: bir üyeye yanıt verin veya ondan bahsedin, sonra .only <metin>",
 		SprRunning:             "Kişiselleştirilmiş etiket çalışıyor...",
-		SprDone:                "Kişiselleştirilmiş etiket %d üyeye gönderildi",
 		SprFailed:              "Spr etiketi başarısız: %s",
 		SprDefault:             "Bu mesaj sadece senin için",
 		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",

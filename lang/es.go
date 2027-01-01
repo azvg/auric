@@ -593,7 +593,6 @@ func ES() *Strings {
 		LyricVideoFailed:       "Video falló: %s",
 		OnlyUsage:              "Uso: responde a un miembro o menciónalo y luego .only <texto>",
 		SprRunning:             "Ejecutando etiqueta personalizada...",
-		SprDone:                "Etiqueta personalizada enviada a %d miembros",
 		SprFailed:              "Etiqueta Spr falló: %s",
 		SprDefault:             "Este mensaje es solo para ti",
 		OnlyDefault:            "Los resultados generados solo son visibles para el remitente",

@@ -593,7 +593,6 @@ func AR() *Strings {
 		LyricVideoFailed:       "فشل الفيديو: %s",
 		OnlyUsage:              "الاستخدام: رد على عضو أو اذكره ثم .only <نص>",
 		SprRunning:             "جارٍ تشغيل الوسم الشخصي...",
-		SprDone:                "تم إرسال الوسم الشخصي إلى %d عضو",
 		SprFailed:              "فشل وسم Spr: %s",
 		SprDefault:             "هذه الرسالة لك فقط",
 		OnlyDefault:            "النتائج المولدة مرئية للمرسل فقط",

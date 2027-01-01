@@ -593,7 +593,6 @@ func SW() *Strings {
 		LyricVideoFailed:       "Video imeshindwa: %s",
 		OnlyUsage:              "Matumizi: mjibu mwanachama au mtaje, kisha .only <maandishi>",
 		SprRunning:             "Inaendesha tagi maalum...",
-		SprDone:                "Tagi maalum imetumwa kwa wanachama %d",
 		SprFailed:              "Tagi ya Spr imeshindwa: %s",
 		SprDefault:             "Ujumbe huu ni wako tu",
 		OnlyDefault:            "Matokeo yaliyozalishwa yanaonekana kwa mtumaji pekee",

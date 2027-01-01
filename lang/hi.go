@@ -593,7 +593,6 @@ func HI() *Strings {
 		LyricVideoFailed:       "Video fail: %s",
 		OnlyUsage:              "उपयोग: किसी सदस्य को जवाब दें या मेंशन करें, फिर .only <टेक्स्ट>",
 		SprRunning:             "पर्सनलाइज़्ड टैग चल रहा है...",
-		SprDone:                "पर्सनलाइज़्ड टैग %d सदस्यों को भेजा गया",
 		SprFailed:              "Spr टैग विफल: %s",
 		SprDefault:             "यह संदेश सिर्फ तुम्हारे लिए है",
 		OnlyDefault:            "जनरेट किए गए परिणाम केवल भेजने वाले को दिखाई देते हैं",

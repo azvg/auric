@@ -636,7 +636,6 @@ type Strings struct {
 	LyricVideoFailed       string
 	OnlyUsage              string
 	SprRunning             string
-	SprDone                string
 	SprFailed              string
 	SprDefault             string
 	OnlyDefault            string

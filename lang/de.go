@@ -593,7 +593,6 @@ func DE() *Strings {
 		LyricVideoFailed:       "Video fehlgeschlagen: %s",
 		OnlyUsage:              "Verwendung: Auf ein Mitglied antworten oder es erwähnen, dann .only <Text>",
 		SprRunning:             "Personalisiertes Tag läuft...",
-		SprDone:                "Personalisiertes Tag an %d Mitglieder gesendet",
 		SprFailed:              "Spr-Tag fehlgeschlagen: %s",
 		SprDefault:             "Diese Nachricht ist nur für dich",
 		OnlyDefault:            "Generierte Ergebnisse sind nur für den Absender sichtbar",

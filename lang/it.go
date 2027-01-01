@@ -593,7 +593,6 @@ func IT() *Strings {
 		LyricVideoFailed:       "Video fallito: %s",
 		OnlyUsage:              "Uso: rispondi a un membro o menzionalo, poi .only <testo>",
 		SprRunning:             "Tag personalizzato in corso...",
-		SprDone:                "Tag personalizzato inviato a %d membri",
 		SprFailed:              "Tag Spr fallito: %s",
 		SprDefault:             "Questo messaggio è solo per te",
 		OnlyDefault:            "I risultati generati sono visibili solo al mittente",
