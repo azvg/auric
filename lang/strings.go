@@ -559,14 +559,7 @@ type Strings struct {
 	ScStatusListEmpty      string
 	ScStatusDeleted        string
 	ScStatusNotFound       string
-	ScheduleUsage          string
 	TooFarAhead            string
-	ScheduleTooLong        string
-	ScheduleSet            string
-	ScheduleEmpty          string
-	DelScheduleUsage       string
-	ScheduleNotFound       string
-	ScheduleDeleted        string
 	MuteAtUsageEmpty       string
 	MuteScheduleHeader     string
 	MuteAtRemoved          string
