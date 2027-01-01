@@ -514,16 +514,6 @@ type Strings struct {
 	ShortFailed    string
 	ShortResult    string
 
-	BudgetBadAmount    string
-	BudgetIncomeAdded  string
-	BudgetExpenseAdded string
-	BudgetSummary      string
-	BudgetEmpty        string
-	BudgetBadMonth     string
-	BudgetDelUsage     string
-	BudgetDeleted      string
-	BudgetDelNotFound  string
-
 	CustomCmdUsage     string
 	CustomCmdBadName   string
 	CustomCmdShadow    string
