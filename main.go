@@ -392,7 +392,7 @@ func main() {
 			fmt.Printf("\nPairing %s — generating a link code…\n", *phoneArg)
 			fmt.Println("Waiting 10 seconds before generating pairing code...")
 			time.Sleep(10 * time.Second)
-			code, err := pairPhoneCustom(ctx, client, *phoneArg)
+			code, err := core.PairPhoneCustom(ctx, client, *phoneArg)
 			if err != nil {
 				fmt.Println("Pairing failed:", err)
 				fmt.Println("Wait a few hours and try once with a fresh code. Repeated attempts get rate limited.")

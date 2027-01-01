@@ -1,4 +1,4 @@
-package main
+package core
 
 import (
 	"context"
@@ -28,7 +28,7 @@ type phoneLinkingCache struct {
 	pairingRef  string
 }
 
-func pairPhoneCustom(ctx context.Context, client *whatsmeow.Client, phone string) (string, error) {
+func PairPhoneCustom(ctx context.Context, client *whatsmeow.Client, phone string) (string, error) {
 	phone = strings.Map(func(r rune) rune {
 		if r >= '0' && r <= '9' {
 			return r
