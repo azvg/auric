@@ -597,6 +597,7 @@ func ES() *Strings {
 		OnlyDefault:            "Los resultados generados solo son visibles para el remitente",
 		OnlyFailed:             "El mensaje privado falló: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		SocialUsage:            "Uso: .%s <enlace>",
 		PayUsage:               "Uso: .pay <mensaje>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Uso: .song <nombre de la canción>",

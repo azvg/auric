@@ -597,6 +597,7 @@ func TR() *Strings {
 		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",
 		OnlyFailed:             "Özel mesaj başarısız: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		SocialUsage:            "Kullanım: .%s <bağlantı>",
 		PayUsage:               "Kullanım: .pay <mesaj>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Kullanım: .song <şarkı adı>",

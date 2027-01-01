@@ -597,6 +597,7 @@ func HI() *Strings {
 		OnlyDefault:            "जनरेट किए गए परिणाम केवल भेजने वाले को दिखाई देते हैं",
 		OnlyFailed:             "केवल-संदेश विफल: %s",
 		PlayUsage:              "Usage: .play <song name>",
+		SocialUsage:            "उपयोग: .%s <link>",
 		PayUsage:               "उपयोग: .pay <संदेश>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "उपयोग: .song <गाने का नाम>",
