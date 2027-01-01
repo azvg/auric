@@ -144,7 +144,13 @@ func fetchGistRaw(arg string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	return "plugin.go", string(body), nil
+	name := "plugin.go"
+	if resp.Request != nil && resp.Request.URL != nil {
+		if base := filepath.Base(resp.Request.URL.Path); strings.HasSuffix(base, ".go") {
+			name = base
+		}
+	}
+	return name, string(body), nil
 }
 
 func pluginCmd(ctx *core.Context) error {
