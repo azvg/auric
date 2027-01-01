@@ -39,9 +39,9 @@ func playCmd(ctx *core.Context) error {
 			return nil
 		}
 	}
-	downloadURL := omegaAudio(client, ytURL)
+	downloadURL, apiErr := omegaAudio(client, ytURL)
 	if downloadURL == "" {
-		ctx.Reply(core.T().PlayFailed + " (api)")
+		ctx.Reply(core.T().PlayFailed + " (api) " + apiErr)
 		return nil
 	}
 	audioResp, err := client.Get(downloadURL)
@@ -101,12 +101,13 @@ func youtubeSearch(client *http.Client, query string) string {
 	return "https://www.youtube.com/watch?v=" + string(match[1])
 }
 
-func omegaAudio(client *http.Client, ytURL string) string {
+func omegaAudio(client *http.Client, ytURL string) (string, string) {
 	resp, err := client.Get("https://api.omegatech.app/api/download/YouTube?action=download&url=" + url.QueryEscape(ytURL) + "&type=audio&bitrate=128")
 	if err != nil {
-		return ""
+		return "", err.Error()
 	}
 	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	var data struct {
 		Success bool `json:"success"`
 		Data    struct {
@@ -117,8 +118,8 @@ func omegaAudio(client *http.Client, ytURL string) string {
 			} `json:"audio"`
 		} `json:"data"`
 	}
-	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Success {
-		return ""
+	if json.Unmarshal(body, &data) != nil || !data.Success || data.Data.Audio.MP3.DownloadURL == "" {
+		return "", string(body)
 	}
-	return data.Data.Audio.MP3.DownloadURL
+	return data.Data.Audio.MP3.DownloadURL, ""
 }
