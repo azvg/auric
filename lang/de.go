@@ -635,7 +635,7 @@ func DE() *Strings {
 		OnlyDefault:            "Generierte Ergebnisse sind nur für den Absender sichtbar",
 		OnlyFailed:             "Nur-Nachricht fehlgeschlagen: %s",
 		PlayUsage:              "Usage: .play <song name>",
-		PayUsage:               "Usage: .pay <message>\n.pay all <message>",
+		PayUsage:               "Verwendung: .pay <Nachricht>\n.pay all <Nachricht>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Verwendung: .song <Songname>",
 		SongFailed:             "Song fehlgeschlagen",

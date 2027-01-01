@@ -635,7 +635,7 @@ func AR() *Strings {
 		OnlyDefault:            "النتائج المولدة مرئية للمرسل فقط",
 		OnlyFailed:             "فشل إرسال الرسالة الخاصة: %s",
 		PlayUsage:              "Usage: .play <song name>",
-		PayUsage:               "Usage: .pay <message>\n.pay all <message>",
+		PayUsage:               "الاستخدام: .pay <رسالة>\n.pay all <رسالة>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "الاستخدام: .song <اسم الأغنية>",
 		SongFailed:             "فشلت الأغنية",
