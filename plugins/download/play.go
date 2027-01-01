@@ -39,25 +39,9 @@ func playCmd(ctx *core.Context) error {
 			return nil
 		}
 	}
-	downloadURL := ""
-	for i := 0; i < 3 && downloadURL == ""; i++ {
-		downloadURL, _ = omegaAudio(client, ytURL)
-	}
-	if downloadURL == "" {
-		ctx.Reply(core.T().PlayFailed + " (api)")
-		return nil
-	}
-	req, _ := http.NewRequest(http.MethodGet, downloadURL, nil)
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36")
-	audioResp, err := client.Do(req)
-	if err != nil || audioResp.StatusCode != http.StatusOK {
-		ctx.Reply(core.T().PlayFailed + " (audio)")
-		return nil
-	}
-	buffer, err := io.ReadAll(io.LimitReader(audioResp.Body, 64<<20))
-	audioResp.Body.Close()
-	if err != nil || len(buffer) == 0 {
-		ctx.Reply(core.T().PlayFailed + " (audio)")
+	buffer := fetchPlayAudio(client, ytURL)
+	if len(buffer) == 0 {
+		ctx.Reply(core.T().PlayFailed)
 		return nil
 	}
 	uploaded, err := ctx.Client.Upload(context.Background(), buffer, whatsmeow.MediaAudio)
@@ -106,10 +90,10 @@ func youtubeSearch(client *http.Client, query string) string {
 	return "https://www.youtube.com/watch?v=" + string(match[1])
 }
 
-func omegaAudio(client *http.Client, ytURL string) (string, string) {
+func omegaAudio(client *http.Client, ytURL string) string {
 	resp, err := client.Get("https://api.omegatech.app/api/download/ytmp3?url=" + url.QueryEscape(ytURL))
 	if err != nil {
-		return "", err.Error()
+		return ""
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
@@ -120,7 +104,74 @@ func omegaAudio(client *http.Client, ytURL string) (string, string) {
 		} `json:"data"`
 	}
 	if json.Unmarshal(body, &data) != nil || !data.Success || data.Data.DownloadURL == "" {
-		return "", string(body)
+		return ""
 	}
-	return data.Data.DownloadURL, ""
+	return data.Data.DownloadURL
+}
+
+func fetchPlayAudio(client *http.Client, ytURL string) []byte {
+	results := make(chan []byte, 3)
+	for _, api := range []func(*http.Client, string) string{omegaAudio, vexoraAudio, ytdlAudio} {
+		go func(api func(*http.Client, string) string) {
+			link := api(client, ytURL)
+			if link == "" {
+				results <- nil
+				return
+			}
+			req, _ := http.NewRequest(http.MethodGet, link, nil)
+			req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36")
+			resp, err := client.Do(req)
+			if err != nil || resp.StatusCode != http.StatusOK {
+				results <- nil
+				return
+			}
+			buffer, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+			resp.Body.Close()
+			if err != nil || len(buffer) < 10000 {
+				results <- nil
+				return
+			}
+			results <- buffer
+		}(api)
+	}
+	for i := 0; i < 3; i++ {
+		if buffer := <-results; len(buffer) > 0 {
+			return buffer
+		}
+	}
+	return nil
+}
+
+func vexoraAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://vexora-api-orcin.vercel.app/api/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Status bool `json:"status"`
+		Result struct {
+			AudioDownload string `json:"audio_download"`
+		} `json:"result"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Status {
+		return ""
+	}
+	return data.Result.AudioDownload
+}
+
+func ytdlAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://ytdl-neww.vercel.app/api/v2/ytmp3?quality=128&url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Success     bool   `json:"success"`
+		DownloadURL string `json:"downloadUrl"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Success {
+		return ""
+	}
+	return data.DownloadURL
 }
