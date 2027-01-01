@@ -102,11 +102,49 @@ func fetchGist(gistID string) (filename, content string, err error) {
 }
 
 func extractGistID(input string) string {
-	input = strings.TrimSpace(input)
-	input = strings.TrimPrefix(input, "https://")
-	input = strings.TrimPrefix(input, "http://")
-	parts := strings.Split(strings.TrimSuffix(input, "/"), "/")
+	parts := strings.Split(strings.Trim(strings.TrimSpace(input), "/"), "/")
+	for _, part := range parts {
+		if len(part) >= 20 && isHex(part) {
+			return part
+		}
+	}
 	return parts[len(parts)-1]
+}
+
+func isHex(s string) bool {
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+func fetchGistRaw(arg string) (string, string, error) {
+	parts := strings.Split(strings.Trim(strings.TrimSpace(arg), "/"), "/")
+	user := ""
+	for i, part := range parts {
+		if strings.Contains(part, "gist.github.com") && i+1 < len(parts) {
+			user = parts[i+1]
+		}
+	}
+	if user == "" {
+		return "", "", fmt.Errorf("gist user not found")
+	}
+	url := "https://gist.githubusercontent.com/" + user + "/" + extractGistID(arg) + "/raw"
+	resp, err := pluginHTTPClient.Get(url)
+	if err != nil {
+		return "", "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", "", fmt.Errorf("gist fetch failed: %s", resp.Status)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, pluginMaxBytes))
+	if err != nil {
+		return "", "", err
+	}
+	return "plugin.go", string(body), nil
 }
 
 func pluginCmd(ctx *core.Context) error {
@@ -148,8 +186,10 @@ func pluginCmd(ctx *core.Context) error {
 	var err error
 
 	if strings.Contains(arg, "gist.github.com") || strings.Contains(arg, "gist.com") {
-		gistID := extractGistID(arg)
-		filename, content, err = fetchGist(gistID)
+		filename, content, err = fetchGistRaw(arg)
+		if err != nil {
+			filename, content, err = fetchGist(extractGistID(arg))
+		}
 		if err != nil {
 			ctx.Reply(fmt.Sprintf(core.T().PluginFetchFail, err.Error()))
 			return nil
