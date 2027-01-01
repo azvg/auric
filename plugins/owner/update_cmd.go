@@ -128,7 +128,11 @@ func buildAndRestart(ctx *core.Context, chatJID types.JID, msgID types.MessageID
 			".",
 		)
 		cmd.Dir = botSourceDir
-		buildDone <- cmd.Run()
+		out, err := cmd.CombinedOutput()
+		if err != nil && len(out) > 0 {
+			err = fmt.Errorf("%s", strings.TrimSpace(string(out)))
+		}
+		buildDone <- err
 	}()
 
 	ticker := time.NewTicker(time.Second)
