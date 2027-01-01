@@ -39,7 +39,10 @@ func playCmd(ctx *core.Context) error {
 			return nil
 		}
 	}
-	downloadURL, _ := omegaAudio(client, ytURL)
+	downloadURL := ""
+	for i := 0; i < 3 && downloadURL == ""; i++ {
+		downloadURL, _ = omegaAudio(client, ytURL)
+	}
 	if downloadURL == "" {
 		ctx.Reply(core.T().PlayFailed + " (api)")
 		return nil
