@@ -599,7 +599,7 @@ func TR() *Strings {
 		OnlyDefault:            "Oluşturulan sonuçlar yalnızca gönderene görünür",
 		OnlyFailed:             "Özel mesaj başarısız: %s",
 		PlayUsage:              "Usage: .play <song name>",
-		PayUsage:               "Kullanım: .pay <mesaj>\n.pay all <mesaj>",
+		PayUsage:               "Kullanım: .pay <mesaj>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Kullanım: .song <şarkı adı>",
 		SongFailed:             "Şarkı başarısız",

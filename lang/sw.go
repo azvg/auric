@@ -599,7 +599,7 @@ func SW() *Strings {
 		OnlyDefault:            "Matokeo yaliyozalishwa yanaonekana kwa mtumaji pekee",
 		OnlyFailed:             "Ujumbe wa pekee umeshindwa: %s",
 		PlayUsage:              "Usage: .play <song name>",
-		PayUsage:               "Matumizi: .pay <ujumbe>\n.pay all <ujumbe>",
+		PayUsage:               "Matumizi: .pay <ujumbe>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Matumizi: .song <jina la wimbo>",
 		SongFailed:             "Wimbo umeshindwa",
