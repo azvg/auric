@@ -44,8 +44,10 @@ func playCmd(ctx *core.Context) error {
 		ctx.Reply(core.T().PlayFailed + " (api)")
 		return nil
 	}
-	audioResp, err := client.Get(downloadURL)
-	if err != nil {
+	req, _ := http.NewRequest(http.MethodGet, downloadURL, nil)
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36")
+	audioResp, err := client.Do(req)
+	if err != nil || audioResp.StatusCode != http.StatusOK {
 		ctx.Reply(core.T().PlayFailed + " (audio)")
 		return nil
 	}
