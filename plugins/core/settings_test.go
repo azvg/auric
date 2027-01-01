@@ -9,7 +9,7 @@ func newSettings() *Settings {
 	return &Settings{
 		Prefixes: []string{"."},
 		Sudoers:  []string{},
-		Mode:     ModePublic,
+		Mode:     ModePrivate,
 		Language: "en",
 	}
 }
@@ -107,8 +107,8 @@ func TestSetPrefixes_EmptyToken(t *testing.T) {
 
 func TestGetMode_Default(t *testing.T) {
 	s := newSettings()
-	if s.GetMode() != ModePublic {
-		t.Fatalf("expected ModePublic, got %q", s.GetMode())
+	if s.GetMode() != ModePrivate {
+		t.Fatalf("expected ModePrivate, got %q", s.GetMode())
 	}
 }
 

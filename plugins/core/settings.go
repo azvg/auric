@@ -45,7 +45,7 @@ type Settings struct {
 var BotSettings = &Settings{
 	Prefixes: []string{"."},
 	Sudoers:  []string{},
-	Mode:     ModePublic,
+	Mode:     ModePrivate,
 	Language: "en",
 }
 
