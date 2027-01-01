@@ -44,6 +44,9 @@ func playCmd(ctx *core.Context) error {
 	}
 	downloadURL := vexoraAudio(client, ytURL)
 	if downloadURL == "" {
+		downloadURL = vexoraAudio(client, ytURL)
+	}
+	if downloadURL == "" {
 		ctx.Reply(core.T().PlayFailed + " (api)")
 		return nil
 	}
