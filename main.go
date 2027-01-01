@@ -629,16 +629,29 @@ func resolveSourceDir() string {
 	if sourceDir != "" {
 		return sourceDir
 	}
+	starts := []string{}
 	if exe, err := os.Executable(); err == nil {
 		if exe, err := filepath.EvalSymlinks(exe); err == nil {
-			if dir := filepath.Dir(exe); looksLikeSourceDir(dir) {
-				return dir
-			}
+			starts = append(starts, filepath.Dir(exe))
 		}
 	}
 	if cwd, err := os.Getwd(); err == nil {
-		if looksLikeSourceDir(cwd) {
-			return cwd
+		starts = append(starts, cwd)
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		starts = append(starts, filepath.Join(home, "auric"))
+	}
+	for _, start := range starts {
+		dir := start
+		for i := 0; i < 5; i++ {
+			if looksLikeSourceDir(dir) {
+				return dir
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
 		}
 	}
 	for _, dir := range candidateSourceDirs() {
