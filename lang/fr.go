@@ -220,7 +220,6 @@ func FR() *Strings {
 		OnlineOff:                 "Toujours en ligne désactivé.",
 		OnlineStatus:              "*Mode en ligne:* %s\n\n.online on\n.online off",
 		StatusInfo:                "*『Visionneur Automatique de Statuts』*\nStatut: `%s`\n\n_.status on_ — activer\n_.status off_ — désactiver\n_.status <jid>_ — transférer au jid\n_.status no-dl_ — voir uniquement\n_.status except-view <jid,...>_ — ignorer contacts\n_.status only-view <jid,...>_ — uniquement ces contacts\n_.status reset_ — effacer filtres\n\n> Définissez les emojis dans .env: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "Média introuvable.",
 		UrlReplyMedia:             "Réponds à n'importe quel média",
 		UrlError:                  "Erreur",
 		GstUsage:                  "Réponds à un message avec .gst",

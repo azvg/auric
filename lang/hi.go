@@ -220,7 +220,6 @@ func HI() *Strings {
 		AntichOff:                 "एंटी-चैनल फ़ॉरवर्ड बंद।",
 		AntichStatus:              "*एंटी चैनल फ़ॉरवर्ड*\nस्थिति: %s\n\n.antich on\n.antich off",
 		StatusInfo:                "*『ऑटो स्टेटस व्यूअर』*\nस्थिति: `%s`\n\n_.status on_ — सक्षम करें\n_.status off_ — अक्षम करें\n_.status <jid>_ — jid पर फॉरवर्ड करें\n_.status no-dl_ — केवल देखें\n_.status except-view <jid,...>_ — संपर्क छोड़ें\n_.status only-view <jid,...>_ — केवल ये संपर्क\n_.status reset_ — फ़िल्टर साफ़ करें\n\n> .env में इमोजी सेट करें: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "मीडिया नहीं मिला।",
 		UrlReplyMedia:             "किसी भी मीडिया पर रिप्लाई करें",
 		UrlError:                  "त्रुटि",
 		GstUsage:                  ".gst के साथ किसी संदेश पर रिप्लाई करें",

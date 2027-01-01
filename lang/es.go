@@ -220,7 +220,6 @@ func ES() *Strings {
 		OnlineOff:                 "Siempre en línea desactivado.",
 		OnlineStatus:              "*Modo en línea:* %s\n\n.online on\n.online off",
 		StatusInfo:                "*『Visor Automático de Estados』*\nEstado: `%s`\n\n_.status on_ — activar\n_.status off_ — desactivar\n_.status <jid>_ — reenviar a jid\n_.status no-dl_ — solo ver\n_.status except-view <jid,...>_ — omitir contactos\n_.status only-view <jid,...>_ — solo estos contactos\n_.status reset_ — borrar filtros\n\n> Configura emojis en .env: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "Medio no encontrado.",
 		UrlReplyMedia:             "Responde a cualquier archivo multimedia",
 		UrlError:                  "Error",
 		GstUsage:                  "Responde a un mensaje con .gst",

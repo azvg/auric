@@ -220,7 +220,6 @@ func SW() *Strings {
 		OnlineOff:                 "Daima mtandaoni imezimwa.",
 		OnlineStatus:              "*Hali ya mtandao:* %s\n\n.online on\n.online off",
 		StatusInfo:                "*『Kitazamaji cha Hali Kiotomatiki』*\nHali: `%s`\n\n_.status on_ — washa\n_.status off_ — zima\n_.status <jid>_ — sambaza kwa jid\n_.status no-dl_ — tazama tu\n_.status except-view <jid,...>_ — ruka mawasiliano\n_.status only-view <jid,...>_ — mawasiliano haya tu\n_.status reset_ — futa vichujio\n\n> Weka emoji katika .env: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "Hakuna media iliyopatikana.",
 		UrlReplyMedia:             "Jibu midia yoyote",
 		UrlError:                  "Hitilafu",
 		GstUsage:                  "Jibu ujumbe kwa .gst",

@@ -263,7 +263,6 @@ func IT() *Strings {
 		AstickerSaved:             "Audio salvato. Ora rispondi a uno sticker con .asticker per aggiungerlo.",
 		AstickerNoVideoAudio:      "Quel video non ha audio.",
 		AstickerFailed:            "Impossibile creare lo sticker audio: %s",
-		MediaNotFound:             "Media non trovato.",
 		UrlReplyMedia:             "Rispondi a un qualsiasi media",
 		UrlError:                  "Errore",
 		GstUsage:                  "Rispondi a un messaggio con .gst",

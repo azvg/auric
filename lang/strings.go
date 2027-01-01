@@ -307,7 +307,6 @@ type Strings struct {
 	InviteLink   string
 	InviteFailed string
 
-	MediaNotFound      string
 	DlUsage            string
 	DlFailed           string
 	DlNoFile           string

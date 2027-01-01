@@ -273,7 +273,6 @@ func EN() *Strings {
 		EnvVarHeader:              "*Environment Variables:*\n\n",
 		InviteLink:                "Here's the group invite link: 🔗\n%s",
 		InviteFailed:              "Failed to get invite link.",
-		MediaNotFound:             "Media not found.",
 		DlUsage:                   "*『Download』*\n\n_.dl <song name>_ — download song\n_.dl <url>_ — download video\n_.dl mp3 <url>_ — download audio",
 		DlFailed:                  "*Error:* download failed — URL may be private or unsupported ❌",
 		DlNoFile:                  "*Error:* no file downloaded ❌",

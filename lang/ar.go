@@ -220,7 +220,6 @@ func AR() *Strings {
 		AntichOff:                 "تم تعطيل منع إعادة توجيه القنوات.",
 		AntichStatus:              "*منع إعادة توجيه القنوات*\nالحالة: %s\n\n.antich on\n.antich off",
 		StatusInfo:                "*『عارض الحالة التلقائي』*\nالحالة: `%s`\n\n_.status on_ — تفعيل\n_.status off_ — تعطيل\n_.status <jid>_ — إعادة التوجيه إلى jid\n_.status no-dl_ — مشاهدة فقط\n_.status except-view <jid,...>_ — تخطي جهات اتصال\n_.status only-view <jid,...>_ — فقط هذه الجهات\n_.status reset_ — مسح الفلاتر\n\n> اضبط الإيموجي في .env: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "لم يتم العثور على الوسائط.",
 		UrlReplyMedia:             "رد على أي وسائط",
 		UrlError:                  "خطأ",
 		GstUsage:                  "رد على رسالة باستخدام .gst",

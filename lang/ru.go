@@ -220,7 +220,6 @@ func RU() *Strings {
 		OnlineOff:                 "Всегда онлайн выключено.",
 		OnlineStatus:              "*Режим онлайн:* %s\n\n.online on\n.online off",
 		StatusInfo:                "*『Автопросмотрщик Статусов』*\nСтатус: `%s`\n\n_.status on_ — включить\n_.status off_ — выключить\n_.status <jid>_ — переслать на jid\n_.status no-dl_ — только просмотр\n_.status except-view <jid,...>_ — пропустить контакты\n_.status only-view <jid,...>_ — только эти контакты\n_.status reset_ — очистить фильтры\n\n> Установите эмодзи в .env: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "Медиа не найдено.",
 		UrlReplyMedia:             "Ответьте на любое медиа",
 		UrlError:                  "Ошибка",
 		GstUsage:                  "Ответьте на сообщение командой .gst",

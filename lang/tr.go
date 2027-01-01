@@ -220,7 +220,6 @@ func TR() *Strings {
 		OnlineOff:                 "Her zaman çevrimiçi kapatıldı.",
 		OnlineStatus:              "*Çevrimiçi modu:* %s\n\n.online on\n.online off",
 		StatusInfo:                "*『Otomatik Durum Görüntüleyici』*\nDurum: `%s`\n\n_.status on_ — etkinleştir\n_.status off_ — devre dışı bırak\n_.status <jid>_ — jid'e yönlendir\n_.status no-dl_ — sadece görüntüle\n_.status except-view <jid,...>_ — kişileri atla\n_.status only-view <jid,...>_ — sadece bu kişiler\n_.status reset_ — filtreleri temizle\n\n> .env içinde emoji ayarla: STATUS_VIEW_EMOJI=❤️,🪻,🤍",
-		MediaNotFound:             "Medya bulunamadı.",
 		UrlReplyMedia:             "Herhangi bir medyaya yanıt ver",
 		UrlError:                  "Hata",
 		GstUsage:                  ".gst ile bir mesaja yanıt ver",
