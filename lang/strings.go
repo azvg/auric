@@ -307,27 +307,21 @@ type Strings struct {
 	InviteLink   string
 	InviteFailed string
 
-	MediaNotFound       string
-	DlUsage             string
-	DlFailed            string
-	DlNoFile            string
-	IgUsage             string
-	UrlReplyMedia       string
-	UrlError            string
-	GstUsage            string
-	GstSendJID          string
-	GstNoTargets        string
-	GstUpdated          string
-	GstallUsage         string
-	GstallGroupsFailed  string
-	GstallNoGroups      string
-	GstallSending       string
-	GstallDone          string
-	InstaFetchFailed    string
-	InstaParseFailed    string
-	InstaDownloadFailed string
-	InstaReadFailed     string
-	InstaUploadFailed   string
+	MediaNotFound      string
+	DlUsage            string
+	DlFailed           string
+	DlNoFile           string
+	UrlReplyMedia      string
+	UrlError           string
+	GstUsage           string
+	GstSendJID         string
+	GstNoTargets       string
+	GstUpdated         string
+	GstallUsage        string
+	GstallGroupsFailed string
+	GstallNoGroups     string
+	GstallSending      string
+	GstallDone         string
 
 	DelUsage string
 
