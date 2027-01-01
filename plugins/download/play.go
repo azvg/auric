@@ -39,7 +39,7 @@ func playCmd(ctx *core.Context) error {
 			return nil
 		}
 	}
-	downloadURL := ytdlAudio(client, ytURL)
+	downloadURL := youtubeAudio(client, ytURL)
 	if downloadURL == "" {
 		ctx.Reply(core.T().PlayFailed + " (api)")
 		return nil
@@ -115,4 +115,76 @@ func ytdlAudio(client *http.Client, ytURL string) string {
 		return ""
 	}
 	return data.DownloadURL
+}
+
+func youtubeAudio(client *http.Client, ytURL string) string {
+	results := make(chan string, 4)
+	go func() { results <- omegaAudio(client, ytURL) }()
+	go func() { results <- ytdlAudio(client, ytURL) }()
+	go func() { results <- davidAudio(client, ytURL) }()
+	go func() { results <- vexoraAudio(client, ytURL) }()
+	for i := 0; i < 4; i++ {
+		if link := <-results; link != "" {
+			return link
+		}
+	}
+	return ""
+}
+
+func omegaAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://api.omegatech.app/api/download/YouTube?action=download&url=" + url.QueryEscape(ytURL) + "&type=audio&bitrate=128")
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Success bool `json:"success"`
+		Data    struct {
+			Audio struct {
+				MP3 struct {
+					DownloadURL string `json:"downloadUrl"`
+				} `json:"mp3"`
+			} `json:"audio"`
+		} `json:"data"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Success {
+		return ""
+	}
+	return data.Data.Audio.MP3.DownloadURL
+}
+
+func davidAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://apis.davidcyril.name.ng/download/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Success bool `json:"success"`
+		Result  struct {
+			DownloadURL string `json:"download_url"`
+		} `json:"result"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Success {
+		return ""
+	}
+	return data.Result.DownloadURL
+}
+
+func vexoraAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://vexora-api-orcin.vercel.app/api/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Status bool `json:"status"`
+		Result struct {
+			AudioDownload string `json:"audio_download"`
+		} `json:"result"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Status {
+		return ""
+	}
+	return data.Result.AudioDownload
 }
