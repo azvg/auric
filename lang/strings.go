@@ -457,7 +457,6 @@ type Strings struct {
 	JoinOK                 string
 	UpdateNoSource         string
 	UpdateHerokuSetup      string
-	UpdateHerokuStarted    string
 	UpdateChecking         string
 	UpdateCheckFail        string
 	UpdateUpToDate         string
@@ -476,8 +475,6 @@ type Strings struct {
 	UpdatePullDone         string
 	UpdateBuilding         string
 	UpdateBuildFailed      string
-	UpdateBuildDone        string
-	UpdateBinaryReplaced   string
 	UpdateExeFailed        string
 	UpdateStartingLabel    string
 
@@ -560,19 +557,6 @@ type Strings struct {
 	ScStatusDeleted        string
 	ScStatusNotFound       string
 	TooFarAhead            string
-	MuteAtUsageEmpty       string
-	MuteScheduleHeader     string
-	MuteAtRemoved          string
-	MuteAtUsage            string
-	MuteAtSet              string
-	UnmuteAtUsageEmpty     string
-	UnmuteAtRemoved        string
-	UnmuteAtUsage          string
-	UnmuteAtSet            string
-	MuteAtMuteLine         string
-	MuteAtUnmuteLine       string
-	ScheduleMuted          string
-	ScheduleUnmuted        string
 	RunUsage               string
 	RunDone                string
 	RebootStarting         string

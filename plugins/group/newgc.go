@@ -180,10 +180,12 @@ func init() {
 
 			desc := core.T().NewGCDescTemplate
 
-			_ = ctx.Client.SetGroupDescription(
+			_ = ctx.Client.SetGroupTopic(
 				context.Background(),
 				groupInfo.JID,
+				"",
 				desc,
+				"",
 			)
 
 			ctx.QueueEdit(loaderID, core.T().NewGCFetchingIcon)

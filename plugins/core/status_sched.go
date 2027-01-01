@@ -151,29 +151,6 @@ func FireScheduledStatus(id int64, msgJSON string) {
 	_, _ = DeleteScheduledStatus(id)
 }
 
-func RestoreScheduledStatus() {
-	rows, err := SettingsDB.Query(`SELECT id, msg, fire_at FROM scheduled_status`)
-	if err != nil {
-		return
-	}
-	defer rows.Close()
-	now := time.Now()
-	for rows.Next() {
-		var id int64
-		var msgJSON string
-		var fireAt int64
-		if err := rows.Scan(&id, &msgJSON, &fireAt); err != nil {
-			continue
-		}
-		fireTime := time.Unix(fireAt, 0)
-		if now.Sub(fireTime) > 24*time.Hour {
-			_, _ = DeleteScheduledStatus(id)
-			continue
-		}
-		ArmScheduledStatus(id, msgJSON, fireTime)
-	}
-}
-
 var (
 	schedClientMu sync.RWMutex
 	schedClient   *whatsmeow.Client

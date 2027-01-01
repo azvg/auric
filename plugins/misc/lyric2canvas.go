@@ -1226,21 +1226,6 @@ func l2BlendPixel(img *image.RGBA, x, y int, col [3]uint8, alpha float64) {
 	img.Pix[o+3] = 255
 }
 
-func l2AddPixel(img *image.RGBA, x, y int, col [3]uint8, alpha float64) {
-	if x < 0 || x >= l2VidW || y < 0 || y >= l2VidH || alpha <= 0 {
-		return
-	}
-	o := img.PixOffset(x, y)
-	for i := 0; i < 3; i++ {
-		v := float64(img.Pix[o+i]) + float64(col[i])*alpha
-		if v > 255 {
-			v = 255
-		}
-		img.Pix[o+i] = uint8(v)
-	}
-	img.Pix[o+3] = 255
-}
-
 func l2FillQuad(img *image.RGBA, p l2Projector, x0, y0, x1, y1 float64, col [3]uint8, alpha float64) {
 	pts := [4][2]float64{}
 	for i, c := range [][2]float64{{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}} {

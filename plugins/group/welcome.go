@@ -86,13 +86,13 @@ func handleGreetCmd(ctx *core.Context, store map[string]*greetSettings, defaultM
 	switch {
 	case lower == "on":
 		setGreet(store, chatJID, defaultMsg, true, nil)
-		ctx.Reply(fmt.Sprintf(core.T().GreetEnabled, strings.Title(cmdName)))
+		ctx.Reply(fmt.Sprintf(core.T().GreetEnabled, strings.ToUpper(cmdName[:1])+cmdName[1:]))
 
 	case lower == "off":
 		if _, ok := getGreet(store, chatJID); ok {
 			setGreet(store, chatJID, defaultMsg, false, nil)
 		}
-		ctx.Reply(fmt.Sprintf(core.T().GreetDisabled, strings.Title(cmdName)))
+		ctx.Reply(fmt.Sprintf(core.T().GreetDisabled, strings.ToUpper(cmdName[:1])+cmdName[1:]))
 
 	case arg == "":
 		s, ok := getGreet(store, chatJID)
@@ -104,7 +104,7 @@ func handleGreetCmd(ctx *core.Context, store map[string]*greetSettings, defaultM
 			}
 			msg = s.message
 		}
-		ctx.Reply(fmt.Sprintf(core.T().GreetStatus, strings.Title(cmdName), status, msg, cmdName, cmdName, cmdName))
+		ctx.Reply(fmt.Sprintf(core.T().GreetStatus, strings.ToUpper(cmdName[:1])+cmdName[1:], status, msg, cmdName, cmdName, cmdName))
 
 	case strings.HasPrefix(lower, "set "):
 		newMsg := strings.TrimSpace(arg[4:])
@@ -113,7 +113,7 @@ func handleGreetCmd(ctx *core.Context, store map[string]*greetSettings, defaultM
 			return nil
 		}
 		setGreet(store, chatJID, defaultMsg, true, &newMsg)
-		ctx.Reply(fmt.Sprintf(core.T().GreetSetOK, strings.Title(cmdName)))
+		ctx.Reply(fmt.Sprintf(core.T().GreetSetOK, strings.ToUpper(cmdName[:1])+cmdName[1:]))
 
 	default:
 		ctx.Reply(fmt.Sprintf(core.T().GreetUsage, cmdName))
