@@ -62,23 +62,3 @@ func TestMentionTextRoundTrip(t *testing.T) {
 		t.Fatalf("expected empty after clear, got %q", got)
 	}
 }
-
-func TestSeenDM(t *testing.T) {
-	setupNotesTestDB(t)
-	user := "923001234567@s.whatsapp.net"
-
-	if hasSeenDM(user) {
-		t.Fatal("user should not be seen yet")
-	}
-	markSeenDM(user)
-	if !hasSeenDM(user) {
-		t.Fatal("user should be seen after marking")
-	}
-	markSeenDM(user)
-	if !hasSeenDM(user) {
-		t.Fatal("user should still be seen")
-	}
-	if hasSeenDM("9999999999@s.whatsapp.net") {
-		t.Fatal("other user should not be seen")
-	}
-}

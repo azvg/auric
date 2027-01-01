@@ -113,7 +113,6 @@ func SW() *Strings {
 		AFKAutoReply:        "Mmiliki yuko AFK\n\nMara ya mwisho kuonekana: %s",
 		AfkUsage:            "on — washa AFK\noff — zima AFK\nset <ujumbe> — weka ujumbe maalum wa kutokuwepo",
 		AfkSetConfirm:       "%s\nUjumbe: %s",
-		MentionGreeting:     "👋 Habari! Mimi ni Auric, bot wa WhatsApp. Tuma %smenu kuona ninachoweza kufanya.",
 		SetMentionUsage:     "Matumizi: .setmention <maandishi>\nHivi ndivyo nitakavyojibu mtu anaponitaja kwenye kikundi.",
 		MentionTooLong:      "Jibu la kutaja ni refu sana (kiwango cha juu herufi 1000).",
 		MentionSaved:        "✅ Jibu la kutaja limehifadhiwa. Nitalituma mtu anaponitaja kwenye kikundi.",

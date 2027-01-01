@@ -113,7 +113,6 @@ func IT() *Strings {
 		AFKAutoReply:        "Il proprietario è AFK\n\nUltima volta visto: %s",
 		AfkUsage:            "on — attiva AFK\noff — disattiva AFK\nset <messaggio> — imposta un messaggio di assenza personalizzato",
 		AfkSetConfirm:       "%s\nMessaggio: %s",
-		MentionGreeting:     "👋 Ciao! Sono Auric, un bot WhatsApp. Invia %smenu per vedere cosa posso fare.",
 		SetMentionUsage:     "Uso: .setmention <testo>\nQuesto è ciò che rispondo quando qualcuno mi menziona in un gruppo.",
 		MentionTooLong:      "La risposta alla menzione è troppo lunga (max 1000 caratteri).",
 		MentionSaved:        "✅ Risposta alla menzione salvata. La invierò quando qualcuno mi menzionerà in un gruppo.",

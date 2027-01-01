@@ -113,7 +113,6 @@ func AR() *Strings {
 		AFKAutoReply:        "المالك غائب\n\nآخر ظهور: %s",
 		AfkUsage:            "on — تفعيل AFK\noff — تعطيل AFK\nset <message> — تعيين رسالة غياب مخصصة",
 		AfkSetConfirm:       "%s\nالرسالة: %s",
-		MentionGreeting:     "👋 مرحبًا! أنا Auric، بوت واتساب. أرسل %smenu لترى ما يمكنني فعله.",
 		SetMentionUsage:     "الاستخدام: .setmention <text>\nهذا ما أرد به عندما يذكرني أحد في مجموعة.",
 		MentionTooLong:      "رد الإشارة طويل جدًا (بحد أقصى 1000 حرف).",
 		MentionSaved:        "✅ تم حفظ رد الإشارة. سأرسله عندما يذكرني أحد في مجموعة.",

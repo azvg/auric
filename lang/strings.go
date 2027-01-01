@@ -130,7 +130,6 @@ type Strings struct {
 	AFKAutoReply    string
 	AfkUsage        string
 	AfkSetConfirm   string
-	MentionGreeting string
 	SetMentionUsage string
 	MentionTooLong  string
 	MentionSaved    string

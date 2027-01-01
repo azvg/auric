@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strings"
 	"sync"
-	"time"
 
 	"go.mau.fi/whatsmeow"
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
@@ -99,26 +98,6 @@ func clearMentionText() error {
 	return nil
 }
 
-func hasSeenDM(userJID string) bool {
-	if err := ensureMentionTables(); err != nil {
-		return false
-	}
-	var n int
-	err := core.SettingsDB.QueryRow(
-		`SELECT COUNT(*) FROM seen_dms WHERE user_jid=?`, userJID,
-	).Scan(&n)
-	return err == nil && n > 0
-}
-
-func markSeenDM(userJID string) {
-	if err := ensureMentionTables(); err != nil {
-		return
-	}
-	_, _ = core.SettingsDB.Exec(
-		`INSERT INTO seen_dms (user_jid, seen_at) VALUES (?, ?)
-		 ON CONFLICT(user_jid) DO NOTHING`, userJID, time.Now().Unix())
-}
-
 func messageContextInfos(msg *waProto.Message) []*waProto.ContextInfo {
 	var out []*waProto.ContextInfo
 	if msg == nil {
@@ -205,28 +184,6 @@ func handleMentionAndDM(client *whatsmeow.Client, evt *events.Message) {
 		return
 	}
 
-	if evt.Info.Chat == types.StatusBroadcastJID {
-		return
-	}
-	text := strings.TrimSpace(core.ExtractText(evt))
-	if text == "" {
-		return
-	}
-	if _, _, _, ok := core.ParseCommand(text, core.BotSettings.GetPrefixes()); ok {
-		return
-	}
-	userJID := evt.Info.Sender.String()
-	if hasSeenDM(userJID) {
-		return
-	}
-	markSeenDM(userJID)
-	prefix := "."
-	if p := core.BotSettings.GetPrefixes(); len(p) > 0 && p[0] != "" {
-		prefix = p[0]
-	}
-	greeting := fmt.Sprintf(core.T().MentionGreeting, prefix)
-	_, _ = client.SendMessage(context.Background(), evt.Info.Chat,
-		&waProto.Message{Conversation: proto.String(greeting)})
 }
 
 func init() {

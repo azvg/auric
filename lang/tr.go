@@ -113,7 +113,6 @@ func TR() *Strings {
 		AFKAutoReply:        "Sahip AFK\n\nSon görülme: %s",
 		AfkUsage:            "on — AFK aç\noff — AFK kapat\nset <mesaj> — özel yokluk mesajı ayarla",
 		AfkSetConfirm:       "%s\nMesaj: %s",
-		MentionGreeting:     "👋 Merhaba! Ben Auric, bir WhatsApp botuyum. Neler yapabildiğimi görmek için %smenu gönder.",
 		SetMentionUsage:     "Kullanım: .setmention <metin>\nBir grupta biri benden bahsettiğinde yanıtım budur.",
 		MentionTooLong:      "Bahsetme yanıtı çok uzun (en fazla 1000 karakter).",
 		MentionSaved:        "✅ Bahsetme yanıtı kaydedildi. Bir grupta biri benden bahsettiğinde göndereceğim.",

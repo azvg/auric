@@ -113,7 +113,6 @@ func HI() *Strings {
 		AFKAutoReply:        "मालिक AFK है\n\nअंतिम बार देखा: %s",
 		AfkUsage:            "on — AFK चालू करें\noff — AFK बंद करें\nset <message> — कस्टम दूर संदेश सेट करें",
 		AfkSetConfirm:       "%s\nसंदेश: %s",
-		MentionGreeting:     "👋 नमस्ते! मैं Auric हूँ, एक WhatsApp बॉट। मैं क्या कर सकता हूँ यह देखने के लिए %smenu भेजें।",
 		SetMentionUsage:     "उपयोग: .setmention <text>\nजब कोई ग्रुप में मेरा ज़िक्र करता है तो मैं यही जवाब देता हूँ।",
 		MentionTooLong:      "मेंशन जवाब बहुत लंबा है (अधिकतम 1000 अक्षर)।",
 		MentionSaved:        "✅ मेंशन जवाब सहेजा गया। जब कोई ग्रुप में मेरा ज़िक्र करेगा तो मैं इसे भेजूँगा।",
