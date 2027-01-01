@@ -66,11 +66,15 @@ func init() {
 			}
 			err = json.NewDecoder(resp.Body).Decode(&data)
 			resp.Body.Close()
-			if err != nil || !data.Success || data.Data.Audio.MP3.DownloadURL == "" {
+			downloadURL := data.Data.Audio.MP3.DownloadURL
+			if err != nil || !data.Success || downloadURL == "" {
+				downloadURL = vexoraAudio(client, ytURL)
+			}
+			if downloadURL == "" {
 				ctx.Reply(core.T().PlayFailed + " (api-result)")
 				return nil
 			}
-			audioResp, err := client.Get(data.Data.Audio.MP3.DownloadURL)
+			audioResp, err := client.Get(downloadURL)
 			if err != nil {
 				ctx.Reply(core.T().PlayFailed + " (audio)")
 				return nil
@@ -105,4 +109,22 @@ func init() {
 			return nil
 		},
 	})
+}
+
+func vexoraAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://vexora-api-orcin.vercel.app/api/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Status bool `json:"status"`
+		Result struct {
+			AudioDownload string `json:"audio_download"`
+		} `json:"result"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Status {
+		return ""
+	}
+	return data.Result.AudioDownload
 }
