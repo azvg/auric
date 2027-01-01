@@ -91,9 +91,28 @@ func youtubeSearch(client *http.Client, query string) string {
 	return "https://www.youtube.com/watch?v=" + string(match[1])
 }
 
+func omegaAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://api.omegatech.app/api/download/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	var data struct {
+		Success bool `json:"success"`
+		Data    struct {
+			DownloadURL string `json:"downloadUrl"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(body, &data) != nil || !data.Success || data.Data.DownloadURL == "" {
+		return ""
+	}
+	return data.Data.DownloadURL
+}
+
 func fetchPlayAudio(client *http.Client, ytURL string) []byte {
-	results := make(chan []byte, 1)
-	for _, api := range []func(*http.Client, string) string{ytDownloaderAudio} {
+	results := make(chan []byte, 4)
+	for _, api := range []func(*http.Client, string) string{omegaAudio, vexoraAudio, ytdlAudio, ytDownloaderAudio} {
 		go func(api func(*http.Client, string) string) {
 			link := api(client, ytURL)
 			if link == "" {
@@ -116,12 +135,46 @@ func fetchPlayAudio(client *http.Client, ytURL string) []byte {
 			results <- buffer
 		}(api)
 	}
-	for i := 0; i < 1; i++ {
+	for i := 0; i < 4; i++ {
 		if buffer := <-results; len(buffer) > 0 {
 			return buffer
 		}
 	}
 	return nil
+}
+
+func vexoraAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://vexora-api-orcin.vercel.app/api/ytmp3?url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Status bool `json:"status"`
+		Result struct {
+			AudioDownload string `json:"audio_download"`
+		} `json:"result"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Status {
+		return ""
+	}
+	return data.Result.AudioDownload
+}
+
+func ytdlAudio(client *http.Client, ytURL string) string {
+	resp, err := client.Get("https://ytdl-neww.vercel.app/api/v2/ytmp3?quality=128&url=" + url.QueryEscape(ytURL))
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Success     bool   `json:"success"`
+		DownloadURL string `json:"downloadUrl"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil || !data.Success {
+		return ""
+	}
+	return data.DownloadURL
 }
 
 func ytDownloaderAudio(client *http.Client, ytURL string) string {
