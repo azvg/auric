@@ -23,6 +23,7 @@ import (
 	_ "auric/plugins/download"
 	_ "auric/plugins/ext"
 	_ "auric/plugins/games"
+	_ "auric/plugins/group"
 	_ "auric/plugins/media"
 	_ "auric/plugins/misc"
 	_ "auric/plugins/search"
