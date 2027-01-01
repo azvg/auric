@@ -635,6 +635,9 @@ type Strings struct {
 	OnlyFailed             string
 	PlayUsage              string
 	SocialUsage            string
+	FindUsage              string
+	FindFailed             string
+	FindResult             string
 	PayUsage               string
 	PlayFailed             string
 	SongUsage              string
