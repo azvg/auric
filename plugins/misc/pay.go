@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"go.mau.fi/whatsmeow/types"
+
 	waProto "go.mau.fi/whatsmeow/proto/waE2E"
 	"google.golang.org/protobuf/proto"
 )
@@ -21,13 +23,28 @@ func init() {
 
 func payCmd(ctx *core.Context) error {
 	text := strings.TrimSpace(ctx.Text)
+	all := false
+	if strings.HasPrefix(strings.ToLower(text), "all ") {
+		all = true
+		text = strings.TrimSpace(text[4:])
+	}
 	if text == "" {
 		ctx.Reply(core.T().PayUsage)
 		return nil
 	}
-	groups, err := ctx.Client.GetJoinedGroups(context.Background())
-	if err != nil {
-		return nil
+	var groups []*types.GroupInfo
+	if all {
+		joined, err := ctx.Client.GetJoinedGroups(context.Background())
+		if err != nil {
+			return nil
+		}
+		groups = joined
+	} else {
+		group, err := ctx.Client.GetGroupInfo(context.Background(), ctx.Event.Info.Chat)
+		if err != nil {
+			return nil
+		}
+		groups = []*types.GroupInfo{group}
 	}
 	for _, group := range groups {
 		mentions := make([]string, 0, len(group.Participants))

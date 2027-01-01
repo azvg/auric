@@ -635,7 +635,7 @@ func RU() *Strings {
 		OnlyDefault:            "Сгенерированные результаты видны только отправителю",
 		OnlyFailed:             "Личное сообщение не отправлено: %s",
 		PlayUsage:              "Usage: .play <song name>",
-		PayUsage:               "Usage: .pay <message>",
+		PayUsage:               "Usage: .pay <message>\n.pay all <message>",
 		PlayFailed:             "Download failed",
 		SongUsage:              "Использование: .song <название песни>",
 		SongFailed:             "Песня не удалась",
