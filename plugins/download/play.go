@@ -2,6 +2,7 @@ package download
 
 import (
 	"auric/plugins/core"
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -110,8 +111,8 @@ func omegaAudio(client *http.Client, ytURL string) string {
 }
 
 func fetchPlayAudio(client *http.Client, ytURL string) []byte {
-	results := make(chan []byte, 3)
-	for _, api := range []func(*http.Client, string) string{omegaAudio, vexoraAudio, ytdlAudio} {
+	results := make(chan []byte, 4)
+	for _, api := range []func(*http.Client, string) string{omegaAudio, vexoraAudio, ytdlAudio, ytDownloaderAudio} {
 		go func(api func(*http.Client, string) string) {
 			link := api(client, ytURL)
 			if link == "" {
@@ -134,7 +135,7 @@ func fetchPlayAudio(client *http.Client, ytURL string) []byte {
 			results <- buffer
 		}(api)
 	}
-	for i := 0; i < 3; i++ {
+	for i := 0; i < 4; i++ {
 		if buffer := <-results; len(buffer) > 0 {
 			return buffer
 		}
@@ -174,4 +175,35 @@ func ytdlAudio(client *http.Client, ytURL string) string {
 		return ""
 	}
 	return data.DownloadURL
+}
+
+func ytDownloaderAudio(client *http.Client, ytURL string) string {
+	body, _ := json.Marshal(map[string]string{"url": ytURL})
+	req, _ := http.NewRequest(http.MethodPost, "https://ytdownloader.tech/api/resolve", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "Mozilla/5.0")
+	resp, err := client.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var data struct {
+		Prepared struct {
+			Views map[string]struct {
+				URL string `json:"url"`
+			} `json:"views"`
+		} `json:"prepared"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&data) != nil {
+		return ""
+	}
+	link := data.Prepared.Views["m4a:140"].URL
+	if link == "" {
+		return ""
+	}
+	if strings.HasPrefix(link, "/") {
+		return "https://ytdownloader.tech" + link
+	}
+	return link
 }
